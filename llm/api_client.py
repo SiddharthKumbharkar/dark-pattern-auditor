@@ -322,7 +322,22 @@ def call_for_judgement(
     persistent call count, raising BudgetExceededError instead of ever
     reaching the network if `max_calls` is already spent. This is the one
     gate every caller passes through, orchestrated (auto_audit.py) or
-    direct (a one-off validation script); see module docstring.
+    direct (a one-off validation script); see module docstring. This gate
+    runs BEFORE backend dispatch below, so it applies no matter which
+    backend ends up handling the call.
+
+    Backend dispatch (see llm/backends/factory.py): when `client` is
+    explicitly given, OR LLM_BACKEND resolves to "anthropic", this
+    function runs its ORIGINAL Anthropic-specific body below, completely
+    unchanged -- same usage.json shape (including cache_read/
+    cache_creation token fields), same tool-forcing, byte-for-byte
+    identical to this module's pre-multi-backend behavior, so every
+    existing test (which always injects `client=`) keeps passing
+    unmodified. Any OTHER resolved backend (currently just "tcs_gpt4o",
+    the default) is handled by _call_via_backend() instead, which
+    delegates to that backend's generate_from_payload() and converts the
+    generic LLMResult it returns back into this same plain-dict return
+    contract -- see that function's own docstring.
 
     Also writes payload_dir/usage.json with the real, billed token counts
     (and an approximate USD cost) from this call's own `usage` field, and
@@ -330,6 +345,13 @@ def call_for_judgement(
     every existing caller (auto_audit.py, a manual script) keeps working;
     this is purely additive logging, not a new contract."""
     _spend_episode_call_budget(payload_dir, max_calls)
+
+    if client is None:
+        from llm.backends.factory import resolve_backend_name
+
+        backend_name = resolve_backend_name()
+        if backend_name != "anthropic":
+            return _call_via_backend(payload_dir, backend_name, model, max_tokens)
 
     import anthropic  # imported lazily so importing this module never requires the package/key to exist
 
@@ -365,3 +387,30 @@ def call_for_judgement(
             f"stop_reason={getattr(message, 'stop_reason', None)!r}"
         )
     return tool_uses[0].input
+
+
+def _call_via_backend(payload_dir: str, backend_name: str, model: str, max_tokens: int) -> Dict:
+    """The non-Anthropic dispatch path from call_for_judgement() above --
+    currently just "tcs_gpt4o". Converts the backend's generic LLMResult
+    back into the plain judgement dict every caller already expects,
+    raising ApiCallError on failure so callers (auto_audit.py's retry
+    loop) don't need to know which backend is active. The backend itself
+    (see llm/backends/tcs_gpt4o_backend.py) is responsible for writing
+    its own payload_dir/usage.json -- this function only prints the
+    one-line summary, mirroring the Anthropic path's own print below."""
+    from llm.backends.factory import get_backend
+
+    backend = get_backend(backend_name)
+    result = backend.generate_from_payload(payload_dir, model=model, max_tokens=max_tokens)
+
+    usage = result.usage or {}
+    print(
+        f"  usage: {usage.get('prompt_tokens', 0)} in / {usage.get('completion_tokens', 0)} out "
+        f"({backend_name}, model={result.model})"
+    )
+
+    if not result.ok:
+        raise ApiCallError(f"{backend_name} call failed for {payload_dir}: {result.error}")
+    if result.output_json is None:
+        raise ApiCallError(f"{backend_name} returned no parsed JSON for {payload_dir}")
+    return result.output_json

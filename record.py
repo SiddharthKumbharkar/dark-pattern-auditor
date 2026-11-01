@@ -109,10 +109,13 @@ def cmd_record(args, cfg) -> int:
         # auto_audit.py checks this too, but only once the session is already over.
         from dotenv import load_dotenv
         load_dotenv()
-        if not os.environ.get("ANTHROPIC_API_KEY"):
+        from llm.backends.factory import preflight_message
+
+        preflight_error = preflight_message()
+        if preflight_error:
             print(
-                "FAIL: --auto-audit requires ANTHROPIC_API_KEY (set it in .env at the project "
-                "root, or export it) -- checked now so a missing key doesn't cost you the session.",
+                f"FAIL: --auto-audit requires it -- {preflight_error} Checked now so a missing "
+                f"credential doesn't cost you the session.",
                 file=sys.stderr,
             )
             return 1
@@ -228,14 +231,19 @@ def parse_args(argv=None):
             "Once the session ends (Ctrl+C or the overlay's End session button), automatically "
             "run the full auto_audit.py pipeline (extract-evidence -> run-attributes -> a real "
             "Stage-2 LLM pass on all 7 attributes + coordinator -> build-output -> report). "
-            "Spends money (calls a real LLM API with ANTHROPIC_API_KEY) -- checked up front, "
-            "before the browser even launches, so a missing key fails fast rather than after "
-            "you've spent the session traversing the site."
+            "Spends money (calls a real LLM API, via whichever backend LLM_BACKEND selects -- "
+            "see llm/backends/factory.py) -- checked up front, before the browser even launches, "
+            "so a missing credential fails fast rather than after you've spent the session "
+            "traversing the site."
         ),
     )
     record_parser.add_argument(
         "--model", default=None,
-        help="Anthropic model id for the auto-audit Stage-2 pass (only used with --auto-audit; default: llm.api_client.DEFAULT_MODEL)",
+        help=(
+            "Model id for the auto-audit Stage-2 pass (only used with --auto-audit; default "
+            "depends on LLM_BACKEND, see auto_audit.py --help). Ignored by the tcs_gpt4o backend "
+            "for the actual call -- the TCS relay picks its own configured deployment."
+        ),
     )
 
     list_goals_parser = subparsers.add_parser("list-goals", help="List the configured goal library")

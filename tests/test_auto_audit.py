@@ -68,6 +68,10 @@ def _config_path(tmp_path, storage_dir, payload_root):
 
 def test_missing_api_key_fails_before_touching_anything(monkeypatch, tmp_path, episode_dir):
     episode_path, storage_dir = episode_dir
+    # Pin the backend explicitly -- this test is about the ANTHROPIC_API_KEY
+    # guard specifically, not about whichever backend LLM_BACKEND happens to
+    # default to (tcs_gpt4o, as of this writing -- see llm/backends/factory.py).
+    monkeypatch.setenv("LLM_BACKEND", "anthropic")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     # auto_audit.main()'s own load_dotenv() would otherwise re-populate the
     # key from this developer machine's real .env file, defeating the "key
@@ -317,6 +321,7 @@ def test_looks_empty_missing_outcome_and_steps_defaults_safely():
 
 def test_main_skips_stage2_for_a_one_step_episode_without_force(monkeypatch, tmp_path, episode_dir):
     episode_path, storage_dir = episode_dir  # the fixture's own episode is exactly 1 step
+    monkeypatch.setenv("LLM_BACKEND", "anthropic")  # ANTHROPIC_API_KEY alone no longer satisfies the preflight guard otherwise
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-never-used")
     monkeypatch.setattr(auto_audit, "load_dotenv", lambda *a, **k: None)
 
@@ -344,6 +349,7 @@ def test_main_skips_stage2_for_a_one_step_episode_without_force(monkeypatch, tmp
 
 def test_main_force_stage2_overrides_the_skip(monkeypatch, tmp_path, episode_dir):
     episode_path, storage_dir = episode_dir
+    monkeypatch.setenv("LLM_BACKEND", "anthropic")  # ANTHROPIC_API_KEY alone no longer satisfies the preflight guard otherwise
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-never-used")
     monkeypatch.setattr(auto_audit, "load_dotenv", lambda *a, **k: None)
 

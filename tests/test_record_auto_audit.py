@@ -44,6 +44,10 @@ def _reset_fake_recorder():
 
 
 def test_missing_api_key_fails_before_the_browser_launches(monkeypatch, tmp_path):
+    # Pin the backend explicitly -- this test is about the ANTHROPIC_API_KEY
+    # guard specifically, not about whichever backend LLM_BACKEND happens to
+    # default to (tcs_gpt4o, as of this writing -- see llm/backends/factory.py).
+    monkeypatch.setenv("LLM_BACKEND", "anthropic")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     # cmd_record's own load_dotenv() would otherwise re-populate the key
     # from this developer machine's real .env file, defeating the "key is
@@ -61,6 +65,11 @@ def test_missing_api_key_fails_before_the_browser_launches(monkeypatch, tmp_path
 
 
 def test_auto_audit_flag_hands_off_to_auto_audit_after_session_ends(monkeypatch, tmp_path):
+    # Pin the backend explicitly -- an ANTHROPIC_API_KEY alone no longer
+    # satisfies the preflight guard once LLM_BACKEND defaults to tcs_gpt4o
+    # (see llm/backends/factory.py); this test only cares about the
+    # hand-off into auto_audit.main(), not which backend's guard passes.
+    monkeypatch.setenv("LLM_BACKEND", "anthropic")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-key-not-real")
     monkeypatch.setattr(record, "InteractiveRecorderV2", _FakeRecorder)
 

@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
 """CLI: fully automated post-recording pipeline for one episode -- evidence
 extraction, code-agent attributes, a real Stage-2 LLM pass for all 7
-attributes plus the coordinator (calling the Anthropic API with your own
-ANTHROPIC_API_KEY), the final {overall, regions, verdicts} document, and
-the HTML report -- in one command.
+attributes plus the coordinator, the final {overall, regions, verdicts}
+document, and the HTML report -- in one command.
+
+The Stage-2 LLM backend is selected by LLM_BACKEND (default "tcs_gpt4o",
+the TCS-hosted GPT-4o relay; set LLM_BACKEND=anthropic to use Claude
+instead) -- see llm/backends/factory.py and README.md's backend-swap
+section.
 
 Usage:
-    python3 auto_audit.py <episode_id> [--model claude-sonnet-5] [--dry-run]
+    python3 auto_audit.py <episode_id> [--model ...] [--dry-run]
 
-Requires ANTHROPIC_API_KEY in your environment or in a .env file at the
-project root (python-dotenv loads it automatically -- see .env, already
-gitignored). This is the ONLY command in this tool that spends money --
-record/extract-evidence/run-attributes are free, local computation. Use
---dry-run to see exactly what would be sent (token/image counts per call)
-without calling the API or spending anything.
+Requires either TCS_LLM_URL + TCS_SESSION_COOKIE (tcs_gpt4o, the default)
+or ANTHROPIC_API_KEY (anthropic) in your environment or in a .env file at
+the project root (python-dotenv loads it automatically -- see .env,
+already gitignored). This is the ONLY command in this tool that spends
+money -- record/extract-evidence/run-attributes are free, local
+computation. Use --dry-run to see exactly what would be sent (token/image
+counts per call) without calling the API or spending anything.
 
 Stage 2 is automatically skipped (evidence/attributes/output/report still
 run, free) when the episode looks empty -- goal explicitly abandoned via
@@ -47,10 +52,20 @@ from journey.episode_output_builder import build_episode_output
 from journey.evidence_extractor import extract_evidence
 from journey.mechanism_verdict_ingest import IngestError, ingest_response
 from journey.schema_migration import load_episode, validate_computed_output, validate_mechanism_verdict, validate_v2
-from llm.api_client import ApiCallError, BudgetExceededError, DEFAULT_MAX_LLM_CALLS_PER_EPISODE, DEFAULT_MODEL, call_for_judgement
+from llm.api_client import ApiCallError, BudgetExceededError, DEFAULT_MAX_LLM_CALLS_PER_EPISODE, DEFAULT_MODEL, USAGE_LOG_FILENAME, call_for_judgement
+from llm.backends.factory import preflight_message, resolve_backend_name
 from llm.payload_builder import PayloadBuildError, build_payload
 from recorder.interactive_v2 import EPISODE_FILENAME
 from report import build_episode_report
+
+# Model id shown as the --model default on the CLI, per resolved backend
+# -- purely a starting point/provenance label. The tcs_gpt4o backend
+# ignores this value for the actual call (the TCS relay picks its own
+# configured deployment, see server/openai_client.py) and _run_stage2_call
+# below overwrites the ingest provenance with whatever model the backend
+# ACTUALLY reports in usage.json, so a wrong guess here never corrupts
+# recorded provenance -- it only affects the printed default in --help.
+_DEFAULT_MODEL_BY_BACKEND = {"anthropic": DEFAULT_MODEL, "tcs_gpt4o": "gpt-4o"}
 
 # Both re-exported from llm.api_client, not redefined here: the hard
 # per-episode call budget is enforced INSIDE call_for_judgement() itself
@@ -145,16 +160,32 @@ def _run_stage2_call(
             continue
         except BudgetExceededError:
             raise  # hard stop -- propagate to main(), do not retry or continue to the next attribute
-        except Exception as exc:  # anthropic SDK network/auth/rate-limit errors
+        except Exception as exc:  # backend SDK/transport errors (anthropic or the TCS relay's own requests call)
             print(f"  FAIL {label}{suffix}: {type(exc).__name__}: {exc}")
             continue
 
         with open(response_path, "w", encoding="utf-8") as f:
             json.dump(judgement, f, indent=2)
 
+        # The CLI's --model is only a starting point (see
+        # _DEFAULT_MODEL_BY_BACKEND) -- prefer whatever model the backend
+        # ACTUALLY reports in usage.json (written by call_for_judgement
+        # above) for ingest provenance, since the tcs_gpt4o backend picks
+        # its own deployment server-side and may not match --model at all.
+        ingest_model_name = model
+        usage_path = os.path.join(payload_dir, USAGE_LOG_FILENAME)
+        if os.path.isfile(usage_path):
+            try:
+                with open(usage_path, "r", encoding="utf-8") as f:
+                    logged_model = json.load(f).get("model")
+                if logged_model:
+                    ingest_model_name = logged_model
+            except (OSError, ValueError):
+                pass
+
         try:
             ingest_response(
-                target, role=role, response_file=response_path, model_name=model, operator=operator,
+                target, role=role, response_file=response_path, model_name=ingest_model_name, operator=operator,
                 attribute=attribute, storage_dir=storage_dir, payload_root=payload_root,
             )
         except IngestError as exc:
@@ -173,11 +204,22 @@ def _run_stage2_call(
 def main(argv=None) -> int:
     load_dotenv()
 
+    resolved_backend = resolve_backend_name()
+    default_model = _DEFAULT_MODEL_BY_BACKEND.get(resolved_backend, DEFAULT_MODEL)
+
     parser = argparse.ArgumentParser(
         description="Fully automated pipeline: evidence -> attributes -> Stage-2 LLM pass -> output -> report."
     )
     parser.add_argument("episode", help="episode_id, episode directory, or episode.json path")
-    parser.add_argument("--model", default=DEFAULT_MODEL, help=f"Anthropic model id for the Stage-2 pass (default: {DEFAULT_MODEL})")
+    parser.add_argument(
+        "--model", default=default_model,
+        help=(
+            f"Model id for the Stage-2 pass (default for LLM_BACKEND={resolved_backend!r}: "
+            f"{default_model!r}). Ignored by the tcs_gpt4o backend for the actual call -- the TCS "
+            f"relay picks its own configured deployment; the model recorded for ingest provenance "
+            f"comes from what the backend actually reports, not this flag."
+        ),
+    )
     parser.add_argument("--operator", default=None, help="Recorded as the ingest operator (default: $DARK_PATTERN_OPERATOR or OS username)")
     parser.add_argument("--dry-run", action="store_true", help="Build payloads and print what would be sent, without calling the API or spending anything")
     parser.add_argument(
@@ -203,10 +245,12 @@ def main(argv=None) -> int:
     )
     args = parser.parse_args(argv)
 
-    if not args.dry_run and not os.environ.get("ANTHROPIC_API_KEY"):
-        print("FAIL: ANTHROPIC_API_KEY is not set. Add it to .env at the project root, or export it, then retry.")
-        print("      (Use --dry-run to preview this run without an API key.)")
-        return 1
+    if not args.dry_run:
+        preflight_error = preflight_message(resolved_backend)
+        if preflight_error:
+            print(f"FAIL: {preflight_error}")
+            print("      (Use --dry-run to preview this run without calling the API.)")
+            return 1
 
     operator = args.operator or os.environ.get("DARK_PATTERN_OPERATOR") or os.environ.get("USER") or "auto_audit"
 
