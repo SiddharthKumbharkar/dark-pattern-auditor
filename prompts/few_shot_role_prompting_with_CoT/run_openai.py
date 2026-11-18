@@ -24,7 +24,9 @@ class SafeDict(dict):
 
 # --------- CONFIG ---------
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-df = pd.read_csv("broker_dataset/100_annotated_brokers.csv")
+INPUT_CSV = os.getenv("INPUT_CSV", "broker_dataset/100_annotated_brokers.csv")
+HEADLESS = os.getenv("HEADLESS", "true").strip().lower() in ("1", "true", "yes")
+df = pd.read_csv(INPUT_CSV)
 URLS = df["url"].dropna().tolist()
 ROOT_OUT_DIR = "agent_output"
 MODEL = "gpt-5" 
@@ -298,11 +300,11 @@ async def main(type: str, model: str):
     profile_dir = (ROOT / "chromedata").expanduser().resolve()
     profile_dir.mkdir(parents=True, exist_ok=True)
 
-    SYSTEM_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    SYSTEM_CHROME = os.getenv("CHROME_PATH", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
     assert Path(SYSTEM_CHROME).exists(), "Install Chrome or fix SYSTEM_CHROME path."
 
     browser_profile = BrowserProfile(
-        headless=True,
+        headless=HEADLESS,
         stealth=True,
         storage_state=None,  # rely on persistent user_data_dir
         viewport={"width": 1920, "height": 1080},
@@ -316,7 +318,7 @@ async def main(type: str, model: str):
     for url in URLS:
         browser_session = BrowserSession(
             browser_profile=browser_profile,
-            headless=True,
+            headless=HEADLESS,
             user_data_dir=str(profile_dir),  # Persistent profile to store all session data
             #keep_user_data_dir=True,         # Persistent profile
             executable_path=SYSTEM_CHROME,   
