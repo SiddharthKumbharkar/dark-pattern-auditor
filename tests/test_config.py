@@ -115,6 +115,8 @@ def test_repo_config_yaml_loads_and_validates():
         "decline_addon",
         "disable_notifications",
         "track_flight",
+        "build_and_download_document",
+        "ccpa_right_to_access",
     ]
     assert cfg.revisit.offsets_hours == [24, 72]
     assert cfg.output.root == "storage"

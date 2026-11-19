@@ -1,0 +1,295 @@
+"""Direct OpenAI API backend (`requests`, not the `openai` SDK -- see
+PLAN_PETS_COMPARISON.md's Decision 1). Added for the PETs-comparison
+pilot's `judge` command (judge.py), which needs to run the Stage-2 LLM
+pass twice on the same stored episode with two different OpenAI models
+(a dated gpt-5 snapshot and a dated Luna snapshot -- see judge.py).
+
+Model id is always an explicit argument (constructor default, or
+`generate_from_payload`'s own `model` parameter, exactly like
+AnthropicBackend) -- never hardcoded. No call against the real
+`/v1/models` or `/v1/chat/completions` endpoint has been made from this
+codebase; every test here injects a fake `session`, same convention as
+tests/test_tcs_gpt4o_backend.py.
+"""
+
+import base64
+import json
+import os
+import time
+from typing import Dict, List, Optional
+
+import requests
+
+from llm.backends.base import LLMBackend, LLMResult, read_payload
+from llm.image_tiling import tile_screenshot
+
+DEFAULT_BASE_URL = "https://api.openai.com/v1"
+DEFAULT_MODEL = "gpt-5-2025-08-07"
+DEFAULT_TIMEOUT_SECONDS = 120.0
+DEFAULT_MAX_RETRIES = 3
+DEFAULT_BACKOFF_BASE_SECONDS = 2.0
+_JSON_SCHEMA_NAME = "submit_judgement"
+
+_GENERIC_SYSTEM_MESSAGE = (
+    "You are a precise auditing assistant. Respond only via the provided JSON schema."
+)
+
+# Published OpenAI per-million-token USD pricing -- confirmed by the user
+# for the Luna snapshot via OpenAI's own July 2026 pricing post ($0.20
+# input / $1.20 output). gpt-5-2025-08-07's own rate is deliberately NOT
+# in this table: nothing in this session confirmed it, and this codebase's
+# convention throughout (see llm/api_client.py's and
+# llm/backends/tcs_gpt4o_backend.py's own price tables) is to let
+# estimated_cost_usd come back None for an unpriced model rather than
+# invent a number -- see PLAN_PETS_COMPARISON.md's Decision 1 ("confirm
+# ... before first real use").
+_PRICE_PER_MTOK_USD = {
+    "gpt-5.6-luna": {"input": 0.20, "output": 1.20},
+}
+
+
+class OpenAIBackendError(RuntimeError):
+    """The OpenAI API call failed for a reason that isn't a model-side
+    refusal -- a non-2xx response after transport retries are exhausted,
+    or malformed JSON surviving the one repair retry."""
+
+
+def _env_float(name: str, default: float) -> float:
+    raw = os.environ.get(name)
+    return float(raw) if raw else default
+
+
+def _env_int(name: str, default: int) -> int:
+    raw = os.environ.get(name)
+    return int(raw) if raw else default
+
+
+def _price_for_model(model: Optional[str]) -> Optional[Dict[str, float]]:
+    if not model:
+        return None
+    return _PRICE_PER_MTOK_USD.get(model)
+
+
+def estimated_cost_usd(model: Optional[str], prompt_tokens: int, completion_tokens: int) -> Optional[float]:
+    prices = _price_for_model(model)
+    if not prices:
+        return None
+    cost = (prompt_tokens * prices["input"] + completion_tokens * prices["output"]) / 1_000_000
+    return round(cost, 6)
+
+
+def _response_schema_to_json_schema_format(response_schema: Dict) -> Dict:
+    """response_schema.json is already a JSON Schema object -- OpenAI's
+    Structured Outputs (`response_format: {"type": "json_schema", ...}`)
+    takes exactly that shape under its own "schema" key. Mirrors
+    llm/api_client.py::response_schema_to_tool's stripping of the
+    top-level $schema/title/description keys (not part of the target
+    shape), kept as a separate small function here rather than imported
+    -- the target wrapper shape is different enough (Anthropic tool
+    input_schema vs. OpenAI response_format) that sharing one function
+    would need its own branching, which is more confusing than the few
+    duplicated lines."""
+    schema = {k: v for k, v in response_schema.items() if k not in ("$schema", "title", "description")}
+    schema.setdefault("additionalProperties", False)
+    return {
+        "type": "json_schema",
+        "json_schema": {"name": _JSON_SCHEMA_NAME, "strict": True, "schema": schema},
+    }
+
+
+class OpenAIBackend(LLMBackend):
+    def __init__(
+        self,
+        api_key: Optional[str] = None,
+        model: str = DEFAULT_MODEL,
+        base_url: Optional[str] = None,
+        timeout_seconds: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        session: Optional[object] = None,
+    ):
+        self._api_key = api_key or os.environ.get("OPENAI_API_KEY")
+        self._model = model
+        self._base_url = (base_url or os.environ.get("OPENAI_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
+        self._timeout = (
+            timeout_seconds if timeout_seconds is not None else _env_float("OPENAI_TIMEOUT_SECONDS", DEFAULT_TIMEOUT_SECONDS)
+        )
+        self._max_retries = (
+            max_retries if max_retries is not None else _env_int("OPENAI_MAX_RETRIES", DEFAULT_MAX_RETRIES)
+        )
+        # Injectable for tests -- must expose a requests-shaped
+        # .post(url, json=, headers=, timeout=) -> Response. No real
+        # network call is made anywhere in this codebase's test suite.
+        self._session = session or requests
+
+        if not self._api_key:
+            raise OpenAIBackendError("OPENAI_API_KEY is not set -- see .env.example.")
+
+    def _post(self, body: Dict) -> "requests.Response":
+        url = f"{self._base_url}/chat/completions"
+        headers = {"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json"}
+        last_exc: Optional[Exception] = None
+        for attempt in range(1, self._max_retries + 1):
+            try:
+                response = self._session.post(url, json=body, headers=headers, timeout=self._timeout)
+            except (requests.ConnectionError, requests.Timeout) as exc:
+                last_exc = exc
+                if attempt < self._max_retries:
+                    time.sleep(DEFAULT_BACKOFF_BASE_SECONDS * (2 ** (attempt - 1)))
+                    continue
+                raise OpenAIBackendError(f"OpenAI API unreachable after {attempt} attempt(s): {exc}") from exc
+
+            if response.status_code >= 500:
+                last_exc = OpenAIBackendError(f"OpenAI API returned {response.status_code}")
+                if attempt < self._max_retries:
+                    time.sleep(DEFAULT_BACKOFF_BASE_SECONDS * (2 ** (attempt - 1)))
+                    continue
+                raise last_exc
+
+            return response  # 2xx/4xx: not retried -- caller interprets it (incl. an invalid-key 401)
+
+        raise last_exc or OpenAIBackendError("OpenAI API call failed for an unknown reason")
+
+    def _parse_response(self, response: "requests.Response") -> Dict:
+        try:
+            body = response.json()
+        except ValueError as exc:
+            raise OpenAIBackendError(
+                f"OpenAI API response body wasn't valid JSON (status={response.status_code}): {exc}"
+            ) from exc
+        if response.status_code >= 400:
+            error = (body.get("error") or {}) if isinstance(body, dict) else {}
+            raise OpenAIBackendError(
+                f"OpenAI API returned {response.status_code}: {error.get('message') or body}"
+            )
+        return body
+
+    def generate(
+        self,
+        *,
+        system: Optional[str],
+        text: str,
+        images: List[bytes],
+        response_schema: Optional[Dict],
+        temperature: float = 0.0,
+        seed: Optional[int] = None,
+        prompt_id: Optional[str] = None,
+        max_tokens: Optional[int] = None,
+    ) -> LLMResult:
+        messages: List[Dict] = []
+        if system:
+            messages.append({"role": "system", "content": system})
+
+        content: List[Dict] = [{"type": "text", "text": text}]
+        for image_bytes in images:
+            data_url = "data:image/png;base64," + base64.standard_b64encode(image_bytes).decode("ascii")
+            content.append({"type": "image_url", "image_url": {"url": data_url}})
+        messages.append({"role": "user", "content": content})
+
+        body: Dict = {"model": self._model, "messages": messages, "temperature": temperature}
+        if max_tokens is not None:
+            body["max_completion_tokens"] = max_tokens
+        if seed is not None:
+            body["seed"] = seed
+        if response_schema is not None:
+            body["response_format"] = _response_schema_to_json_schema_format(response_schema)
+
+        parsed = self._parse_response(self._post(body))
+
+        choice = (parsed.get("choices") or [{}])[0]
+        message = choice.get("message") or {}
+        refusal = message.get("refusal")
+        content_text = message.get("content") or ""
+
+        output_json = None
+        if response_schema is not None and not refusal:
+            try:
+                output_json = json.loads(content_text) if content_text else None
+            except json.JSONDecodeError:
+                output_json = None
+
+        usage = parsed.get("usage") or {}
+        ok = (not refusal) and ((output_json is not None) if response_schema is not None else True)
+        error = None
+        if refusal:
+            error = f"model refused: {refusal}"
+        elif response_schema is not None and output_json is None:
+            error = "model did not return valid JSON for the requested response_format"
+
+        return LLMResult(
+            ok=ok,
+            output_text=content_text,
+            output_json=output_json,
+            model=parsed.get("model", self._model),
+            system_fingerprint=parsed.get("system_fingerprint"),
+            usage={
+                "prompt_tokens": usage.get("prompt_tokens", 0),
+                "completion_tokens": usage.get("completion_tokens", 0),
+            },
+            request_id=parsed.get("id"),
+            error=error,
+        )
+
+    def generate_from_payload(self, payload_dir: str, model: str, max_tokens: int = 4096) -> LLMResult:
+        """`model` overrides this instance's own default for this one
+        call -- mirrors AnthropicBackend.generate_from_payload exactly, so
+        judge.py (which constructs one backend instance and calls this
+        once per attribute/coordinator payload) can pass the pilot's
+        --model straight through without constructing a new backend per
+        call.
+
+        Screenshots are tiled the same way llm/backends/tcs_gpt4o_backend.py
+        tiles them for GPT-4o (see llm/image_tiling.py's module docstring)
+        -- a conservative, DISCLOSED assumption that a long full-page
+        screenshot would similarly defeat GPT-5-family vision on
+        aggressive downscaling, not a confirmed fact about gpt-5-2025-08-07
+        or the Luna snapshot specifically. Revisit once a real call has
+        actually been made (see PLAN_PETS_COMPARISON.md's Decision 1)."""
+        prompt_text, evidence_summary_text, response_schema, screenshot_paths, prompt_id = read_payload(payload_dir)
+
+        images: List[bytes] = []
+        listing_lines: List[str] = []
+        for path in screenshot_paths:
+            with open(path, "rb") as f:
+                raw = f.read()
+            page_label = os.path.basename(path)
+            for tile in tile_screenshot(raw):
+                images.append(tile.png_bytes)
+                position = len(images)
+                if tile.total > 1:
+                    listing_lines.append(
+                        f"  image {position}: {page_label}, tile {tile.index + 1} of {tile.total} "
+                        f"(y={tile.y_offset}-{tile.y_offset + tile.height})"
+                    )
+                else:
+                    listing_lines.append(f"  image {position}: {page_label}")
+
+        text = prompt_text + "\n\nevidence_summary.json:\n" + evidence_summary_text
+        if listing_lines:
+            text += "\n\nImages are attached in this exact order:\n" + "\n".join(listing_lines)
+
+        self._model = model
+        result = self.generate(
+            system=_GENERIC_SYSTEM_MESSAGE, text=text, images=images, response_schema=response_schema,
+            max_tokens=max_tokens, prompt_id=prompt_id,
+        )
+        self._write_run_log(payload_dir, result)
+        return result
+
+    def _write_run_log(self, payload_dir: str, result: LLMResult) -> None:
+        from llm.api_client import USAGE_LOG_FILENAME  # same filename as every other backend, OpenAI-shaped contents
+
+        prompt_tokens = result.usage.get("prompt_tokens", 0)
+        completion_tokens = result.usage.get("completion_tokens", 0)
+        log = {
+            "backend": "openai",
+            "model": result.model,
+            "system_fingerprint": result.system_fingerprint,
+            "input_tokens": prompt_tokens,
+            "output_tokens": completion_tokens,
+            "request_id": result.request_id,
+            "ok": result.ok,
+            "error": result.error,
+            "estimated_cost_usd": estimated_cost_usd(result.model, prompt_tokens, completion_tokens),
+        }
+        with open(os.path.join(payload_dir, USAGE_LOG_FILENAME), "w", encoding="utf-8") as f:
+            json.dump(log, f, indent=2)

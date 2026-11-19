@@ -36,6 +36,18 @@ SENSITIVE_PATTERNS = [
     "debit",
     "name",
     "address",
+    # Added for the PETs-comparison pipeline's CCPA-access webforms (see
+    # PLAN_PETS_COMPARISON.md): a generically-typed (type="text", not
+    # type="tel") phone/mobile-ID field -- e.g. the PETs taxonomy's own
+    # "Mobile Device ID" field -- was previously caught only by free-text
+    # content detection (recorder/masking/patterns.py's find_phone_numbers),
+    # never by this name/autocomplete path, since type="tel" fields are
+    # redacted unconditionally elsewhere (recorder/masking/dom_masker.py)
+    # and never needed a name-pattern entry. "tel" itself is deliberately
+    # NOT added as a bare substring -- real field names like "detail"/
+    # "hotel" would false-match it.
+    "phone",
+    "mobile",
 ]
 
 SENSITIVE_FIELD_TYPES = ["password", "hidden"]

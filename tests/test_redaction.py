@@ -36,6 +36,29 @@ def test_unrelated_field_is_not_redacted():
     assert redact_form_value("quantity", "number", "", "3") == "3"
 
 
+def test_generically_typed_phone_field_is_redacted_by_name():
+    # A CCPA-webform phone field (the PETs taxonomy's own "Mobile Device
+    # ID" example) often isn't type="tel" -- which is redacted
+    # unconditionally elsewhere (recorder/masking/dom_masker.py) but only
+    # for that exact type. Before "phone"/"mobile" were added to
+    # SENSITIVE_PATTERNS, a type="text" field named "phone_number" fell
+    # through every path: not type="tel", not free-text content (a field
+    # NAME isn't page text), not on this name/autocomplete denylist.
+    assert should_redact("phone_number", "text", "") is True
+    assert should_redact("mobile_device_id", "text", "") is True
+    assert redact_form_value("phone_number", "text", "", "555-123-4567") == "[REDACTED:phone_number]"
+
+
+def test_bare_tel_substring_is_not_on_the_denylist():
+    # "tel" is deliberately NOT a bare substring entry -- "detail"/"hotel"
+    # would false-match. type="tel" fields are still redacted
+    # unconditionally via a separate path (recorder/masking/dom_masker.py).
+    # ("hotel_reservation_detail" avoids every OTHER denylist substring too
+    # -- e.g. "name" -- so this test isn't accidentally passing for the
+    # wrong reason.)
+    assert should_redact("hotel_reservation_detail", "text", "") is False
+
+
 def test_email_field_is_not_redacted_by_should_redact_alone():
     # should_redact() is field-name/type/autocomplete-based; a field
     # literally typed/named "email" is not on the SENSITIVE_PATTERNS list

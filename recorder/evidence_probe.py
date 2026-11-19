@@ -9,6 +9,18 @@ alongside screenshots/ and dom/, so the evidence extractor
 episode alone, with no live page involved -- this file is the only place
 in the whole evidence-extraction path that touches Playwright.
 
+`text_decoration_line` (added for the PETs-comparison pipeline's planned
+signals/link_affordance.py -- see PLAN_PETS_COMPARISON.md) is captured for
+every element here, not just `a` tags, for the same reason `color`/
+`background_color` already are: this JS runs once per step over the whole
+interactive-element set, and narrowing the selector or conditionally
+reading one more computed-style property per element would cost more to
+reason about than it saves. A disguised link (present but styled with no
+underline, no contrast cue) is exactly the thing this field exists to let
+a later signal detect -- CANNOT be recovered by re-running extract-evidence
+against an already-stored episode, since it was never on the live page by
+the time any later stage runs; this must be captured at record time.
+
 `aria_label` also feeds signals/stated_vs_actual.py: an icon-only control
 (e.g. an SVG "x" close button with no visible innerText) is otherwise
 invisible to that signal entirely -- `text` comes back empty, and an empty
@@ -67,6 +79,7 @@ _INTERACTIVE_ELEMENTS_JS = r"""
       color: style.color,
       background_color: style.backgroundColor,
       font_size_px: parseFloat(style.fontSize) || null,
+      text_decoration_line: style.textDecorationLine || 'none',
       // Viewport-relative (NOT scroll-adjusted): true if the element was
       // outside the visible area at the moment of capture, i.e. what the
       // screenshot's "fold" actually was for this step.

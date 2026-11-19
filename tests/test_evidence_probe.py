@@ -16,6 +16,8 @@ PAGE_HTML = """<!DOCTYPE html>
 <button id="icon-close" aria-label="Close"><svg></svg></button>
 <button id="no-label"><svg></svg></button>
 <a id="text-and-aria" aria-label="Close this dialog">×</a>
+<a id="underlined-link" href="#" style="text-decoration: underline;">Privacy Rights Request</a>
+<a id="disguised-link" href="#" style="text-decoration: none; color: inherit;">Privacy Rights Request</a>
 </body></html>
 """
 
@@ -62,3 +64,28 @@ def test_element_with_both_text_and_aria_label_captures_both_independently(page)
     el = _by_selector(elements, "#text-and-aria")
     assert el["text"] == "×"
     assert el["aria_label"] == "Close this dialog"
+
+
+# -- text_decoration_line: feeds the planned signals/link_affordance.py ----
+
+
+def test_underlined_link_reports_underline(page):
+    elements = capture_interactive_elements(page)
+    el = _by_selector(elements, "#underlined-link")
+    assert el["text_decoration_line"] == "underline"
+
+
+def test_disguised_link_with_no_underline_reports_none(page):
+    elements = capture_interactive_elements(page)
+    el = _by_selector(elements, "#disguised-link")
+    assert el["text_decoration_line"] == "none"
+
+
+def test_button_without_explicit_decoration_still_reports_a_value(page):
+    # text_decoration_line is captured for every interactive element, not
+    # just <a> tags (see the module docstring) -- a plain button's own
+    # (browser-default "none") value must still come back as a string,
+    # never missing/null.
+    elements = capture_interactive_elements(page)
+    el = _by_selector(elements, "#text-btn")
+    assert el["text_decoration_line"] == "none"

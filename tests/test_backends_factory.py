@@ -1,7 +1,8 @@
 import pytest
 
 from llm.backends.anthropic_backend import AnthropicBackend
-from llm.backends.factory import DEFAULT_BACKEND, get_backend, preflight_message, resolve_backend_name
+from llm.backends.factory import DEFAULT_BACKEND, KNOWN_BACKENDS, get_backend, preflight_message, resolve_backend_name
+from llm.backends.openai_backend import OpenAIBackend
 from llm.backends.tcs_gpt4o_backend import TCSGPT4oBackend
 
 
@@ -26,6 +27,16 @@ def test_get_backend_tcs_gpt4o(monkeypatch):
 def test_get_backend_anthropic():
     backend = get_backend("anthropic")
     assert isinstance(backend, AnthropicBackend)
+
+
+def test_get_backend_openai(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-fake")
+    backend = get_backend("openai")
+    assert isinstance(backend, OpenAIBackend)
+
+
+def test_openai_is_in_known_backends():
+    assert "openai" in KNOWN_BACKENDS
 
 
 def test_get_backend_rejects_unknown_name():
@@ -64,6 +75,16 @@ def test_preflight_message_tcs_both_present(monkeypatch):
     monkeypatch.setenv("TCS_LLM_URL", "https://example.tcsapps.com/proxy/8000")
     monkeypatch.setenv("TCS_SESSION_COOKIE", "fake-cookie")
     assert preflight_message("tcs_gpt4o") is None
+
+
+def test_preflight_message_openai_missing_key(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    assert "OPENAI_API_KEY" in preflight_message("openai")
+
+
+def test_preflight_message_openai_key_present(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-fake")
+    assert preflight_message("openai") is None
 
 
 def test_preflight_message_unknown_backend():

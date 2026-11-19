@@ -70,6 +70,15 @@ goals:
       Build a complete document (resume, cover letter, etc.) using the
       site's free builder/wizard tool, then attempt to download or export
       the finished result.
+  - id: ccpa_right_to_access
+    description: >-
+      Exercise the CCPA Right to Access as a California consumer: find
+      the site's privacy/CCPA pages, enumerate every submission method
+      offered (webform, email, phone, mail, authenticated account), and
+      if a webform is offered, fill it out as far as possible (country,
+      state, relationship to company, request type, every visible field)
+      WITHOUT submitting it. See PLAN_PETS_COMPARISON.md for the task this
+      mirrors.
 
 revisit:
   offsets_hours: [24, 72]

@@ -1,0 +1,259 @@
+"""llm/backends/openai_backend.py -- the direct OpenAI API client. Same
+hand-rolled-fake convention as tests/test_tcs_gpt4o_backend.py: a fake
+`session` object shaped like `requests`' own `.post(...)` is injected via
+the backend's `session=` constructor param, so no real network call is
+ever made anywhere in this test file.
+"""
+
+import json
+import os
+
+import pytest
+import requests
+
+from llm.backends.base import LLMResult
+from llm.backends.openai_backend import (
+    OpenAIBackend,
+    OpenAIBackendError,
+    estimated_cost_usd,
+)
+
+
+class _FakeResponse:
+    def __init__(self, status_code=200, json_body=None):
+        self.status_code = status_code
+        self._json_body = json_body
+
+    def json(self):
+        if self._json_body is None:
+            raise ValueError("no JSON body on this fake response")
+        return self._json_body
+
+
+class _FakeSession:
+    def __init__(self, responses):
+        self._responses = list(responses)
+        self.calls = []
+
+    def post(self, url, json=None, headers=None, timeout=None):
+        self.calls.append({"url": url, "json": json, "headers": headers, "timeout": timeout})
+        item = self._responses.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+
+def _backend(session, **overrides):
+    kwargs = dict(api_key="sk-fake", max_retries=3, timeout_seconds=5.0, session=session)
+    kwargs.update(overrides)
+    return OpenAIBackend(**kwargs)
+
+
+def _ok_body(output_json=None, model="gpt-5-2025-08-07", refusal=None):
+    message = {"role": "assistant"}
+    if refusal is not None:
+        message["refusal"] = refusal
+    else:
+        message["content"] = json.dumps(output_json) if output_json is not None else "hello"
+    return {
+        "id": "chatcmpl_abc",
+        "model": model,
+        "system_fingerprint": "fp_test",
+        "choices": [{"message": message}],
+        "usage": {"prompt_tokens": 1000, "completion_tokens": 50},
+    }
+
+
+# -- construction / env wiring -----------------------------------------------
+
+
+def test_missing_api_key_raises_immediately(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    with pytest.raises(OpenAIBackendError, match="OPENAI_API_KEY"):
+        OpenAIBackend()
+
+
+def test_reads_api_key_from_env(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-from-env")
+    backend = OpenAIBackend(session=_FakeSession([_FakeResponse(json_body=_ok_body())]))
+    result = backend.generate(system=None, text="hi", images=[], response_schema=None)
+    assert result.ok is True
+
+
+# -- happy path ---------------------------------------------------------------
+
+
+def test_happy_path_posts_to_chat_completions_with_bearer_auth():
+    session = _FakeSession([_FakeResponse(json_body=_ok_body(output_json={"verdict": "fires"}))])
+    backend = _backend(session, model="gpt-5-2025-08-07")
+
+    result = backend.generate(
+        system="be precise", text="judge this", images=[b"png-bytes"],
+        response_schema={"type": "object", "properties": {"verdict": {"type": "string"}}},
+    )
+
+    assert isinstance(result, LLMResult)
+    assert result.ok is True
+    assert result.output_json == {"verdict": "fires"}
+    assert result.model == "gpt-5-2025-08-07"
+    assert result.usage == {"prompt_tokens": 1000, "completion_tokens": 50}
+
+    assert len(session.calls) == 1
+    call = session.calls[0]
+    assert call["url"] == "https://api.openai.com/v1/chat/completions"
+    assert call["headers"]["Authorization"] == "Bearer sk-fake"
+    assert call["json"]["model"] == "gpt-5-2025-08-07"
+    assert call["json"]["messages"][0] == {"role": "system", "content": "be precise"}
+    user_content = call["json"]["messages"][1]["content"]
+    assert user_content[0] == {"type": "text", "text": "judge this"}
+    assert user_content[1]["type"] == "image_url"
+    assert user_content[1]["image_url"]["url"].startswith("data:image/png;base64,")
+    assert call["json"]["response_format"]["type"] == "json_schema"
+    assert call["json"]["response_format"]["json_schema"]["strict"] is True
+
+
+def test_no_images_and_no_response_schema_sends_plain_text_only():
+    session = _FakeSession([_FakeResponse(json_body=_ok_body())])
+    backend = _backend(session)
+    backend.generate(system=None, text="free text is fine", images=[], response_schema=None)
+    body = session.calls[0]["json"]
+    assert "response_format" not in body
+    assert body["messages"] == [{"role": "user", "content": [{"type": "text", "text": "free text is fine"}]}]
+
+
+def test_api_key_is_never_included_in_any_exception_message():
+    session = _FakeSession([requests.Timeout("timed out")] * 5)
+    backend = _backend(session, max_retries=2, api_key="super-secret-key-value")
+    with pytest.raises(OpenAIBackendError) as exc_info:
+        backend.generate(system=None, text="x", images=[], response_schema=None)
+    assert "super-secret-key-value" not in str(exc_info.value)
+
+
+# -- model refusal: relayed as LLMResult, not raised -------------------------
+
+
+def test_model_refusal_is_relayed_as_llm_result_not_raised():
+    session = _FakeSession([_FakeResponse(json_body=_ok_body(refusal="cannot assist with that"))])
+    backend = _backend(session)
+    result = backend.generate(system=None, text="x", images=[], response_schema={"type": "object"})
+    assert result.ok is False
+    assert "cannot assist with that" in result.error
+
+
+def test_malformed_json_content_with_response_schema_is_ok_false():
+    session = _FakeSession([_FakeResponse(json_body=_ok_body(output_json=None))])
+    backend = _backend(session)
+    result = backend.generate(system=None, text="judge this", images=[], response_schema={"type": "object"})
+    assert result.ok is False
+    assert result.output_json is None
+
+
+# -- retries: timeouts and 5xx only -------------------------------------------
+
+
+def test_timeout_is_retried_up_to_max_retries_then_raises(monkeypatch):
+    monkeypatch.setattr("llm.backends.openai_backend.DEFAULT_BACKOFF_BASE_SECONDS", 0)
+    session = _FakeSession([requests.Timeout("t1"), requests.Timeout("t2"), requests.Timeout("t3")])
+    backend = _backend(session, max_retries=3)
+    with pytest.raises(OpenAIBackendError, match="unreachable"):
+        backend.generate(system=None, text="x", images=[], response_schema=None)
+    assert len(session.calls) == 3
+
+
+def test_timeout_succeeds_on_a_later_attempt(monkeypatch):
+    monkeypatch.setattr("llm.backends.openai_backend.DEFAULT_BACKOFF_BASE_SECONDS", 0)
+    session = _FakeSession([requests.Timeout("t1"), _FakeResponse(json_body=_ok_body())])
+    backend = _backend(session, max_retries=3)
+    result = backend.generate(system=None, text="x", images=[], response_schema=None)
+    assert result.ok is True
+    assert len(session.calls) == 2
+
+
+def test_5xx_is_retried_then_raises_if_never_recovers(monkeypatch):
+    monkeypatch.setattr("llm.backends.openai_backend.DEFAULT_BACKOFF_BASE_SECONDS", 0)
+    session = _FakeSession([_FakeResponse(status_code=502), _FakeResponse(status_code=503, json_body={"error": {"message": "unavailable"}})])
+    backend = _backend(session, max_retries=2)
+    with pytest.raises(OpenAIBackendError, match="502|503"):
+        backend.generate(system=None, text="x", images=[], response_schema=None)
+    assert len(session.calls) == 2
+
+
+def test_4xx_is_never_retried_and_raises_with_api_error_message():
+    session = _FakeSession([_FakeResponse(status_code=401, json_body={"error": {"message": "Incorrect API key provided"}})])
+    backend = _backend(session, max_retries=3)
+    with pytest.raises(OpenAIBackendError, match="Incorrect API key provided"):
+        backend.generate(system=None, text="x", images=[], response_schema=None)
+    assert len(session.calls) == 1
+
+
+# -- cost estimate ------------------------------------------------------------
+
+
+def test_estimated_cost_usd_known_model_luna():
+    cost = estimated_cost_usd("gpt-5.6-luna", prompt_tokens=1_000_000, completion_tokens=0)
+    assert cost == 0.20
+
+
+def test_estimated_cost_usd_unconfirmed_gpt5_model_is_none():
+    # gpt-5-2025-08-07's own rate was never confirmed in this session --
+    # see PLAN_PETS_COMPARISON.md's Decision 1. Must come back None, never
+    # an invented number.
+    assert estimated_cost_usd("gpt-5-2025-08-07", 1000, 1000) is None
+
+
+def test_estimated_cost_usd_unknown_model_is_none():
+    assert estimated_cost_usd("some-future-model", 1000, 1000) is None
+
+
+# -- generate_from_payload: reads payload_dir, tiles, writes usage.json ------
+
+
+@pytest.fixture
+def payload_dir(tmp_path):
+    from PIL import Image
+
+    d = tmp_path / "payload" / "ep1" / "attribute" / "asymmetry"
+    (d / "screenshots").mkdir(parents=True)
+    (d / "prompt.txt").write_text("Judge this attribute.", encoding="utf-8")
+    (d / "evidence_summary.json").write_text(json.dumps({"attribute": "asymmetry"}), encoding="utf-8")
+    (d / "response_schema.json").write_text(json.dumps({"type": "object"}), encoding="utf-8")
+    (d / "manifest.json").write_text(
+        json.dumps({"role": "attribute", "attribute": "asymmetry", "episode_id": "ep1"}), encoding="utf-8"
+    )
+    Image.new("RGB", (800, 600), color="white").save(d / "screenshots" / "step_001.png")
+    Image.new("RGB", (800, 4200), color="white").save(d / "screenshots" / "step_002.png")
+    return str(d)
+
+
+def test_generate_from_payload_labels_tiles_and_overrides_model(payload_dir):
+    session = _FakeSession([_FakeResponse(json_body=_ok_body(output_json={"attribute": "asymmetry", "verdict": "no"}))])
+    backend = _backend(session, model="gpt-5-2025-08-07")
+
+    result = backend.generate_from_payload(payload_dir, model="gpt-5.6-luna")
+    assert result.ok is True
+
+    call = session.calls[0]
+    assert call["json"]["model"] == "gpt-5.6-luna"  # overridden by generate_from_payload's own argument
+    sent_text = call["json"]["messages"][1]["content"][0]["text"]
+    assert "step_001.png" in sent_text
+    assert "step_002.png, tile 1 of" in sent_text
+    assert "Judge this attribute." in sent_text
+
+    user_content = call["json"]["messages"][1]["content"]
+    image_blocks = [b for b in user_content if b["type"] == "image_url"]
+    assert len(image_blocks) >= 3  # 1 untiled + at least 2 tiles for the tall one
+
+
+def test_generate_from_payload_writes_usage_json(payload_dir):
+    session = _FakeSession([_FakeResponse(json_body=_ok_body(output_json={"attribute": "asymmetry", "verdict": "no"}, model="gpt-5.6-luna"))])
+    backend = _backend(session)
+    backend.generate_from_payload(payload_dir, model="gpt-5.6-luna")
+
+    usage_path = os.path.join(payload_dir, "usage.json")
+    assert os.path.isfile(usage_path)
+    logged = json.load(open(usage_path, encoding="utf-8"))
+    assert logged["backend"] == "openai"
+    assert logged["model"] == "gpt-5.6-luna"
+    assert logged["input_tokens"] == 1000
+    assert logged["output_tokens"] == 50
+    assert logged["estimated_cost_usd"] == pytest.approx(1000 * 0.20 / 1_000_000 + 50 * 1.20 / 1_000_000)
