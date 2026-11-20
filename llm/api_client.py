@@ -247,14 +247,16 @@ def _usage_summary(model: str, usage: object) -> Dict:
 def _episode_level_dir(payload_dir: str, role: str) -> str:
     """The inverse of journey/mechanism_verdict_ingest.py's _payload_dir():
     payload_dir is payload_root/episode_id/attribute/<name> for
-    role="attribute", payload_root/episode_id/<role> otherwise -- so
-    walking up one extra level for "attribute" lands on
-    payload_root/episode_id in both cases. That directory is never
-    shutil.rmtree()'d by build_payload() (which only removes its own
-    role/attribute subdirectory), so a budget file placed there survives
-    rebuilding any single attribute's payload -- see
-    _spend_episode_call_budget()."""
-    if role == "attribute":
+    role="attribute" (and, same nesting depth, payload_root/episode_id/
+    pets_family/<family> for role="pets_family" -- see
+    PLAN_PETS_COMPARISON.md item A), payload_root/episode_id/<role>
+    otherwise -- so walking up one extra level for either of those two
+    lands on payload_root/episode_id in every case. That directory is
+    never shutil.rmtree()'d by build_payload() (which only removes its
+    own role/attribute-or-family subdirectory), so a budget file placed
+    there survives rebuilding any single attribute's/family's payload --
+    see _spend_episode_call_budget()."""
+    if role in ("attribute", "pets_family"):
         return os.path.dirname(os.path.dirname(payload_dir))
     return os.path.dirname(payload_dir)
 

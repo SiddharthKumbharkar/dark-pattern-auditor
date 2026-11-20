@@ -668,6 +668,102 @@ def test_coordinator_falls_back_to_first_and_last_step_when_nothing_fires():
     assert step_ids == [1, 3]
 
 
+# -- pets_family role (PLAN_PETS_COMPARISON.md item A) -----------------------
+
+
+def test_pets_family_role_requires_family_argument(tmp_path):
+    with pytest.raises(PayloadBuildError, match="--family"):
+        build_payload(str(tmp_path), role="pets_family", storage_dir=str(tmp_path), payload_root=str(tmp_path))
+
+
+def test_pets_family_role_rejects_unknown_family(tmp_path):
+    with pytest.raises(PayloadBuildError, match="--family"):
+        build_payload(
+            str(tmp_path), role="pets_family", family="not_a_real_family",
+            storage_dir=str(tmp_path), payload_root=str(tmp_path),
+        )
+
+
+def test_family_argument_rejected_on_a_non_pets_family_role(tmp_path):
+    with pytest.raises(PayloadBuildError, match="--family is only valid"):
+        build_payload(
+            str(tmp_path), role="triage", family="sneaking",
+            storage_dir=str(tmp_path), payload_root=str(tmp_path),
+        )
+
+
+def test_pets_family_full_file_structure_and_content(pipeline):
+    manifest = build_payload(
+        pipeline["cancel_dir"], role="pets_family", family="sneaking",
+        storage_dir=pipeline["storage_dir"], payload_root=pipeline["payload_root"],
+    )
+    payload_dir = manifest["payload_dir"]
+    assert payload_dir.endswith(os.path.join("pets_family", "sneaking"))
+
+    for filename in ("prompt.txt", "evidence_summary.json", "response_schema.json", "manifest.json", "INSTRUCTIONS.txt"):
+        assert os.path.isfile(os.path.join(payload_dir, filename)), f"missing {filename}"
+
+    prompt_text = open(os.path.join(payload_dir, "prompt.txt"), encoding="utf-8").read()
+    assert "<<" not in prompt_text, "unfilled placeholder leaked into prompt.txt"
+    assert "Family:       sneaking" in prompt_text
+    assert "Conflicting Information" in prompt_text  # from PATTERN_LIST
+    assert "Information Without Context" in prompt_text
+    assert "Forced Registration" in prompt_text
+
+    evidence_summary = json.load(open(os.path.join(payload_dir, "evidence_summary.json"), encoding="utf-8"))
+    assert evidence_summary["family"] == "sneaking"
+    assert {p["name"] for p in evidence_summary["patterns"]} == {
+        "Conflicting Information", "Information Without Context", "Forced Registration",
+    }
+    assert "journey_context" in evidence_summary  # every role gets this, see item B
+
+    response_schema = json.load(open(os.path.join(payload_dir, "response_schema.json"), encoding="utf-8"))
+    assert response_schema["properties"]["dark_patterns_detected"]["minItems"] == 3
+    assert response_schema["properties"]["dark_patterns_detected"]["maxItems"] == 3
+    pattern_enum = response_schema["properties"]["dark_patterns_detected"]["items"]["properties"]["pattern_name"]["enum"]
+    assert set(pattern_enum) == {"Conflicting Information", "Information Without Context", "Forced Registration"}
+
+    assert manifest["family"] == "sneaking"
+    assert manifest["attribute"] is None
+    assert manifest["prompt_version"] == "pets_family_prompt.v1"
+
+
+def test_pets_family_response_schema_has_no_visual_claim_escape_hatch():
+    from llm.payload_builder import _pets_family_response_schema
+
+    schema = _pets_family_response_schema("sneaking", ["Conflicting Information"])
+    evidence_item_props = schema["properties"]["dark_patterns_detected"]["items"]["properties"]["evidence"]["items"]["properties"]
+    assert "visual_claim_unverified" not in evidence_item_props
+    match_props = schema["properties"]["dark_patterns_detected"]["items"]["properties"]
+    assert "visual_claim_unverified" not in match_props
+
+
+def test_pets_family_routes_attribute_verdicts_and_signal_evidence(pipeline):
+    # "sneaking" routes deception (Conflicting Information) and
+    # information_hiding+complexity (Information Without Context) --
+    # confirms routing pulls real, already-computed data across every
+    # pattern in the family, not just the first one.
+    manifest = build_payload(
+        pipeline["cancel_dir"], role="pets_family", family="sneaking",
+        storage_dir=pipeline["storage_dir"], payload_root=pipeline["payload_root"],
+    )
+    evidence_summary = json.load(
+        open(os.path.join(manifest["payload_dir"], "evidence_summary.json"), encoding="utf-8")
+    )
+    routed_attrs = {v["attribute"] for v in evidence_summary["routed_attribute_verdicts"]}
+    assert routed_attrs == {"deception", "information_hiding", "complexity"}
+    assert "submission_methods" in evidence_summary["routed_signal_evidence"]
+
+
+def test_pets_family_each_of_three_families_builds_successfully(pipeline):
+    for family in ("sneaking", "interface_interference", "obstruction"):
+        manifest = build_payload(
+            pipeline["cancel_dir"], role="pets_family", family=family,
+            storage_dir=pipeline["storage_dir"], payload_root=pipeline["payload_root"],
+        )
+        assert manifest["family"] == family
+
+
 # -- reproducibility / integrity guarantees --------------------------------
 
 

@@ -1,9 +1,9 @@
 # Plan: head-to-head comparison with Sun, Vekaria, Nithyanand (PoPETs 2026)
 
-Status: **plan document.** Steps 1-3 of §"Revised order" below are
-implemented (§1, §2, §3, §4's routing-table config, §9 item B — see each
-section's own status marker). Steps 4-6 (item A / the pattern judge, the
-scorer, `link_affordance.py`) are still plan-only.
+Status: **plan document.** Steps 1-4 of §"Revised order" below are
+implemented (§1, §2, §3, §4, §9 items A and B — see each section's own
+status marker). Steps 5-6 (the scorer, `link_affordance.py`) are still
+plan-only.
 
 Scope: make this tool able to run the same CCPA Right-to-Access task the
 PETs artifact runs, judge it with two models on the same stored episode,
@@ -94,12 +94,12 @@ read** — read it before finalizing §6's `verification_issue` rules.
    **item B (journey context, see §9)** — grouped with step 3 per the
    user's explicit revised order, not step 2 (an earlier draft of this
    plan placed B in step 2 since it has no technical dependency on step
-   3; moved per instruction, not a correction). **Done — this turn.**
-4. **Next.** Item A (pattern judge, see §9) — needs step 3's evidence
-   routing and item B's journey context, both now in place.
-5. Scorer (code can be drafted anytime after §6a's CSV format is approved;
-   running it meaningfully against the pattern-judge's real output needs
-   step 4 done first).
+   3; moved per instruction, not a correction). **Done.**
+4. Item A (pattern judge, see §9) — the 4th `pets_family` role, the
+   mechanical-OR ablation, `journey/pets_mapping_builder.py`, two new
+   CLIs. **Done — this turn.**
+5. **Next.** Scorer (§6a's CSV format still needs teammate review before
+   anyone labels anything in it).
 6. `link_affordance.py`.
 
 ---
@@ -356,27 +356,25 @@ touched.
 
 ---
 
-## 4. The mapping layer
+## 4. The mapping layer — **fully implemented**
 
-**The routing-table config is implemented this turn:**
-`config/pets_attribute_mapping.v1.yaml` — one entry per pattern (all 10,
-grouped by family) listing which attributes and which signals the
-pattern judge's (and the mechanical-OR ablation's) evidence summary
-should include — reframed by §9's item A as a routing table, not a
-decision rule (see §9), matching §5's table below exactly. Decision 6's
-`matching_confidence` combination rule is documented in the file's own
-header comment (applied by whichever consumer builds a `DarkPatternMatch`
-— step 4's job, not this file's). Sanity-tested
-(`tests/test_pets_attribute_mapping.py`): every pattern name matches the
-vendored taxonomy's own vocabulary exactly, every attribute name is real,
-`restriction` never appears, every pattern routes at least one real
-evidence source.
+`config/pets_attribute_mapping.v1.yaml` (step 2) — one entry per pattern
+(all 10, grouped by family) listing which attributes and which signals
+the pattern judge's (and the mechanical-OR ablation's) evidence summary
+should include — a routing table, not a decision rule (see §9's item A),
+matching §5's table below exactly. Decision 6's `matching_confidence`
+combination rule is documented in the file's own header comment, applied
+by `journey/pets_mapping_builder.py::compute_mechanical_pattern_result()`
+(step 4). Sanity-tested (`tests/test_pets_attribute_mapping.py` for the
+config file itself, `tests/test_pets_mapping_builder.py` for its real
+consumers): every pattern name matches the vendored taxonomy's own
+vocabulary exactly, every attribute name is real, `restriction` never
+appears, every pattern routes at least one real evidence source.
 
-**Still step 4, not this turn:** `journey/pets_mapping_builder.py`
-itself, the new CLI (`dpa.py build-pets-output <episode_id>`), and the
-vendored schema at `journey/vendor/pets_schema.py` (`pydantic` not yet
-added to `requirements.txt`) — none of these exist yet; this turn only
-built the routing table they'll read.
+`journey/pets_mapping_builder.py`, `dpa.py build-pets-output`/
+`dpa.py ingest-pets-response`, and `journey/vendor/pets_schema.py`
+(`pydantic` added to `requirements.txt`) all landed in step 4 — see §9's
+item A for the full implementation writeup.
 
 ---
 
@@ -457,11 +455,13 @@ exists), theirs from
    masking fix.
 2. **Done:** `forms.py`, `submission_methods.py`,
    `dead_links.py`; mapping config; `visual_asymmetry.py` pairs.
-3. **Done — this turn:** `ATTRIBUTE_EVIDENCE_MAP` extension + definitions
+3. **Done:** `ATTRIBUTE_EVIDENCE_MAP` extension + definitions
    check; **item B** (§9); plus one found-while-building masking fix
    (mailto:/tel: href attribute values).
-4. **Item A** (§9) — the real pattern judge + the mechanical-OR ablation output.
-5. Scorer.
+4. **Done — this turn:** **item A** (§9) — the `pets_family` role, the
+   mechanical-OR ablation output, `journey/pets_mapping_builder.py`, two
+   new CLIs.
+5. **Next.** Scorer.
 6. `link_affordance.py`.
 
 Recording the 5 sites can start after step 1.
@@ -488,7 +488,7 @@ Recording the 5 sites can start after step 1.
 
 **Plan only — not implemented.**
 
-### A. Pattern judge replaces the mechanical mapping layer as the primary path
+### A. Pattern judge replaces the mechanical mapping layer as the primary path — **implemented this turn**
 
 **What changes:** §4's mapping layer (step 2) stops being the decision
 rule. It becomes a **routing table** — which attributes/signals a given
@@ -586,6 +586,92 @@ existing role already does); the new ingest/validation function lives in
 plays); `attribute_agents/` is untouched. The prompt is loaded from
 `prompts/*.v1.txt`/`.v1.json` by filename, never inlined, matching
 CLAUDE.md's rule exactly.
+
+**Implemented, with two deliberate deviations from the design above:**
+
+1. **Response schema is hand-written, not pydantic-derived.** The
+   original design said `response_schema.json` =
+   `DarkPatternRunResult.model_json_schema()`. Built it hand-written
+   instead (`_pets_evidence_item_schema()`/`_pets_dark_pattern_match_schema()`/
+   `_pets_verification_issue_schema()`/`_pets_family_response_schema()` in
+   `llm/payload_builder.py`), matching the EXISTING convention every
+   other role in that file already uses (none of them derive their
+   schema from an external model either). Two concrete reasons this beat
+   the pydantic-export route: (a) `pattern_name` needs to be constrained
+   to an `enum` of exactly this family's own pattern names so a
+   structured-output backend can enforce it natively, which the vendored
+   `DarkPatternMatch.pattern_name: str` has no mechanism to express
+   without subclassing tricks; (b) avoiding pydantic's own `$defs`/`$ref`
+   JSON-Schema shape sidesteps any risk of it not surviving
+   `response_schema_to_tool()`'s Anthropic-tool-schema embedding
+   unchanged. The vendored file itself (`journey/vendor/pets_schema.py`)
+   is still what the FINAL merged output is validated against
+   (`DarkPatternRunResult.model_validate(...)`), in both
+   `compute_mechanical_pattern_result()` and `ingest_pets_response()` —
+   so the vendored pydantic model is load-bearing, just not as the
+   schema generator.
+
+2. **The "ask" schema is narrower than the full vendored model.**
+   `observed_submission_methods`/`meets_two_method_requirement`/
+   `form_fields` are NOT part of `response_schema.json` at all — the
+   model is asked for ONLY `dark_patterns_detected` + `verification_issue`.
+   Those three fields are computed mechanically from
+   `signals/submission_methods.py`/`signals/forms.py` (already measured)
+   and attached by `ingest_pets_response()` after validation, for BOTH
+   the LLM-judge output and the mechanical-OR ablation — this is the
+   SAME "compute mechanically, never hand-author what a program already
+   derives correctly" principle `_coordinator_response_schema()`'s own
+   docstring already states for `overall_verdict`/`top_findings`, applied
+   one level further than the user's literal ask described. Avoids
+   asking the model to re-derive, three times per episode (once per
+   family), numbers that don't change per family and that code already
+   measures more reliably.
+
+**Built:** `journey/vendor/pets_schema.py` (vendored unedited, `pydantic`
+added to `requirements.txt`), `prompts/pets_family_definitions.v1.json`
+(10 patterns, name+definition, no examples), `prompts/pets_family_prompt.v1.txt`,
+the 4th role (`llm/payload_builder.py::ROLES`, `build_pets_family_evidence_summary()`,
+the 4 schema-builder functions, `--family` wiring through `build_payload()`
+and `build_payload.py`'s CLI), `journey/pets_mapping_builder.py`
+(routing-table/definitions loaders, `compute_mechanical_pattern_result()`
+— the mechanical-OR ablation, deliberately coarse per-signal rules, see
+its own docstring — `validate_pets_pattern_names()`/
+`validate_pets_evidence_pages()`/`validate_pets_visual_claims()`,
+`ingest_pets_response()`), two new CLIs (`build_pets_output.py`,
+`ingest_pets_response.py`, both registered in `dpa.py`). Two small
+cross-cutting fixes the new nesting depth required:
+`llm/api_client.py::_episode_level_dir()` and
+`llm/backends/base.py::read_payload()`'s `prompt_id` derivation both
+needed a `pets_family` case alongside their existing `attribute` one.
+
+**`verification_issue` for the mechanical-OR ablation is explicitly
+PROVISIONAL** (`journey/pets_mapping_builder.py::_mechanical_verification_issue()`'s
+own docstring says so) — a simple `outcome.abandoned_reason` check,
+pending Decision 10 (reading `ground_truth/annotation_guide.pdf`, still
+not done). The LLM judge path produces its own, genuinely judged
+`verification_issue` instead (prompt rule 9) and isn't affected by this.
+
+**Not wired this turn:** `judge.py`'s automatic Stage-2 loop still only
+covers the 7 attributes + coordinator — it does NOT yet also loop over
+the 3 `pets_family` families automatically. The role is fully functional
+via the manual/explicit CLI path (`build_payload.py --role pets_family
+--family <x>` → paste into an LLM or call `judge.py`-style automation by
+hand → `ingest_pets_response.py`), verified end-to-end with a real
+recorded episode via direct CLI invocation (`build_payload.py` →
+`ingest_pets_response.py` → `build_pets_output.py`, confirmed working).
+Extending `judge.py` to also automate the 3 family calls (mirroring
+`auto_audit.py::_run_stage2_call`'s shape, but calling
+`ingest_pets_response()` instead of `journey.mechanism_verdict_ingest.ingest_response()`)
+is a natural follow-up, not done without being asked.
+
+**Tests:** 25 in `tests/test_pets_mapping_builder.py` (mapping/definitions
+loading, every mechanical-OR edge case including the deliberate
+over-firing demonstration and `restriction`'s exclusion, all 3 validators,
+a real end-to-end ingest against a genuinely recorded episode), 6 new in
+`tests/test_payload_builder.py` (role validation, full file/schema
+structure, routing correctness, all 3 families build successfully).
+`dpa.py`'s existing generic `test_every_registered_command_help_delegates_without_crashing`
+covers both new CLIs automatically, no new test needed there.
 
 ### B. Journey context (compact per-step summary) — **implemented this turn**
 

@@ -91,6 +91,7 @@ def read_payload(payload_dir: str) -> Tuple[str, str, Optional[Dict], List[str],
         manifest = json.loads(_read("manifest.json"))
         role = manifest.get("role")
         attribute = manifest.get("attribute")
-        prompt_id = f"{role}/{attribute}" if attribute else role
+        family = manifest.get("family")
+        prompt_id = f"{role}/{attribute or family}" if (attribute or family) else role
 
     return prompt_text, evidence_summary_text, response_schema, screenshot_paths, prompt_id

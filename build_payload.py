@@ -39,6 +39,11 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--attribute", default=None, help="Required when --role attribute; one of the 7 attribute ids"
     )
+    parser.add_argument(
+        "--family", default=None,
+        help="Required when --role pets_family; one of sneaking, interface_interference, obstruction "
+             "(see PLAN_PETS_COMPARISON.md item A)",
+    )
     parser.add_argument("--out", default=None, help="Override payload.root from config.yaml for this run")
     parser.add_argument("--config", default=None, help="Path to config.yaml")
     args = parser.parse_args(argv)
@@ -50,7 +55,8 @@ def main(argv=None) -> int:
 
     try:
         manifest = build_payload(
-            target, role=args.role, attribute=args.attribute, storage_dir=storage_dir, payload_root=payload_root
+            target, role=args.role, attribute=args.attribute, family=args.family,
+            storage_dir=storage_dir, payload_root=payload_root,
         )
     except (ValueError, FileNotFoundError, AssertionError) as exc:
         print(f"FAIL: {exc}")

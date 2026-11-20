@@ -33,7 +33,6 @@ no new content to validate, only new file paths.
 import json
 import os
 import shutil
-from typing import Optional
 
 from journey.manifest import MANIFEST_FILENAME
 from recorder.interactive_v2 import EPISODE_FILENAME

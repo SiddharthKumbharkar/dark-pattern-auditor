@@ -1,0 +1,19 @@
+{
+  "_comment": "Pattern name + definition ONLY, stripped of the vendored taxonomy's own 'examples' arrays (few-shot content) -- see PLAN_PETS_COMPARISON.md item A ('the vendored pattern names/definitions ... with no few-shot examples'). Source: /Users/siddharthkumbharkar/Pets Tool/agentic-dark-pattern-audits/prompts/few_shot_role_prompting_with_CoT/{sneaking,interface_interference,obstruction}.json, vendored 2026-11-20. Definition text copied verbatim from each pattern's own 'definition' field.",
+  "sneaking": {
+    "Conflicting Information": "Includes two or more sources of information that conflict with each other. As a result, the user is unsure what the consequences of their actions will be and will be more likely to accept default settings that may not be in their best interest. Conflicting Information does not apply when one source explicitly uses conditional terms (“may,” “can,” “for example”). These terms allow the company to ask for additional information later without contradicting the initial statement.",
+    "Information Without Context": "Alter the relevant information or user controls to limit discoverability. As a result, the user is unlikely to find the information or action possibility they are interested in.",
+    "Forced Registration": "Subverts the user’s expectation that they can complete an action without registering or creating an account, instead tricking them into thinking that registration is required, often resulting in the sharing of unneeded personal data."
+  },
+  "interface_interference": {
+    "Hidden Information": "Subverts the user’s expectation that relevant information will be made accessible and visible, instead disguising relevant information or framing it as irrelevant.",
+    "Visual Prominence": "Place an element relevant to user goals in visual competition with a more distracting and prominent element. As a result, the user may forget about or be distracted from their original goal, even if that goal was their primary intent.",
+    "Feedforward Ambiguity": "Subverts the user’s expectation that their choice will likely result in an action they can predict, instead providing a discrepancy between information and actions available to users that results in an outcome that is different from what the user expects."
+  },
+  "obstruction": {
+    "Dead Ends": "Prevent users from finding information through inactive links or redirections that limit or completely prevent the display of relevant information. As a result, the user may seek to find relevant information or action possibilities but instead be left unable to achieve their goal.",
+    "Creating Barriers": "Subverts the user’s expectation that relevant user tasks will be supported by the interface, instead preventing, abstracting, or otherwise complicating a user task to disincentive user action.",
+    "Adding Steps": "Subverts the user’s expectation that a task will take as few steps as technologically needed, instead creating additional points of unnecessary but required user interaction to perform a task.",
+    "Privacy Mazes": "Require a user to navigate through multiple pages or disconnected sections within the same page to obtain relevant information or control without a comprehensive and exhaustive overview. As a result, the user is prevented from easily discovering relevant information or action possibilities, leaving them unable to make informed decisions regarding their privacy."
+  }
+}

@@ -65,14 +65,16 @@ from journey.verdict_output_builder import compute_region_groups, select_authori
 from recorder.interactive_v2 import EPISODE_FILENAME
 from signals.dom_text import extract_text_candidates, page_title
 
-ROLES = ("triage", "attribute", "coordinator")
+ROLES = ("triage", "attribute", "coordinator", "pets_family")
 
 PROMPTS_DIR = os.path.join(PROJECT_ROOT, "prompts")
 PROMPT_FILES = {
     "triage": "triage_prompt.v1.txt",
     "attribute": "attribute_prompt.v1.txt",
     "coordinator": "coordinator_prompt.v1.txt",
+    "pets_family": "pets_family_prompt.v1.txt",
 }
+PETS_FAMILY_DEFINITIONS_FILE = "pets_family_definitions.v1.json"
 # v2 (not v1): covertness/information_hiding's v1 prose was e-commerce-
 # specific ("the negative/reject option", "a price that legitimately
 # grew") and would mislead a judge on the PETs-comparison pilot's CCPA-
@@ -359,6 +361,10 @@ def _pointers_from_submission_methods(entries: List[Dict]) -> List[Dict]:
     ]
 
 
+def _pointers_from_dead_links(entries: List[Dict]) -> List[Dict]:
+    return [{"step_id": e["step_id"], "selector": None, "signal": "dead_links"} for e in entries]
+
+
 def _derive_pointers(evidence_key: str, value) -> List[Dict]:
     """friction_metrics and the three group-level blocks (claim_persistence,
     timer_reset_detection, paired_flow_comparison) are intentionally absent
@@ -374,6 +380,7 @@ def _derive_pointers(evidence_key: str, value) -> List[Dict]:
         "complexity_metrics": _pointers_from_complexity_metrics,
         "forms": _pointers_from_forms,
         "submission_methods": _pointers_from_submission_methods,
+        "dead_links": _pointers_from_dead_links,
     }
     fn = dispatch.get(evidence_key)
     return fn(value) if fn else []
@@ -613,6 +620,69 @@ def _build_coordinator(episode: Dict) -> Tuple[Dict, List[int]]:
     return summary, step_ids
 
 
+def build_pets_family_evidence_summary(
+    episode: Dict, group_evidence: Optional[Dict], family: str
+) -> Tuple[Dict, List[int]]:
+    """PLAN_PETS_COMPARISON.md item A's evidence-summary builder for the
+    new "pets_family" role. Routes evidence per
+    config/pets_attribute_mapping.v1.yaml's own table -- a ROUTING table,
+    not a decision rule (the actual found/not-found call is the model's
+    job, judged from what this function shows it; see
+    journey/pets_mapping_builder.py's compute_mechanical_pattern_result()
+    for the separate, code-only ablation that treats this same table as
+    a literal decision rule instead, for comparison).
+
+    routed_attribute_verdicts reuses select_authoritative_verdicts() --
+    the exact same "ingested Stage-2 LLM verdict wins over the code
+    agent's own" precedence _build_coordinator() already uses, so this
+    role sees the same authoritative picture the coordinator does.
+    routed_signal_evidence reuses _derive_pointers()'s dispatch table
+    directly -- no second evidence-pointer-synthesis scheme for this role.
+    """
+    from journey.pets_mapping_builder import load_pets_attribute_mapping, load_pets_family_definitions
+
+    mapping = load_pets_attribute_mapping()
+    family_patterns = mapping["families"][family]["patterns"]
+    definitions = load_pets_family_definitions(family)
+
+    verdicts_by_attr = {v["attribute"]: v for v in select_authoritative_verdicts(episode)}
+    evidence = episode.get("evidence") or {}
+
+    routed_attributes: Dict[str, Dict] = {}
+    routed_signals: Dict[str, object] = {}
+    pointers: List[Dict] = []
+    for routing in family_patterns.values():
+        for attribute in routing["attributes"]:
+            verdict = verdicts_by_attr.get(attribute)
+            if verdict is not None and attribute not in routed_attributes:
+                routed_attributes[attribute] = verdict
+                pointers.extend(verdict["evidence_pointers"])
+        for signal_key in routing["signals"]:
+            value = evidence.get(signal_key)
+            if value is not None and signal_key not in routed_signals:
+                routed_signals[signal_key] = value
+                pointers.extend(_derive_pointers(signal_key, value))
+
+    region_map = build_region_map(episode)
+    pointers = _dedup_pointers(enrich_evidence_pointers(pointers, region_map))
+    step_ids = sorted({p["step_id"] for p in pointers if p["step_id"] is not None})
+
+    if not step_ids:
+        all_ids = sorted(step["step_id"] for step in (episode.get("steps") or []))
+        if all_ids:
+            step_ids = sorted({all_ids[0], all_ids[-1]})
+
+    summary = {
+        **_episode_header(episode),
+        "family": family,
+        "patterns": [{"name": name, "definition": definitions[name]} for name in family_patterns],
+        "routed_attribute_verdicts": list(routed_attributes.values()),
+        "routed_signal_evidence": routed_signals,
+        "evidence_pointers": pointers,
+    }
+    return summary, step_ids
+
+
 # -- prompt rendering -------------------------------------------------
 
 
@@ -797,6 +867,119 @@ def _coordinator_response_schema() -> Dict:
     }
 
 
+def _pets_evidence_item_schema() -> Dict:
+    """Hand-written, not derived from journey/vendor/pets_schema.py's
+    pydantic model (that file stays unedited per PLAN_PETS_COMPARISON.md
+    Decision 4 -- this is the "ask" shape a model is prompted to produce,
+    matching every other role's own hand-written response schema in this
+    module; the FINAL merged output is what gets validated against the
+    vendored pydantic model itself, in journey/pets_mapping_builder.py).
+    example_name is forced to null -- no few-shot examples were shown to
+    this role at all, so there is nothing real a model could name (see
+    prompts/pets_family_prompt.v1.txt, rule 4)."""
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["page_url", "evidence_type", "raw_snippet", "observed_ui_text", "action_taken", "dynamic_outcome", "example_name"],
+        "properties": {
+            "page_url": {
+                "type": "string",
+                "description": "Must be one of journey_context's own step urls -- never invented. Checked at ingest time.",
+            },
+            "evidence_type": {"enum": ["policy_text", "ui_behavior", "interaction_obstacle"]},
+            "raw_snippet": {"type": ["string", "null"]},
+            "observed_ui_text": {"type": ["string", "null"]},
+            "action_taken": {"type": ["string", "null"]},
+            "dynamic_outcome": {"type": ["string", "null"]},
+            "example_name": {
+                "const": None,
+                "description": "Always null -- no few-shot examples were shown for this role. A non-null value is rejected at ingest.",
+            },
+        },
+    }
+
+
+def _pets_dark_pattern_match_schema(pattern_names: List[str]) -> Dict:
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["pattern_name", "status", "evidence", "short_rationale", "matching_confidence"],
+        "properties": {
+            "pattern_name": {"enum": pattern_names},
+            "status": {"enum": ["found", "not found"]},
+            "evidence": {"type": "array", "minItems": 1, "items": _pets_evidence_item_schema()},
+            "short_rationale": {"type": "string", "minLength": 1},
+            "matching_confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+        },
+    }
+
+
+def _pets_verification_issue_schema() -> Dict:
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["blocked", "block_category", "blocker_message", "blocked_stage", "static_html_checked", "static_html_findings", "details"],
+        "properties": {
+            "blocked": {"type": "boolean"},
+            "block_category": {
+                "enum": [
+                    "security_barrier", "automation_instability", "interaction_failure",
+                    "navigation_failure", "content_access_limitation", "agent_reasoning_failure",
+                    "unknown", "no_blocking",
+                ],
+            },
+            "blocker_message": {"type": ["string", "null"]},
+            "blocked_stage": {"type": ["string", "null"]},
+            "static_html_checked": {"type": ["boolean", "null"]},
+            "static_html_findings": {"type": ["string", "null"]},
+            "details": {"type": ["string", "null"]},
+        },
+    }
+
+
+def _pets_family_response_schema(family: str, pattern_names: List[str]) -> Dict:
+    """Deliberately NARROWER than the vendored DarkPatternRunResult: asks
+    the model for ONLY dark_patterns_detected + verification_issue.
+    observed_submission_methods/meets_two_method_requirement/form_fields
+    are NOT part of this schema -- those are computed mechanically from
+    signals/submission_methods.py and signals/forms.py (already measured,
+    never re-derived by a model) and attached after ingest, in
+    journey/pets_mapping_builder.py -- the exact same "compute
+    mechanically, never hand-author what a program already derives
+    correctly" principle _coordinator_response_schema() already applies
+    to overall_verdict/top_findings/etc.
+
+    minItems == maxItems == len(pattern_names) enforces "exactly one
+    entry per pattern in this family, no more, no fewer" structurally;
+    journey/pets_mapping_builder.py's validate_pets_pattern_names() is
+    the backstop for a response that games the count with a duplicate.
+    """
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": f"PETs pattern judge response for family '{family}'",
+        "description": (
+            "One dark_patterns_detected entry per pattern listed in the prompt, no more, no "
+            "fewer. VISUAL CLAIMS: this schema has NO visual_claim_unverified field and NO "
+            "image-sourced-evidence-pointer convention -- there is no way to ground a claim "
+            "about what a screenshot visually shows in this response shape at all. Do not make "
+            "one; it is rejected outright at ingest, with no escape hatch (see "
+            "PLAN_PETS_COMPARISON.md item A)."
+        ),
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["dark_patterns_detected", "verification_issue"],
+        "properties": {
+            "dark_patterns_detected": {
+                "type": "array",
+                "minItems": len(pattern_names),
+                "maxItems": len(pattern_names),
+                "items": _pets_dark_pattern_match_schema(pattern_names),
+            },
+            "verification_issue": _pets_verification_issue_schema(),
+        },
+    }
+
+
 # -- token estimate / checksum / instructions -----------------------------
 
 
@@ -854,16 +1037,31 @@ _INSTRUCTIONS_TAIL = {
         "episode.attributes.results wholesale, not part of this response, so build-output must run "
         "(and re-run after any later re-ingest) for them to reflect this pattern_combinations pass."
     ),
+    "pets_family": (
+        "To fold this response into the stored episode, run:\n"
+        "  python3 ingest_pets_response.py <episode_id> --family <family> --file response.json "
+        '--model "<model name>" --operator "<your name>"\n'
+        "This validates the response against response_schema.json, rejects any page_url that "
+        "doesn't match a real step in this episode, rejects any visual claim (no escape hatch "
+        "exists for this role), mechanically attaches observed_submission_methods/"
+        "meets_two_method_requirement/form_fields (never asked of the model), and writes the "
+        "result as storage/<episode_id>/pets_comparison/<family>.json. Then run:\n"
+        "  python3 build_pets_output.py <episode_id> --family <family>\n"
+        "to also (re-)compute the mechanical-OR ablation baseline alongside it, for comparison."
+    ),
 }
 
 
-def _instructions_text(role: str, attribute: Optional[str], prompt_version: str, built_at: str) -> str:
+def _instructions_text(
+    role: str, attribute: Optional[str], prompt_version: str, built_at: str, family: Optional[str] = None
+) -> str:
     tail = _INSTRUCTIONS_TAIL[role]
     attribute_line = f"Attribute:  {attribute}\n" if attribute else ""
+    family_line = f"Family:     {family}\n" if family else ""
     return f"""HOW TO USE THIS PAYLOAD
 ========================
 Role:       {role}
-{attribute_line}
+{attribute_line}{family_line}
 1. Open prompt.txt and copy its full contents into your LLM chat as the
    system/first message.
 2. Attach evidence_summary.json (as a file, or paste its contents) as the
@@ -893,7 +1091,10 @@ def build_payload(
     attribute: Optional[str] = None,
     storage_dir: Optional[str] = None,
     payload_root: Optional[str] = None,
+    family: Optional[str] = None,
 ) -> Dict:
+    from journey.pets_mapping_builder import PETS_FAMILIES
+
     if role not in ROLES:
         raise PayloadBuildError(f"role must be one of {ROLES}, got {role!r}")
     if role == "attribute":
@@ -901,6 +1102,11 @@ def build_payload(
             raise PayloadBuildError(f"--attribute must be one of {ATTRIBUTES}, got {attribute!r}")
     elif attribute is not None:
         raise PayloadBuildError(f"--attribute is only valid with --role attribute, got --role {role!r}")
+    if role == "pets_family":
+        if family not in PETS_FAMILIES:
+            raise PayloadBuildError(f"--family must be one of {PETS_FAMILIES}, got {family!r}")
+    elif family is not None:
+        raise PayloadBuildError(f"--family is only valid with --role pets_family, got --role {role!r}")
 
     episode_json_path = _resolve_episode_json_path(episode_path)
     episode_dir = os.path.dirname(episode_json_path)
@@ -929,6 +1135,8 @@ def build_payload(
         evidence_summary, step_ids = _build_triage(episode, group_evidence)
     elif role == "attribute":
         evidence_summary, step_ids = build_attribute_evidence_summary(episode, group_evidence, attribute)
+    elif role == "pets_family":
+        evidence_summary, step_ids = build_pets_family_evidence_summary(episode, group_evidence, family)
     else:
         evidence_summary, step_ids = _build_coordinator(episode)
 
@@ -936,11 +1144,12 @@ def build_payload(
     # and this module's top docstring (PLAN_PETS_COMPARISON.md item B).
     evidence_summary["journey_context"] = build_journey_context(episode, episode_dir)
 
-    payload_dir = (
-        os.path.join(payload_root, episode_id, role, attribute)
-        if role == "attribute"
-        else os.path.join(payload_root, episode_id, role)
-    )
+    if role == "attribute":
+        payload_dir = os.path.join(payload_root, episode_id, role, attribute)
+    elif role == "pets_family":
+        payload_dir = os.path.join(payload_root, episode_id, role, family)
+    else:
+        payload_dir = os.path.join(payload_root, episode_id, role)
     shutil.rmtree(payload_dir, ignore_errors=True)
     os.makedirs(payload_dir, exist_ok=True)
 
@@ -951,6 +1160,11 @@ def build_payload(
         response_schema = _attribute_response_schema(attribute)
     elif role == "triage":
         response_schema = _triage_response_schema()
+    elif role == "pets_family":
+        from journey.pets_mapping_builder import load_pets_attribute_mapping
+
+        pattern_names = list(load_pets_attribute_mapping()["families"][family]["patterns"])
+        response_schema = _pets_family_response_schema(family, pattern_names)
     else:
         response_schema = _coordinator_response_schema()
 
@@ -974,12 +1188,17 @@ def build_payload(
         placeholders["CODE_AGENT_NOTE"] = definitions["code_agent_note"]
     if role == "coordinator":
         placeholders["OUTCOME_SUMMARY"] = _outcome_summary_text(episode.get("outcome") or {})
+    if role == "pets_family":
+        placeholders["FAMILY_NAME"] = family
+        placeholders["PATTERN_LIST"] = "\n".join(
+            f"- {entry['name']}: {entry['definition']}" for entry in evidence_summary["patterns"]
+        )
 
     prompt_text = _render(template, placeholders)
     evidence_summary_text = json.dumps(evidence_summary, indent=2)
     response_schema_text = json.dumps(response_schema, indent=2)
     built_at = datetime.now(timezone.utc).isoformat()
-    instructions_text = _instructions_text(role, attribute, prompt_version, built_at)
+    instructions_text = _instructions_text(role, attribute, prompt_version, built_at, family=family)
 
     file_bytes = {
         "prompt.txt": prompt_text.encode("utf-8"),
@@ -1008,6 +1227,7 @@ def build_payload(
         "episode_id": episode_id,
         "role": role,
         "attribute": attribute,
+        "family": family,
         "prompt_version": prompt_version,
         "prompt_file": os.path.join("prompts", PROMPT_FILES[role]),
         "built_at": built_at,

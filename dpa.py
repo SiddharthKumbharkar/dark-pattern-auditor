@@ -54,6 +54,8 @@ COMMAND_TABLE = {
     "build-output":            ("build_output", [], "Compute the unified audit output (overall verdict + region-grouped findings)"),
     "auto-audit":              ("auto_audit", [], "Fully automated: evidence -> attributes -> real Stage-2 LLM pass (spends money) -> output -> report"),
     "judge":                   ("judge", [], "Stage-2 LLM pass against a labelled episode copy, for comparing models on the same episode (spends money)"),
+    "ingest-pets-response":    ("ingest_pets_response", [], "Ingest a pets_family response.json (PETs-comparison pattern judge)"),
+    "build-pets-output":       ("build_pets_output", [], "Compute the mechanical-OR ablation output for one episode/family (free, no LLM)"),
     "cost-report":             ("llm.cost_aggregate", [], "Aggregate per-call token/cost usage.json files under payload.root, per episode"),
     "compare-verdicts":        ("compare_verdicts", [], "Reconcile code-agent vs manually-ingested LLM verdicts"),
     "export-for-annotation":   ("export_for_annotation", [], "Flat episode/attribute export for human annotation"),

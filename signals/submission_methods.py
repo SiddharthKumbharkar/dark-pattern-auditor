@@ -45,7 +45,7 @@ signals/urgency.py). Keep these three literal strings in sync by hand if
 either module's placeholder text ever changes.
 """
 
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 from bs4 import NavigableString
 
