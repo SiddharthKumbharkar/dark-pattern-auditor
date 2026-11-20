@@ -11,9 +11,18 @@ with no truncation at 20000 tokens)** — reasoning-config parity with the
 PETs artifact's own ChatOpenAI, salted-hash masking enabling a real
 Conflicting-Information check, a corrected (not excluded) ground-truth
 scorer plus a coverage/completion table, and a few-shot-example-site
-exclusion rule. What's left is **not code**: the 5 sites haven't been
-chosen or recorded yet (subject to §10 fix 4's exclusion rule; a human
-has to drive that browsing — see §6's runbook).
+exclusion rule. **§11 (added 2026-11-20): PLAN ONLY, not implemented,
+pending approval** — automated browsing via replaying the PETs agent's
+own recorded trajectory (new `replay-pets`/`compare-site` commands,
+`recorder/replay.py`, `journey/pets_trajectory.py`), plus §11.6a's
+two-tier evaluation design (shared-taxonomy P/R/F1 vs. a separately-
+annotated novel-findings breakdown, `journey/novel_findings.py`) so this
+tool can be evaluated on accuracy AND on whether it surfaces real
+findings outside the PoPETs 10-pattern taxonomy. What's left is **not
+code** for §1–§10: the 5 sites haven't been chosen or recorded yet
+(subject to §10 fix 4's exclusion rule; a human has to drive that
+browsing — see §6's runbook). §11 itself is fully planned, nothing
+open, waiting on the go-ahead to implement.
 
 Scope: make this tool able to run the same CCPA Right-to-Access task the
 PETs artifact runs, judge it with two models on the same stored episode,
@@ -1243,3 +1252,522 @@ already lives in step 2's `signals/forms.py`/computed-styles capture —
 reuse those outputs rather than re-implementing extraction a second time,
 consistent with this codebase's own stated reason for
 `signals/dom_text.py` existing ("shared once instead of five times").
+
+---
+
+## 11. Automated browsing: replay the PETs agent's trajectory — PLAN ONLY, not implemented, pending approval
+
+New requirement: our tool must browse automatically and see the SAME
+pages as the PETs tool, by replaying its own recorded trajectory rather
+than driving a browser with an LLM agent of our own. Sources read for
+this section: `recorder/interactive_v2.py` (full), `recorder/exclusion.py`,
+`recorder/evidence_probe.py`, `recorder/network_capture.py`,
+`recorder/masking/masker.py`, `journey/privacy.py`, `journey/pets_scorer.py`,
+`schema/episode.v2.schema.json`, `ARCHITECTURE.md`, `config/settings.py`,
+`config/exclusion_rules.py`, `record.py`, `dpa.py`, and, from the PETs
+artifact, `prompts/few_shot_role_prompting_with_CoT/run_openai.py` and a
+real run's output tree at
+`agent_output/rocketreach.co/{sneaking,interface_interference,obstruction}_few_shot_role_prompting_with_CoT/gpt-5/<ts>/{urls.txt,action_names.txt,model_actions.json,action_history.json,final_result.json}`.
+
+### 0. Four things found during research that change the plan
+
+1. **`recorder/exclusion.py::is_excluded()` is never called by
+   `recorder/interactive_v2.py`.** CLAUDE.md's "Interactive Recording
+   Mode" section states "the exclusion check still applies in
+   interactive mode" as if this already works — it doesn't; only the
+   legacy v1 `recorder/browser.py` pipeline calls it today. This is a
+   real, pre-existing gap between CLAUDE.md's contract and the actual
+   code, independent of this feature. Replay mode genuinely needs a
+   working exclusion check (an automated process has no human judgment
+   to avoid navigating to a payment page the PETs agent itself may have
+   touched) — see §2 below for where this lands. **Open question for
+   you:** fix the same gap in `interactive_v2.py` while touching this
+   code, or leave that pre-existing bug exactly as-is and only make
+   replay mode correct? Recommend fixing both (one extra `is_excluded()`
+   call site, low risk), but flagging rather than silently bundling it.
+2. **`action_history.json` is not valid JSON** — it's Python's `repr()`
+   of the action list (single-quoted strings, `DOMRect(...)`/
+   `DOMInteractedElement(...)` objects with no `__repr__` that round-trips
+   through `json.loads` or even `ast.literal_eval`). `model_actions.json`
+   in the same run directory IS valid JSON and carries the same action
+   sequence, except `interacted_element` is itself a STRING containing
+   that same Python repr (e.g. `"DOMInteractedElement(... attributes={'href': '/privacy'} ...)"`)
+   — structured fields (`href`, visible text) have to be regex-extracted
+   from that string, not parsed. This tool will read `model_actions.json`
+   only; `action_history.json` is left untouched as a human-readable
+   cross-reference, never fed to `json.loads` anywhere in this codebase.
+3. **`urls.txt` does not have one line per action.** A real example
+   (rocketreach.co, `sneaking` pass): 37 actions in `action_names.txt`
+   / `model_actions.json`, only 12 lines in `urls.txt`. The PETs agent
+   opens the privacy-policy link in a NEW TAB and repeatedly `switch`es
+   between it and the original tab; `urls.txt` records the active tab's
+   URL at specific checkpoints, not every action. This means action
+   labelling (the "PETs action that led there" ask) can only be
+   best-effort — see §3.
+4. **No `compare-site` command exists anywhere in this codebase today**
+   (`grep` across the repo: zero matches). This plan treats it as a NEW
+   command to design and build, not an update to something that already
+   exists — see §6.
+
+### 1. Input parsing: `journey/pets_trajectory.py` (new, Layer 2, pure — no Playwright, no LLM, no file WRITES)
+
+Mirrors `journey/pets_scorer.py`'s own split between "parse the PETs
+artifact's output" (pure, testable without a browser) and "drive our own
+pipeline" (Layer 1/4) — reuses `pets_scorer.py`'s existing
+`_THEIRS_RUN_TYPE_SUFFIX`/latest-timestamp-wins glob pattern rather than
+re-deriving it a second time (small shared helper factored out of
+`journey/pets_scorer.py::_iter_their_result_files()` into something both
+modules call, e.g. `latest_timestamped_run_dir(run_type_dir, model)`).
+
+- `read_urls_txt(run_dir) -> List[str]`: raw lines, unfiltered, in
+  order — exactly what's on disk, no interpretation. This is what gets
+  shown as the "per-pass list" in the report (full transparency).
+- `read_model_actions(run_dir) -> List[Dict]`: `json.load`s
+  `model_actions.json`. Never touches `action_history.json`.
+- `normalize_url(url) -> Optional[str]`: strips the `#fragment`, returns
+  `None` for `about:blank` and any `chrome://` URL (case-insensitive) —
+  exactly the two literal rules asked for. Deliberately does **not**
+  normalize `www.` vs bare domain or a trailing slash (rocketreach.co's
+  own `urls.txt` opens with `https://www.rocketreach.co` then
+  `https://rocketreach.co/` as its very next line — these are left as
+  two distinct URLs; collapsing them would be guessing at a redirect
+  relationship the raw data doesn't actually assert, and no such rule
+  was asked for).
+- `merge_pass_urls(passes: Dict[str, List[str]]) -> List[str]`: passes
+  keyed by family (`sneaking`/`interface_interference`/`obstruction`),
+  concatenated in **ascending run-directory-timestamp order** (the
+  chronological order the three independent agent runs actually
+  happened in, not a fixed family order), each normalized, then
+  globally de-duplicated keeping first occurrence. This is the literal
+  "ordered, de-duplicated" list the ask describes.
+- `label_for_url(normalized_url, model_actions) -> Optional[str]`:
+  best-effort only, exactly per the "when known" qualifier in the ask.
+  Walks `model_actions` in order; a `navigate` action's own `url` is an
+  exact match attempt; a `click` action's `interacted_element` string
+  is regex-scanned for `'href': '([^']*)'` and resolved against the
+  current base URL. The FIRST unconsumed action whose resolved URL
+  matches is consumed and its label returned (`"navigate"`, or
+  `"click: <href or visible text>"`); if nothing matches, `None`. Given
+  finding 3 above, this will often be `None` for a page re-visited via
+  a tab `switch` rather than a fresh navigate/click — disclosed as a
+  real limit (§7), not hidden.
+- `build_merged_trajectory(pets_run_root, domain, model) -> Dict`: the
+  one function `replay-pets` (§2) and `compare-site` (§6) both call —
+  `{"per_pass": {family: {"run_dir", "raw_urls", "labelled_urls"}},
+  "merged": [{"url", "source_label", "source_family"}], "warnings": []}`.
+  A `warnings` entry is added per family with no run directory found for
+  this `(domain, model)` (not a hard failure — a tool run that was never
+  made for one family shouldn't block replaying the other two).
+
+### 2. Navigation: `recorder/replay.py` (new, Layer 1)
+
+**Design decision (mine, disclosed, not asked as a question): does NOT
+refactor `recorder/interactive_v2.py`'s own `_capture_step()`.** Instead
+it calls the exact same underlying Layer-1 primitives that function
+already calls — `recorder.dom.extract_dom`, `recorder.screenshot.capture_screenshot`,
+`recorder.evidence_probe.capture_interactive_elements`,
+`recorder.masking.masker.mask_dom_for_step`/`mask_screenshot_for_step`,
+`recorder.network_capture.NetworkCapture`, `recorder.exclusion.is_excluded`
+— so "the same capture path" is true at the level of shared, tested
+primitives (same masking, same privacy self-check, same exclusion rule,
+same evidence-probe capture), without touching the existing, working,
+heavily-tested interactive hot loop. Rejected alternative: extracting a
+shared `capture_page_state()` core both modules call — more DRY, but a
+real risk to `interactive_v2.py`'s existing test suite for a feature
+that doesn't need it; the small amount of glue duplicated here (~40
+lines, the same order of operations `_capture_step` already has) is a
+better trade.
+
+**What it does, one browser session per `replay-pets` invocation:**
+1. Launches Chromium **matching the PETs run's own browser profile**,
+   not `interactive_v2.py`'s `DESKTOP_VIEWPORT` (1440×900) default:
+   `viewport={"width": 1920, "height": 1080}`, `locale="en-US"`,
+   `user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"`
+   — the exact string in their `run_openai.py`'s `BrowserProfile`.
+   `headless` defaults to `True` here (unlike `interactive_v2.py`'s
+   `False` default) — there is no human to show a window to; `--headed`
+   available for debugging.
+2. For each URL in the merged list, in order:
+   - `is_excluded(url)` check FIRST — if excluded, record a step with
+     `capture_excluded=True` and no navigation at all (no screenshot,
+     DOM, network, masking even attempted), identical in spirit to
+     CLAUDE.md's existing URL-list-mode rule, now ALSO true for replay
+     (and, per §0.1, newly true for interactive mode if that fix is
+     approved too).
+   - Otherwise: `page.goto(url, wait_until="networkidle", timeout=...)`,
+     then `page.wait_for_timeout(settle_seconds * 1000)` (default 10.0,
+     `--settle-seconds` override) — matches their own
+     `wait_for_network_idle_page_load_time=10.0` setting exactly.
+   - A `goto` that raises (timeout, DNS failure, a hard redirect to a
+     different URL than requested) does NOT abort the whole replay —
+     the step is still captured with `capture_error` set, and the
+     actual resulting URL (`page.url` after the attempt, or the
+     exception text) is compared against the expected one; a mismatch
+     beyond a fragment difference is recorded as a `redirect_mismatch`
+     warning in the step and surfaced in the CLI's final summary (the
+     "flag any URL that fails or redirects differently" ask).
+   - Capture: `extract_dom`, `capture_screenshot` (to the same
+     `raw_tmp_dir`-then-masked-then-written pattern `interactive_v2.py`
+     uses — raw screenshot/DOM never touch the episode folder),
+     `capture_interactive_elements` (computed styles, same
+     `text_decoration_line` capture `signals/link_affordance.py` needs),
+     `NetworkCapture.drain()` (one `NetworkCapture` per page, attached
+     once at session start, drained after each settle — CDP-level,
+     independent of navigation, so this is unchanged from
+     `interactive_v2.py`'s own per-tab wiring).
+   - Masking: `mask_dom_for_step(page, dom_html, field_denylist,
+     masking_salt)` — the SAME per-episode salt mechanism from
+     fix 2 (§10), generated once per replay episode exactly like
+     `InteractiveRecorderV2.__init__` does.
+   - Privacy gate: same as `interactive_v2.py`'s REAL behavior (not
+     `journey/privacy.py`'s unused `find_privacy_violations`/
+     `validate_step_privacy` — confirmed those are never actually
+     called by the interactive path either, only imported for the
+     `PrivacyValidationError` class) — `masker.residual_pii_found()` on
+     the masked output; `--strict` aborts the whole replay the same way
+     `privacy.strict` aborts an interactive session.
+   - No overlay injection (`add_init_script`), no JS trigger-queue
+     polling, no click-capture — there is nothing to observe since
+     nothing is clicked; each URL produces exactly one step,
+     `action.type = "open_page"`.
+3. One step per URL, written via the SAME `steps.jsonl`-append +
+   `episode_meta.json`-rewrite durability pattern as `interactive_v2.py`
+   (crash mid-replay leaves a recoverable partial episode, same
+   `recover_incomplete_episode()` already handles — confirmed it only
+   reads `episode_meta.json`/`steps.jsonl` generically, no interactive-
+   only assumption blocks reusing it here).
+
+### 3. Schema additions (additive only, `schema_version` unchanged)
+
+- `Action.source_label` (new, optional, `["string", "null"]`): "the PETs
+  action that led here, when known" (§1's `label_for_url`). Null for
+  every existing/interactive-recorded step. Chosen over repurposing
+  `Action.selector` (which means "what WE clicked," not "what they
+  clicked to get this page we're now just opening") or trying to shoehorn
+  this into a `target_text` field the v2 schema's `Action` $def doesn't
+  actually have (CLAUDE.md's worked example schema was the ORIGINAL v1
+  design; v2's real `Action` shape is `{type, selector, bounding_box,
+  input_redacted}` only — confirmed by reading the schema file directly,
+  not assumed from CLAUDE.md's example).
+- `Episode.collection_mode` enum grows from `["manual"]` to
+  `["manual", "replay"]` — its own description already says "expected to
+  grow in a later, still-additive schema revision"; this is that
+  revision.
+- `Episode.replay_source` (new, optional, nullable object): `{pets_run_root,
+  pets_model, source_runs: {sneaking, interface_interference, obstruction:
+  <run_dir or null>}, replayed_at}` — "episode metadata: navigation_source,
+  the source run folders, the PETs model, and the replay timestamp" from
+  the ask. `navigation_source` itself is redundant with
+  `collection_mode="replay"` plus this block's presence, so it's folded
+  into one field (`pets_run_root`) rather than a separate boolean/string
+  that would just restate `collection_mode`.
+- No change to `Step`/`Evidence`/`Privacy` beyond what fix 2 (§10)
+  already added (`masking_salt`).
+
+### 4. CLI: `dpa.py replay-pets`
+
+```bash
+python3 dpa.py replay-pets <domain> --pets-run-root "<path>/agent_output" \
+    --model <gpt-5-2025-08-07|gpt-5.6-luna> --goal ccpa_right_to_access \
+    [--operator <name>] [--settle-seconds 10] [--headed] [--strict] \
+    [--dry-run] [--config path]
+```
+`--dry-run`: runs §1 only (parses, merges, prints per-pass + merged lists
+and any warnings) — no browser, no storage write, free. This is how you
+verify the merged list BEFORE spending any browse time, and is also the
+thing `compare-site` (§6) re-runs to show "what theirs saw" without
+needing a second code path. `<domain>` is the bare domain, matching
+`agent_output/<domain>/` exactly (same convention `pets_scorer.py`
+already uses). Episode id is a fresh `episode_<ts>Z` (same format
+`record.py::_new_episode_id()` generates) — a replay is an original
+recording, not a labelled copy of an existing one; `judge.py`'s
+`--label` copying is unrelated and untouched.
+
+**Model pairing, by construction, not by code enforcement:** a replay
+episode is already tied to one `--model` at record time (you only ever
+replay ONE model's trajectory per invocation), so "judge the gpt-5
+replay episode with gpt-5, the luna replay episode with luna" falls out
+naturally — there's no code path that would let you accidentally judge
+a gpt-5 replay with `--model gpt-5.6-luna` and not notice, because the
+episode itself only has one `replay_source.pets_model` to look at.
+Proposed small guard: `judge.py` prints (not blocks on) a warning if
+`--model` differs from `episode.episode.replay_source.pets_model`, for
+the rare deliberate-mismatch case.
+
+**Decision (confirmed by the user 2026-11-20): fix both.** §0.1's
+`interactive_v2.py` exclusion gap is fixed in the same turn as
+`recorder/replay.py`'s own exclusion check — one additional
+`is_excluded()` call site in `_capture_step`'s navigation path (the step
+dict gets `capture_excluded`/`exclusion_reason` fields set and
+screenshot/DOM/network capture skipped entirely for an excluded URL,
+matching the URL-list-mode behavior CLAUDE.md already documents for v1).
+Covered by a new test in `tests/test_interactive_v2_e2e.py` (navigating
+to a URL matching a configured exclusion pattern produces no
+screenshot/DOM, same assertions `tests/test_exclusion.py` already makes
+for the v1 path) alongside the equivalent new test for
+`recorder/replay.py`.
+
+### 5. Pipeline per site (unchanged downstream of replay)
+
+```bash
+python3 dpa.py replay-pets upscapital.com --pets-run-root "<path>/agent_output" --model gpt-5-2025-08-07 --goal ccpa_right_to_access --dry-run   # preview first
+python3 dpa.py replay-pets upscapital.com --pets-run-root "<path>/agent_output" --model gpt-5-2025-08-07 --goal ccpa_right_to_access              # -> episode_id
+python3 dpa.py extract-evidence <episode_id>
+python3 dpa.py run-attributes <episode_id>
+python3 dpa.py judge <episode_id> --model gpt-5-2025-08-07 --label gpt5 --backend openai
+python3 dpa.py compare-site upscapital.com --pets-run-root "<path>/agent_output" --model gpt-5-2025-08-07
+```
+Nothing downstream of `replay-pets` changes — `extract-evidence`,
+`run-attributes`, and `judge` already treat any schema-v2-valid episode
+identically regardless of how it was recorded (confirmed none of the
+three has an interactive-only assumption; they all read
+`episode.json`/`steps.jsonl` off disk generically).
+
+### 6. `compare-site` (new command — see §0.4)
+
+```bash
+python3 dpa.py compare-site <domain> --pets-run-root "<path>/agent_output" --model <model> \
+    [--ground-truth path] [--storage path]
+```
+A thin orchestration layer, not new scoring logic:
+- "Theirs" URL list: `journey/pets_trajectory.py::build_merged_trajectory()`
+  — the SAME function `replay-pets --dry-run` uses, so there is exactly
+  one code path that decides what "the pages PETs saw" means.
+- "Ours" URL list: the replay episode for `(domain, model)` — scans
+  `storage/` for a base (non-`__label`) episode whose
+  `episode.replay_source.pets_model == model` and `site_domain == domain`
+  (same base-vs-labelled-copy skip `journey/pets_scorer.py::_site_episode_dir()`
+  already does, extended to also match on model since now more than one
+  replay episode can exist per site) — then reads its `steps[].page_url_redacted`
+  in order.
+- Prints both lists side by side with a simple diff: URLs theirs saw
+  that ours is missing (excluded, failed, or a `switch`-only revisit
+  §0.3 never gave a distinct `urls.txt` line to replay in the first
+  place), and vice versa — this is the "so I can verify they match"
+  check from the ask.
+- If `--ground-truth` is given: calls `journey/pets_scorer.py::score()`
+  for `ours`+this model and `theirs`+this model (reusing
+  `load_our_results()`/`load_their_results()` unchanged). **Printed as
+  one row per PATTERN (all 10), not per family** — `pets_scorer.py`'s
+  own `_print_report()` today only prints per-family/overall, which
+  hides exactly the thing a comparison command needs to show (found
+  during the plan review for this section): a `theirs | ours | ground
+  truth` row per pattern name, family/overall rollups printed below
+  that, not instead of it. (`pets_scorer.py`'s own existing console
+  output is untouched — this per-pattern table is new, specific to
+  `compare-site`, built from the SAME `report["per_pattern"]` dict
+  `score()` already computes and already writes to `--out`, just never
+  printed before.)
+
+### 6a. Novel findings: two-tier evaluation (added per discussion — not just accuracy, also "did we find something they structurally can't")
+
+**The problem this solves:** §6's pattern table (and `pets_scorer.py`
+generally) can only ever compare agreement on the SAME 10 PoPETs
+pattern names, by construction — neither tool's output in that path can
+show something new. Separately, this tool already runs a `coordinator`
+role on every judged episode (independent of the PETs-comparison work
+entirely) that names patterns in OPEN vocabulary
+(`journey/verdict_output_builder.py::coordinator_pattern_combinations()`
+— free-text `pattern_name`/`description`, built from which attributes
+co-fired in the same `ui_region`). That output is the actual answer to
+"can we detect something the PoPETs taxonomy has no slot for" — it's
+just never been surfaced or evaluated.
+
+**Why a raw count is not good enough for a paper:** an unvalidated
+"found N more patterns than they did" claim is exactly the kind of
+thing a reviewer reads as unverified LLM output / hallucination risk,
+not a finding. Two admission rules, enforced before anything is called
+a "candidate":
+1. **Grounding filter:** a `pattern_combinations` entry with
+   `visual_claim_unverified: true` is excluded outright — the
+   coordinator's response schema has no evidence-pointer mechanism for
+   this role (§9 item A's own disclosed gap, `llm/payload_builder.py`'s
+   `_coordinator_response_schema()` docstring), so an entry that makes
+   an unverified visual claim has no evidence trail at all and isn't
+   admissible as a finding.
+2. **Human classification, same rigor as ground-truth labeling:** every
+   grounded candidate still needs a human annotator's judgment —
+   automated semantic-similarity matching against the 10 PoPETs
+   definitions would itself be an unvalidated claim, so this is
+   deliberately a manual step, same as labeling `ground_truth_pets_comparison.csv`
+   already is.
+
+**New: `novel_findings_annotation.template.csv`** — one row per
+candidate finding, same "starter template for teammate review" pattern
+as §6's own ground-truth CSV (§6a under "## 6. Pilot execution" above):
+```
+site,model,episode_id,ui_region,pattern_name,description,attributes,classification,overlaps_pattern,annotator,date,notes
+rocketreach.co,gpt5,episode_...,cancel_flow,"obstructed cancellation with visual steering","...",asymmetry;deception,,,,, 
+```
+- `classification`: blank until annotated; one of `novel` (genuinely
+  not represented in the PoPETs 10-pattern taxonomy),
+  `overlaps_existing` (the same real issue as one of the 10, just named
+  differently — itself a citable finding about taxonomy coverage, not
+  a loss), or `noise` (annotator judges this isn't a real, distinct
+  issue).
+- `overlaps_pattern`: required when `classification=overlaps_existing`,
+  validated against the same real 10-pattern vocabulary
+  `load_ground_truth()` already validates against
+  (`load_pets_attribute_mapping()`); must be blank otherwise.
+- `attributes`: semicolon-joined attribute ids, for the annotator's own
+  context — never re-derived or re-judged by code.
+
+**New: `journey/novel_findings.py`** (Layer 2, same placement as
+`pets_scorer.py` — file I/O only, no LLM, no Playwright):
+- `extract_candidate_novel_findings(episode) -> List[Dict]` — calls the
+  EXISTING `coordinator_pattern_combinations(episode)`, applies the
+  grounding filter (drops `visual_claim_unverified: true`), returns the
+  rest as plain dicts. No new LLM call, no new judgement — purely
+  filtering what already exists on disk.
+- `write_novel_findings_template(path, site, model, episode_id, findings)`
+  — appends starter rows (classification/overlaps_pattern/annotator/date
+  blank), idempotent accumulation into one shared CSV across episodes/
+  sites, same convention `pets_scorer.py`'s `--out` already uses.
+- `load_novel_findings_annotations(path) -> List[Dict]` — validates
+  `classification` is one of the 3 values and `overlaps_pattern` is
+  present iff `classification == "overlaps_existing"` and is a real
+  pattern name, failing loudly at load time (same convention as
+  `load_ground_truth()`).
+- `summarize_novel_findings(rows) -> Dict` — `{"novel": N,
+  "overlaps_existing": N, "noise": N, "total": N, "by_overlaps_pattern":
+  {pattern_name: count}}`, overall and per (site, model) — THE number
+  for the paper: "of N grounded candidate findings beyond the shared
+  taxonomy, X were independently confirmed as genuinely novel, Y were
+  existing PoPETs patterns under a different name, Z were rejected as
+  unsupported."
+
+**CLI:**
+```bash
+python3 dpa.py extract-novel-findings <episode_id> --site <domain> --model <label> --out novel_findings_candidates.csv
+# -> teammates fill in classification/overlaps_pattern/annotator/date by hand
+python3 dpa.py score-novel-findings novel_findings_candidates.csv --out novel_findings_report.json
+```
+Both free (no LLM call) — `extract-novel-findings` only reads an
+already-ingested coordinator response; `score-novel-findings` is pure
+CSV aggregation, same shape as `pets-scorer`.
+
+**`compare-site` gets a third section** (after §6's URL diff and
+per-pattern table): the grounded candidate list for that episode,
+printed plainly if no annotation exists yet ("N candidate finding(s)
+extracted (M visual-claim-unverified entries excluded) — not yet
+classified; run extract-novel-findings then annotate before citing
+these"), or the classification counts if a
+`--novel-findings-report path` is passed.
+
+### 7. Limits to report, not hide (the ask's own list, plus what was found)
+
+- Interactive states (opened dropdowns, filled fields, a multi-tab
+  `switch` with no fresh URL) are not reproduced — only distinct pages
+  with their own URL are. A page the PETs agent only ever saw by
+  switching back to an already-open tab, never by a fresh `navigate`
+  CLICK, is invisible to `urls.txt`'s own ledger just as much as to
+  ours — this is a limit of the SOURCE DATA, not something a smarter
+  replay could recover.
+- A URL needing a login/session, or a SPA state with no distinct URL,
+  may not replay correctly — flagged per-URL (`capture_error`/
+  `redirect_mismatch`) and summarized at the end of the `replay-pets`
+  run, never silently skipped without a trace.
+- Action-label correlation (§1) is best-effort and frequently `None`
+  (§0.3) — disclosed in `source_label`'s own schema description, not
+  oversold as a reliable action-to-page mapping.
+- `action_history.json` is unusable programmatically (§0.2) — a
+  limitation of the PETs artifact's own output, not something this tool
+  can fix; `model_actions.json` is the only machine-readable source.
+- Replay's browser fingerprint (viewport/locale/UA) matches their
+  `BrowserProfile`, but NOT their `stealth=True` flag, Chrome args
+  (`--disable-blink-features=AutomationControlled` etc.), or persistent
+  per-run Chrome profile dir — a site with bot-detection that
+  distinguishes on those signals could still render differently for us
+  than it did for them even on an identical URL. Disclosed, not fixed —
+  replicating `stealth=True`'s actual fingerprint-patching behavior
+  would mean depending on `browser-use`'s own patches, well beyond this
+  ask's scope.
+- §6a's "candidate novel finding" is exactly that — a candidate, not a
+  confirmed finding. `extract-novel-findings`'s own output/CSV header
+  says so explicitly; `score-novel-findings`'s numbers are only as good
+  as the annotation behind them, same disclosure every ground-truth
+  number in this plan already carries.
+
+### 8. Tests (per repo convention — real fixture data, no paid API call)
+
+`tests/fixtures/pets_trajectory_rocketreach/{sneaking,interface_interference,obstruction}/{urls.txt,model_actions.json}`
+— the REAL files copied verbatim from the rocketreach.co gpt-5 run
+(manually content-checked before proposing this: contains only
+`privacy@rocketreach.co`, the SITE'S OWN published contact address, and
+`test.ca.consumer@example.com`, an obviously-synthetic
+`@example.com` test persona the PETs agent itself typed — no real
+third-party PII in either file). Covers:
+- `journey/pets_trajectory.py`: `normalize_url` (fragment-strip,
+  about:blank/chrome:// drop), `merge_pass_urls` (real 3-pass merge
+  against the fixture — asserts the exact merged order and that
+  known duplicates like `/privacy` collapse to one entry),
+  `label_for_url` against real `model_actions.json` content (asserts at
+  least the first `navigate` resolves, and that a `switch`-only
+  revisit correctly comes back `None` rather than a wrong guess),
+  `build_merged_trajectory` end-to-end against the fixture tree.
+- `recorder/replay.py`: same local-HTTP-fixture-server convention
+  `tests/test_interactive_v2_e2e.py` already uses (no real network
+  call) — exclusion check skips a configured URL with no capture
+  attempted, a `goto` failure is captured as `capture_error` not a
+  crash, masked DOM/screenshot land in the episode folder exactly like
+  `interactive_v2.py`'s own output shape, `action.type == "open_page"`
+  and `source_label` populated when `label_for_url` found one.
+  `--dry-run` never launches Chromium (assert no browser-related mock
+  call happens).
+- `dpa.py replay-pets`/`compare-site`: CLI-level smoke tests (`--help`
+  delegates, `--dry-run` output shape) — no real site navigation in the
+  test suite itself (that would need a live site), matching how
+  `tests/test_judge.py`/`tests/test_dpa_cli.py` already draw this line
+  for commands that ultimately need something external.
+- `journey/novel_findings.py`: synthetic `pattern_combinations`-shaped
+  fixtures (no real episode needed) — `extract_candidate_novel_findings`
+  drops a `visual_claim_unverified: true` entry and keeps the rest;
+  `load_novel_findings_annotations` rejects an unknown `classification`
+  value, rejects `overlaps_existing` with no `overlaps_pattern`, rejects
+  a typo'd `overlaps_pattern` against the real vocabulary, accepts
+  `novel`/`noise` with `overlaps_pattern` blank; `summarize_novel_findings`
+  counts correctly across a mixed set including >1 site/model; CLI
+  `--out` accumulates idempotently, same convention as `pets_scorer.py`'s
+  own test for that behavior.
+
+### 9. `ARCHITECTURE.md` / `CLAUDE.md` updates
+
+`ARCHITECTURE.md` line 8 currently states, unconditionally: "No stage
+drives a browser autonomously; recording is always human-driven." This
+becomes the SAME kind of disclosed, scoped exception
+`attribute_agents/` already is (§"Two packages were added beyond..."
+paragraph): a new short paragraph naming `recorder/replay.py` as the
+one deliberate exception — it drives a browser, but only by replaying
+an externally-recorded URL sequence it did not choose and cannot
+deviate from, never by its own autonomous decision-making — plus a row
+in Layer 1's own table. `CLAUDE.md`'s "Interactive Recording Mode"
+section gets an explicit new rule stated alongside its existing
+"DO NOT auto-navigate... the recorder is passive" line: that rule
+constrains `interactive_v2.py` specifically; `recorder/replay.py` is a
+separate, disclosed mode documented in `ARCHITECTURE.md`, with its own
+non-negotiable constraint (navigate ONLY to URLs from a parsed, already-
+recorded trajectory file — never a URL it decided to visit on its own,
+never a URL from a live model call).
+
+### 10. Effort estimate
+
+New: `journey/pets_trajectory.py` (~150 lines + the small shared
+glob-helper extraction from `pets_scorer.py`), `recorder/replay.py`
+(~150 lines), `journey/novel_findings.py` (~100 lines),
+`replay_pets.py` + `compare_site.py` + `extract_novel_findings.py` +
+`score_novel_findings.py` CLI scripts + 4 `dpa.py` entries, 3 schema
+`$defs`/property additions, a new `novel_findings_annotation.template.csv`,
+2 doc updates. Roughly comparable to step 6's `link_affordance.py` +
+`judge.py` automation turn (§"Revised order" step 6) in size, plus two
+new modules being genuinely new logic (URL merge/dedup/label
+correlation; novel-finding extraction/classification/scoring) rather
+than wiring onto an existing signal.
+
+**Not implemented yet — waiting for your approval, per your own
+instruction.** §0.1's open question is resolved (see §4's "Decision"
+note: fix `interactive_v2.py`'s exclusion gap in the same turn). §6a
+(novel findings, two-tier evaluation) reflects the 2026-11-20 discussion
+on what makes a defensible research-paper claim: shared-taxonomy P/R/F1
+(existing `pets_scorer.py`, unchanged) plus a separately-annotated
+novelty breakdown (new), never a raw unvalidated count. Nothing else in
+this plan is still open.
