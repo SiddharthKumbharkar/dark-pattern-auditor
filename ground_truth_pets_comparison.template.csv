@@ -1,0 +1,3 @@
+site,family,pattern,label,confidence,evidence_notes,annotator,date
+rocketreach.co,sneaking,Conflicting Information,found,0.9,"policy says webform covers all rights; webform itself is opt-out only",jdoe,2026-11-20
+rocketreach.co,sneaking,Information Without Context,not_found,0.8,"request-type labels are clear, map to Access directly",jdoe,2026-11-20

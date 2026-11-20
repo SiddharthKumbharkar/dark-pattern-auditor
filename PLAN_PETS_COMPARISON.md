@@ -1,8 +1,8 @@
 # Plan: head-to-head comparison with Sun, Vekaria, Nithyanand (PoPETs 2026)
 
-Status: **plan document.** Steps 1-4 of §"Revised order" below are
-implemented (§1, §2, §3, §4, §9 items A and B — see each section's own
-status marker). Steps 5-6 (the scorer, `link_affordance.py`) are still
+Status: **plan document.** Steps 1-5 of §"Revised order" below are
+implemented (§1, §2, §3, §4, §6a's scorer, §9 items A and B — see each
+section's own status marker). Step 6 (`link_affordance.py`) is still
 plan-only.
 
 Scope: make this tool able to run the same CCPA Right-to-Access task the
@@ -97,10 +97,11 @@ read** — read it before finalizing §6's `verification_issue` rules.
    3; moved per instruction, not a correction). **Done.**
 4. Item A (pattern judge, see §9) — the 4th `pets_family` role, the
    mechanical-OR ablation, `journey/pets_mapping_builder.py`, two new
-   CLIs. **Done — this turn.**
-5. **Next.** Scorer (§6a's CSV format still needs teammate review before
-   anyone labels anything in it).
-6. `link_affordance.py`.
+   CLIs. **Done.**
+5. Scorer. **Done — this turn.** (§6a's CSV format still needs teammate
+   review before anyone actually labels anything in it, but the scorer
+   itself is ready regardless.)
+6. **Next.** `link_affordance.py`.
 
 ---
 
@@ -405,7 +406,7 @@ copies → `build-pets-output` (once it exists, step 4/item A) on each → 3
 family JSON files per copy, comparable against the PETs artifact's own
 `agent_output/<domain>/<family>_.../<model>/<ts>/final_result.json`.
 
-### 6a. Ground-truth CSV format (proposed — for teammate review before anyone labels)
+### 6a. Ground-truth CSV format (proposed — for teammate review before anyone labels) — **scorer implemented this turn**
 
 One row per `(site, pattern)` — 10 patterns × 5 sites = 50 rows:
 
@@ -442,9 +443,47 @@ truth `found` ∧ tool `not_found`; TN = both `not_found`.
 `precision = TP/(TP+FP)`, `recall = TP/(TP+FN)`, `F1 = 2PR/(P+R)`,
 `accuracy = (TP+TN)/total`, each computed per pattern and aggregated per
 family and overall. Reads: ours from
-`storage/<id>__<label>/pets_comparison/<family>.json` (once item A
-exists), theirs from
+`storage/<id>__<label>/pets_comparison/<family>.json`, theirs from
 `agent_output/<domain>/<family>_few_shot_role_prompting_with_CoT/<model>/<ts>/final_result.json`.
+
+**Implemented:** `journey/pets_scorer.py` (`load_ground_truth()` —
+validates every row's `label`/`pattern` against the real vocabulary at
+load time; `load_our_results()`/`load_our_mechanical_results()`/
+`load_their_results()` — all three normalize down to the same
+`{(site, pattern): {status, matching_confidence}}` shape so `score()`
+has exactly one comparison code path regardless of which tool/model
+produced a prediction; `score()` — TP/FP/FN/TN per pattern, aggregated
+per family and overall, with `None` (not `0.0`) for precision/recall
+when their denominator is genuinely zero, and a `missing` list for any
+ground-truth row no prediction exists for at all — excluded from every
+count, never silently scored as wrong). CLI: `pets_scorer.py` /
+`dpa.py pets-scorer`, one `--tool`/`--model` run per invocation,
+`--out` accumulates idempotently (re-scoring the same run replaces its
+entry). A starter template,
+`ground_truth_pets_comparison.template.csv`, has the header + the plan's
+own 2 example rows — ready to copy and extend once the 5 real sites are
+chosen; not pre-filled with 50 rows since that choice hasn't been made
+yet.
+
+**A real PETs-artifact run already exists**, found while building
+`load_their_results()` against the genuine directory shape (not
+guessed): `agent_output/rocketreach.co/<family>_few_shot_role_prompting_with_CoT/
+gpt-5/<timestamp>/final_result.json` for all 3 families, dated
+2026-11-18 — confirms the loader's path pattern and the `status`/
+`pattern_name` field shapes against real, not synthetic, data. No
+equivalent episode exists yet in OUR tool's own `storage/` for
+rocketreach.co, so an actual side-by-side score isn't possible until
+that site is recorded here too.
+
+**Tests:** 23 in `tests/test_pets_scorer.py` — `load_ground_truth`
+validation, every TP/FP/FN/TN/missing case plus the `F1=0 vs None` edge
+case, per-family aggregation scoping, `load_their_results()` against a
+fixture matching the real observed shape (including "latest timestamp
+wins" when more than one run exists), `load_our_results()`/
+`load_our_mechanical_results()` against a real recorded episode
+(confirming the labelled-copy-vs-base-episode site lookup skips `judge.py`
+copies correctly), and a full CLI subprocess run proving `--out`
+accumulates idempotently across repeated/differing invocations.
 
 ---
 
@@ -458,11 +497,12 @@ exists), theirs from
 3. **Done:** `ATTRIBUTE_EVIDENCE_MAP` extension + definitions
    check; **item B** (§9); plus one found-while-building masking fix
    (mailto:/tel: href attribute values).
-4. **Done — this turn:** **item A** (§9) — the `pets_family` role, the
+4. **Done:** **item A** (§9) — the `pets_family` role, the
    mechanical-OR ablation output, `journey/pets_mapping_builder.py`, two
    new CLIs.
-5. **Next.** Scorer.
-6. `link_affordance.py`.
+5. **Done — this turn:** Scorer — `journey/pets_scorer.py`, `pets_scorer.py`,
+   a starter ground-truth CSV template.
+6. **Next.** `link_affordance.py`.
 
 Recording the 5 sites can start after step 1.
 

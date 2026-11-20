@@ -56,6 +56,7 @@ COMMAND_TABLE = {
     "judge":                   ("judge", [], "Stage-2 LLM pass against a labelled episode copy, for comparing models on the same episode (spends money)"),
     "ingest-pets-response":    ("ingest_pets_response", [], "Ingest a pets_family response.json (PETs-comparison pattern judge)"),
     "build-pets-output":       ("build_pets_output", [], "Compute the mechanical-OR ablation output for one episode/family (free, no LLM)"),
+    "pets-scorer":             ("pets_scorer", [], "Score one (tool, model) run against a hand-labelled ground-truth CSV"),
     "cost-report":             ("llm.cost_aggregate", [], "Aggregate per-call token/cost usage.json files under payload.root, per episode"),
     "compare-verdicts":        ("compare_verdicts", [], "Reconcile code-agent vs manually-ingested LLM verdicts"),
     "export-for-annotation":   ("export_for_annotation", [], "Flat episode/attribute export for human annotation"),
