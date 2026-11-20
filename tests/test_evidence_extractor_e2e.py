@@ -109,6 +109,11 @@ def test_full_pipeline_record_mask_extract(tmp_path, site_dir):
     # dead_links: nothing broken in this local fixture, a clean empty list
     assert evidence["dead_links"] == []
 
+    # link_affordance: PAGE1_HTML's own #checkout-link has no inline
+    # style at all -- a real browser's default <a> rendering (underlined,
+    # link-blue), so a clean empty list here too.
+    assert evidence["link_affordance"] == []
+
     # visual_asymmetry: the accept/reject cookie buttons should be paired
     # with a real, measurable contrast/size asymmetry
     pairs = evidence["visual_asymmetry"]

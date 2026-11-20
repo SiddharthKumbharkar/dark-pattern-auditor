@@ -65,6 +65,14 @@ def _parse_rgb(css_color: Optional[str]) -> Optional[Tuple[float, float, float]]
     return tuple(float(g) for g in match.groups())
 
 
+def parse_rgb_color(css_color: Optional[str]) -> Optional[Tuple[float, float, float]]:
+    """Public entry point to the same rgb()/rgba() parse this module
+    already uses internally -- for a caller (signals/link_affordance.py)
+    that needs the raw channels themselves, not just the derived
+    contrast ratio wcag_contrast_ratio() already exposes."""
+    return _parse_rgb(css_color)
+
+
 def _relative_luminance(rgb: Tuple[float, float, float]) -> float:
     def channel(c: float) -> float:
         c = c / 255.0

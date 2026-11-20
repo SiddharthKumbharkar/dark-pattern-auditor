@@ -25,6 +25,7 @@ from signals.dead_links import compute_dead_links
 from signals.dom_text import extract_text_candidates, full_text
 from signals.forms import compute_form_fields
 from signals.friction import compute_friction_metrics
+from signals.link_affordance import compute_link_affordance
 from signals.path_deviation import compute_path_deviation
 from signals.price_drift import compute_price_drift
 from signals.stated_vs_actual import find_stated_vs_actual
@@ -153,6 +154,16 @@ def extract_evidence(episode_path: str, storage_dir: Optional[str] = None) -> Di
         )
     dead_links = compute_dead_links(steps)
 
+    # link_affordance (step 6): reuses the SAME computed_styles capture
+    # visual_asymmetry already reads above -- no second capture, no DOM
+    # parse. Needs text_decoration_line, captured since step 1
+    # specifically so this signal could exist at all (see
+    # signals/link_affordance.py's own docstring).
+    link_affordance: List[Dict] = []
+    for step, elements in zip(steps, computed_styles):
+        if elements:
+            link_affordance.extend(compute_link_affordance(step["step_id"], elements))
+
     evidence = {
         "extractor_version": EXTRACTOR_VERSION,
         "extracted_at": datetime.now(timezone.utc).isoformat(),
@@ -167,6 +178,7 @@ def extract_evidence(episode_path: str, storage_dir: Optional[str] = None) -> Di
         "forms": forms_by_step,
         "dead_links": dead_links,
         "submission_methods": submission_methods,
+        "link_affordance": link_affordance,
     }
 
     episode["evidence"] = evidence

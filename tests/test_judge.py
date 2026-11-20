@@ -17,8 +17,35 @@ from config.settings import Config
 from journey.evidence_extractor import extract_evidence
 from journey.attribute_runner import run_attributes
 from journey.episode_copy import labelled_episode_id
+from journey.pets_mapping_builder import PETS_FAMILIES, load_pets_family_definitions
 from journey.schema_migration import load_episode
 from recorder.interactive_v2 import EPISODE_FILENAME, InteractiveRecorderV2
+
+
+def _fake_judgement_for(payload_dir: str, model: str, reasoning: str = "x") -> dict:
+    """Shape-aware fake Stage-2 response covering all three call shapes
+    judge.py's Stage-2 pass now makes: attribute, coordinator, and
+    pets_family (one per PETS_FAMILIES) -- see judge.py's own module
+    docstring. Used in place of a real call_for_judgement()."""
+    leaf = os.path.basename(payload_dir.rstrip("/"))
+    if leaf == "coordinator":
+        return {"pattern_combinations": []}
+    if leaf in PETS_FAMILIES:
+        pattern_names = list(load_pets_family_definitions(leaf))
+        return {
+            "dark_patterns_detected": [
+                {
+                    "pattern_name": name, "status": "not found",
+                    "evidence": [{"page_url": "", "evidence_type": "ui_behavior", "raw_snippet": None,
+                                  "observed_ui_text": "x", "action_taken": "x", "dynamic_outcome": "x", "example_name": None}],
+                    "short_rationale": reasoning, "matching_confidence": 0.7,
+                }
+                for name in pattern_names
+            ],
+            "verification_issue": {"blocked": False, "block_category": "no_blocking", "blocker_message": None,
+                                    "blocked_stage": None, "static_html_checked": None, "static_html_findings": None, "details": None},
+        }
+    return {"attribute": leaf, "verdict": "no", "severity": None, "confidence": 0.5, "evidence_pointers": [], "reasoning": reasoning}
 
 SIGNUP_HTML = """<!DOCTYPE html>
 <html><body>
@@ -142,6 +169,15 @@ def test_dry_run_copies_and_builds_payloads_for_every_attribute(monkeypatch, tmp
         assert not os.path.isfile(os.path.join(payload_root, copied_id, "attribute", attribute, "response.json"))
     assert os.path.isfile(os.path.join(payload_root, copied_id, "coordinator", "prompt.txt"))
 
+    for family in PETS_FAMILIES:
+        assert os.path.isfile(os.path.join(payload_root, copied_id, "pets_family", family, "prompt.txt"))
+        assert not os.path.isfile(os.path.join(payload_root, copied_id, "pets_family", family, "response.json"))
+
+    # dry run never calls the API, so the mechanical-OR ablation (free,
+    # no LLM) is NOT written either -- judge.py only writes it alongside
+    # a real (non-dry-run) pass, see judge.py's own _write_mechanical_pets_outputs.
+    assert not os.path.isdir(os.path.join(copied_dir, "pets_comparison_mechanical"))
+
     # the ORIGINAL (unlabelled) episode and its payload dir are untouched
     assert not os.path.isdir(os.path.join(payload_root, "episode_judge_test"))
     original = load_episode(os.path.join(episode_path, EPISODE_FILENAME))
@@ -159,12 +195,16 @@ def test_fake_stage2_pass_writes_computed_output_to_the_copy_only(monkeypatch, t
     monkeypatch.setattr(judge, "load_dotenv", lambda *a, **k: None)
 
     def _fake_call_for_judgement(pd, model, max_calls=None):
-        leaf = os.path.basename(pd.rstrip("/"))
-        if leaf == "coordinator":
-            return {"pattern_combinations": []}
-        return {"attribute": leaf, "verdict": "no", "severity": None, "confidence": 0.5, "evidence_pointers": [], "reasoning": "x"}
+        return _fake_judgement_for(pd, model)
 
+    # Both call sites patched -- auto_audit's own (the attribute/
+    # coordinator loop, via _run_stage2_call) and judge's own (the
+    # pets_family loop, via _run_pets_family_stage2_call) -- these are
+    # two separate module-level name bindings of the same underlying
+    # function, see judge.py's own module docstring. Leaving either
+    # unpatched would attempt a REAL network call with the fake key above.
     monkeypatch.setattr(auto_audit, "call_for_judgement", _fake_call_for_judgement)
+    monkeypatch.setattr(judge, "call_for_judgement", _fake_call_for_judgement)
 
     payload_root = str(tmp_path / "payload")
     cfg_path = _config_path(tmp_path, storage_dir, payload_root)
@@ -183,6 +223,28 @@ def test_fake_stage2_pass_writes_computed_output_to_the_copy_only(monkeypatch, t
     assert not (original.get("mechanism_verdict") or {}).get("computed_output")
 
 
+def test_mechanical_pets_output_still_written_when_stage2_is_skipped_for_looking_empty(monkeypatch, tmp_path, ready_episode):
+    # the fixture's own episode is 1 step -- Stage 2 (attributes/
+    # coordinator/pets_family, all LLM calls) is skipped by _looks_empty(),
+    # but the mechanical-OR ablation costs nothing and is written anyway
+    # (same "free stages still run" convention as auto_audit.py's own
+    # build-output/report).
+    episode_path, storage_dir = ready_episode
+    monkeypatch.setenv("LLM_BACKEND", "anthropic")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-never-used")
+    monkeypatch.setattr(judge, "load_dotenv", lambda *a, **k: None)
+    payload_root = str(tmp_path / "payload")
+    cfg_path = _config_path(tmp_path, storage_dir, payload_root)
+
+    exit_code = judge.main(["episode_judge_test", "--model", "claude-sonnet-5", "--label", "gpt5", "--config", cfg_path])
+    assert exit_code == 0
+
+    copied_dir = os.path.join(storage_dir, labelled_episode_id("episode_judge_test", "gpt5"))
+    for family in PETS_FAMILIES:
+        assert os.path.isfile(os.path.join(copied_dir, "pets_comparison_mechanical", f"{family}.json"))
+        assert not os.path.isfile(os.path.join(copied_dir, "pets_comparison", f"{family}.json"))  # no LLM call was ever made
+
+
 def test_two_labels_against_the_same_base_episode_never_collide(monkeypatch, tmp_path, ready_episode):
     episode_path, storage_dir = ready_episode
     monkeypatch.setenv("LLM_BACKEND", "anthropic")
@@ -193,12 +255,10 @@ def test_two_labels_against_the_same_base_episode_never_collide(monkeypatch, tmp
 
     def _fake_call_for_judgement(pd, model, max_calls=None):
         calls["gpt5" if model == "gpt-5-2025-08-07" else "luna"] += 1
-        leaf = os.path.basename(pd.rstrip("/"))
-        if leaf == "coordinator":
-            return {"pattern_combinations": []}
-        return {"attribute": leaf, "verdict": "no", "severity": None, "confidence": 0.5, "evidence_pointers": [], "reasoning": model}
+        return _fake_judgement_for(pd, model, reasoning=model)
 
     monkeypatch.setattr(auto_audit, "call_for_judgement", _fake_call_for_judgement)
+    monkeypatch.setattr(judge, "call_for_judgement", _fake_call_for_judgement)
 
     payload_root = str(tmp_path / "payload")
     cfg_path = _config_path(tmp_path, storage_dir, payload_root)
@@ -210,13 +270,23 @@ def test_two_labels_against_the_same_base_episode_never_collide(monkeypatch, tmp
     assert judge.main(["episode_judge_test", "--model", "gpt-5-2025-08-07", "--label", "gpt5", "--force-stage2", "--config", cfg_path]) == 0
     assert judge.main(["episode_judge_test", "--model", "luna-snapshot", "--label", "luna", "--force-stage2", "--config", cfg_path]) == 0
 
-    assert calls["gpt5"] == len(("asymmetry", "covertness", "deception", "information_hiding", "restriction", "disparate_treatment", "complexity")) + 1
+    # 7 attributes + coordinator + 3 pets_family calls, per label.
+    assert calls["gpt5"] == len(("asymmetry", "covertness", "deception", "information_hiding", "restriction", "disparate_treatment", "complexity")) + 1 + len(PETS_FAMILIES)
     assert calls["luna"] == calls["gpt5"]
 
     gpt5_response = json.load(open(os.path.join(payload_root, "episode_judge_test__gpt5", "attribute", "asymmetry", "response.json"), encoding="utf-8"))
     luna_response = json.load(open(os.path.join(payload_root, "episode_judge_test__luna", "attribute", "asymmetry", "response.json"), encoding="utf-8"))
     assert gpt5_response["reasoning"] == "gpt-5-2025-08-07"
     assert luna_response["reasoning"] == "luna-snapshot"  # neither response.json overwrote the other
+
+    # the pets_family role's own output landed in the copy's pets_comparison/
+    # folder for both labels, independently, plus the free mechanical-OR
+    # ablation alongside it.
+    for label in ("gpt5", "luna"):
+        copied_dir = os.path.join(storage_dir, labelled_episode_id("episode_judge_test", label))
+        for family in PETS_FAMILIES:
+            assert os.path.isfile(os.path.join(copied_dir, "pets_comparison", f"{family}.json"))
+            assert os.path.isfile(os.path.join(copied_dir, "pets_comparison_mechanical", f"{family}.json"))
 
 
 # -- --force-copy ------------------------------------------------------------

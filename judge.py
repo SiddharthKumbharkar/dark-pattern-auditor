@@ -12,7 +12,16 @@ judge.py assumes extract-evidence and run-attributes have ALREADY run
 once against the base episode -- those stages are model-independent (pure
 code, no LLM), so there's no reason to recompute them per model label.
 judge.py's own job starts after that: copy the episode under a model
-label, run Stage 2 against the copy, compute the copy's own build-output.
+label, run Stage 2 against the copy (the 7 attributes + coordinator,
+AND -- see PLAN_PETS_COMPARISON.md item A -- the 3 pets_family pattern-
+judge calls, one per taxonomy family), write the free, code-only
+mechanical-OR ablation alongside it, then compute the copy's own
+build-output. One run of this command leaves a labelled copy fully
+self-contained: episode.json, payload/<...>/usage.json per call,
+storage/<...>/pets_comparison/<family>.json (the LLM judge's own
+output) and storage/<...>/pets_comparison_mechanical/<family>.json (the
+ablation) all in one place -- nothing else to run manually afterward
+except pets_scorer.py once ground truth exists.
 
 Usage:
     python3 judge.py <episode_id> --model <model> --label <label> [--backend openai|anthropic|tcs_gpt4o]
@@ -37,9 +46,109 @@ from auto_audit import _looks_empty, _run_stage2_call
 from config.settings import load_config, resolve_path
 from journey.episode_copy import EpisodeCopyError, copy_episode_for_label, labelled_episode_id
 from journey.episode_output_builder import build_episode_output
+from journey.mechanism_verdict_ingest import IngestError
+from journey.pets_mapping_builder import (
+    PETS_COMPARISON_MECHANICAL_DIRNAME,
+    PETS_FAMILIES,
+    compute_mechanical_pattern_result,
+    ingest_pets_response,
+)
 from journey.schema_migration import load_episode, validate_computed_output, validate_mechanism_verdict, validate_v2
-from llm.api_client import DEFAULT_MAX_LLM_CALLS_PER_EPISODE
+from llm.api_client import DEFAULT_MAX_LLM_CALLS_PER_EPISODE, USAGE_LOG_FILENAME, ApiCallError, BudgetExceededError, call_for_judgement
 from llm.backends.factory import preflight_message, resolve_backend_name
+from llm.payload_builder import PayloadBuildError, build_payload
+
+
+def _run_pets_family_stage2_call(
+    target: str, family: str, model: str, operator: str,
+    storage_dir: str, payload_root: str, dry_run: bool, max_attempts: int = 2,
+    max_llm_calls: int = DEFAULT_MAX_LLM_CALLS_PER_EPISODE,
+) -> bool:
+    """The pets_family analog of auto_audit.py's own _run_stage2_call() --
+    same build-payload -> call_for_judgement -> ingest shape, but calling
+    journey/pets_mapping_builder.py::ingest_pets_response() instead of
+    journey/mechanism_verdict_ingest.py::ingest_response() (different
+    signature -- family=, not attribute=/role= -- and a different
+    storage destination, storage/<episode_id>/pets_comparison/<family>.json,
+    not episode.mechanism_verdict.entries). Kept here rather than
+    generalizing _run_stage2_call() itself, since the two ingest paths
+    genuinely validate and store different shapes -- see
+    PLAN_PETS_COMPARISON.md item A."""
+    label = f"pets_family/{family}"
+    try:
+        manifest = build_payload(target, role="pets_family", family=family, storage_dir=storage_dir, payload_root=payload_root)
+    except PayloadBuildError as exc:
+        print(f"  SKIP {label}: payload build failed -- {exc}")
+        return False
+
+    payload_dir = manifest["payload_dir"]
+    if dry_run:
+        est = manifest["token_estimate"]
+        print(f"  DRY-RUN {label}: ~{est['estimated_tokens']} text tokens + {est['screenshot_count']} screenshot(s) -> {model}")
+        return True
+
+    response_path = os.path.join(payload_dir, "response.json")
+    for attempt in range(1, max_attempts + 1):
+        suffix = f" (attempt {attempt}/{max_attempts})" if max_attempts > 1 else ""
+
+        try:
+            judgement = call_for_judgement(payload_dir, model=model, max_calls=max_llm_calls)
+        except ApiCallError as exc:
+            print(f"  FAIL {label}{suffix}: {exc}")
+            continue
+        except BudgetExceededError:
+            raise
+        except Exception as exc:  # backend SDK/transport errors
+            print(f"  FAIL {label}{suffix}: {type(exc).__name__}: {exc}")
+            continue
+
+        with open(response_path, "w", encoding="utf-8") as f:
+            json.dump(judgement, f, indent=2)
+
+        ingest_model_name = model
+        usage_path = os.path.join(payload_dir, USAGE_LOG_FILENAME)
+        if os.path.isfile(usage_path):
+            try:
+                with open(usage_path, "r", encoding="utf-8") as f:
+                    logged_model = json.load(f).get("model")
+                if logged_model:
+                    ingest_model_name = logged_model
+            except (OSError, ValueError):
+                pass
+
+        try:
+            ingest_pets_response(
+                target, family=family, response_file=response_path, model_name=ingest_model_name,
+                operator=operator, storage_dir=storage_dir, payload_root=payload_root,
+            )
+        except IngestError as exc:
+            print(f"  REJECTED {label}{suffix}: response failed grounding validation ({len(exc.errors)} error(s)):")
+            for error in exc.errors:
+                print(f"    - {error}")
+            continue
+
+        print(f"  OK   {label}{suffix}")
+        return True
+
+    print(f"  GIVING UP on {label} after {max_attempts} attempt(s).")
+    return False
+
+
+def _write_mechanical_pets_outputs(target: str) -> None:
+    """Free, no LLM -- computed from the SAME code-derived verdicts/
+    signals every copy already carries, so writing it once per labelled
+    copy is redundant-but-harmless (deterministic, identical across
+    labels) rather than wrong. Written unconditionally (including on
+    --dry-run) since it costs nothing -- see build_pets_output.py, which
+    this mirrors for convenience so a single judge.py run leaves every
+    copy fully self-contained without a second manual command."""
+    episode = load_episode(os.path.join(target, "episode.json"))
+    out_dir = os.path.join(target, PETS_COMPARISON_MECHANICAL_DIRNAME)
+    os.makedirs(out_dir, exist_ok=True)
+    for family in PETS_FAMILIES:
+        result = compute_mechanical_pattern_result(episode, family)
+        with open(os.path.join(out_dir, f"{family}.json"), "w", encoding="utf-8") as f:
+            json.dump(result, f, indent=2)
 
 
 def _resolve_episode_id(raw: str) -> str:
@@ -90,7 +199,7 @@ def main(argv=None) -> int:
     )
     parser.add_argument("--operator", default=None, help="Recorded as the ingest operator (default: $DARK_PATTERN_OPERATOR or OS username)")
     parser.add_argument("--dry-run", action="store_true", help="Build payloads and print what would be sent, without calling the API or spending anything")
-    parser.add_argument("--max-attempts", type=int, default=2, help="Attempts per attribute/coordinator call before giving up (default: 2)")
+    parser.add_argument("--max-attempts", type=int, default=2, help="Attempts per attribute/coordinator/pets_family call before giving up (default: 2)")
     parser.add_argument("--max-llm-calls", type=int, default=DEFAULT_MAX_LLM_CALLS_PER_EPISODE, help="Hard cap on real API calls for this labelled copy")
     parser.add_argument("--force-copy", action="store_true", help="Recreate the labelled copy from the current base episode, even if one already exists")
     parser.add_argument(
@@ -123,7 +232,7 @@ def main(argv=None) -> int:
         print(f"FAIL: {readiness_error}")
         return 1
 
-    print(f"1/3  copy episode       {episode_id} -> {labelled_episode_id(episode_id, args.label)}")
+    print(f"1/4  copy episode       {episode_id} -> {labelled_episode_id(episode_id, args.label)}")
     try:
         target = copy_episode_for_label(storage_dir, episode_id, args.label, force=args.force_copy)
     except EpisodeCopyError as exc:
@@ -133,12 +242,11 @@ def main(argv=None) -> int:
     empty_reason = None if (args.dry_run or args.force_stage2) else _looks_empty(load_episode(os.path.join(target, "episode.json")))
     ok_count = 0
     coordinator_ok = False
+    pets_family_ok_count = 0
     if empty_reason:
-        print(f"2/3  Stage-2 LLM pass -- SKIPPED: {empty_reason} (use --force-stage2 to run it anyway)")
+        print(f"2/4  Stage-2 LLM pass -- SKIPPED: {empty_reason} (use --force-stage2 to run it anyway)")
     else:
-        print(f"2/3  Stage-2 LLM pass ({resolved_backend}/{args.model}){' [dry run]' if args.dry_run else ''}")
-        from llm.api_client import BudgetExceededError
-
+        print(f"2/4  Stage-2 LLM pass ({resolved_backend}/{args.model}){' [dry run]' if args.dry_run else ''}")
         try:
             for attribute in ATTRIBUTES:
                 if _run_stage2_call(
@@ -154,17 +262,36 @@ def main(argv=None) -> int:
             print(f"FAIL: {exc}")
             return 1
 
+        print(f"3/4  PETs pattern judge ({resolved_backend}/{args.model}){' [dry run]' if args.dry_run else ''}")
+        try:
+            for family in PETS_FAMILIES:
+                if _run_pets_family_stage2_call(
+                    target, family, args.model, operator, storage_dir, payload_root,
+                    args.dry_run, args.max_attempts, args.max_llm_calls,
+                ):
+                    pets_family_ok_count += 1
+        except BudgetExceededError as exc:
+            print(f"FAIL: {exc}")
+            return 1
+
+    if not args.dry_run:
+        _write_mechanical_pets_outputs(target)
+
     if args.dry_run:
         print(
             f"\nDry run complete -- {ok_count}/{len(ATTRIBUTES)} attribute payload(s) buildable, "
-            f"coordinator {'buildable' if coordinator_ok else 'not buildable'}. No API calls made, nothing spent."
+            f"coordinator {'buildable' if coordinator_ok else 'not buildable'}, "
+            f"{pets_family_ok_count}/{len(PETS_FAMILIES)} pets_family payload(s) buildable. "
+            f"No API calls made, nothing spent."
         )
         return 0
 
     if not empty_reason:
         print(f"    {ok_count}/{len(ATTRIBUTES)} attribute(s) ingested, coordinator {'ingested' if coordinator_ok else 'skipped/rejected'}")
+        print(f"    {pets_family_ok_count}/{len(PETS_FAMILIES)} pets_family response(s) ingested")
+        print(f"    mechanical-OR ablation written: {os.path.join(target, PETS_COMPARISON_MECHANICAL_DIRNAME)}")
 
-    print(f"3/3  build-output       {target}")
+    print(f"4/4  build-output       {target}")
     episode = load_episode(os.path.join(target, "episode.json"))
     computed_output = build_episode_output(episode)
     errors = validate_computed_output(computed_output)

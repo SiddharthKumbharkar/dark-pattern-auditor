@@ -299,6 +299,11 @@
           "type": "array",
           "items": { "$ref": "#/$defs/SubmissionMethodEntry" },
           "description": "From signals/submission_methods.py -- webform/email/phone/mail/account submission methods observed per step. Added for the PETs-comparison pilot -- additive, same schema_version:2."
+        },
+        "link_affordance": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/LinkAffordanceEntry" },
+          "description": "From signals/link_affordance.py -- <a> elements styled with no visual affordance of being clickable (no underline, not a conventional link color). Added for the PETs-comparison pilot -- additive, same schema_version:2."
         }
       }
     },
@@ -529,6 +534,19 @@
         },
         "selector": { "type": "string" },
         "detail": { "type": "string" }
+      }
+    },
+
+    "LinkAffordanceEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_id", "selector", "text", "color", "text_decoration_line"],
+      "properties": {
+        "step_id": { "type": "integer" },
+        "selector": { "type": "string" },
+        "text": { "type": "string" },
+        "color": { "type": "string" },
+        "text_decoration_line": { "type": "string" }
       }
     },
 

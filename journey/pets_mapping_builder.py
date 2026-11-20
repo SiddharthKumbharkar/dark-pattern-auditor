@@ -119,12 +119,19 @@ def _mechanical_form_fields(episode: Dict) -> List[Dict]:
 
 
 def _mechanical_verification_issue(episode: Dict) -> Dict:
-    """PROVISIONAL rule for the mechanical-OR ablation only -- pending
-    PLAN_PETS_COMPARISON.md Decision 10 (read ground_truth/
-    annotation_guide.pdf before finalizing this). The LLM pattern judge
+    """A deliberately simple rule for the mechanical-OR ablation only --
+    confirmed sufficient after reading ground_truth/annotation_guide.pdf
+    in full (PLAN_PETS_COMPARISON.md Decision 10, resolved): the real
+    annotation guide's own Label Studio field spec explicitly tells
+    annotators to IGNORE verification_issue's sibling "Task Completion"/
+    "Problems" fields ("Yash, you can ignore evaluating this ... it is a
+    required field"), and none of the guide's 31 pages describe a
+    block_category labeling process at all -- verification_issue is a
+    model self-report the ground-truth process never independently
+    scores. This mechanical proxy only needs to be reasonable, not
+    authoritative, for exactly that reason. The LLM pattern judge
     produces its own, genuinely judged verification_issue instead (see
-    prompts/pets_family_prompt.v1.txt) -- this is only the code-only
-    baseline's best-effort proxy."""
+    prompts/pets_family_prompt.v1.txt)."""
     outcome = episode.get("outcome") or {}
     if outcome.get("abandoned_reason"):
         return {

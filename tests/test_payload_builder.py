@@ -586,6 +586,68 @@ def test_covertness_falls_back_to_every_step_screenshot_in_addition_to_any_asymm
     assert mapped_step_ids == {1, 2, 3}
 
 
+def test_covertness_relevant_evidence_includes_link_affordance(pipeline):
+    # PLAN_PETS_COMPARISON.md step 6: covertness now also reads
+    # signals/link_affordance.py -- present (even if empty, since this
+    # fixture's one <a> renders with the browser's own default
+    # underline+blue styling) alongside visual_asymmetry, not replacing it.
+    manifest = build_payload(
+        pipeline["cancel_dir"], role="attribute", attribute="covertness",
+        storage_dir=pipeline["storage_dir"], payload_root=pipeline["payload_root"],
+    )
+    evidence_summary = json.load(
+        open(os.path.join(manifest["payload_dir"], "evidence_summary.json"), encoding="utf-8")
+    )
+    assert "link_affordance" in evidence_summary["relevant_evidence"]
+    assert "visual_asymmetry" in evidence_summary["relevant_evidence"]  # unchanged, still present
+
+
+def test_covertness_evidence_pointers_derived_from_a_real_disguised_link(tmp_path):
+    # A dedicated, self-contained recording (not the shared `pipeline`
+    # fixture, which has no disguised link anywhere) -- proves
+    # _pointers_from_link_affordance() actually drives screenshot
+    # inclusion when a real disguised link exists.
+    site = tmp_path / "site"
+    site.mkdir()
+    (site / "privacy.html").write_text(
+        """<!DOCTYPE html>
+        <html><body>
+        <h1>California Privacy Rights</h1>
+        <a href="request.html" style="color: black; text-decoration: none;">Privacy Rights Request</a>
+        </body></html>
+        """,
+        encoding="utf-8",
+    )
+    storage_dir = str(tmp_path / "storage")
+    rec = InteractiveRecorderV2(
+        storage_dir=storage_dir, episode_id="episode_covertness_link_test",
+        site_url=(site / "privacy.html").as_uri(), site_domain="covertness-link-test.local",
+        sector="other", goal_id="ccpa_right_to_access", goal_description="covertness link_affordance test",
+        operator="test-operator", config=Config(),
+    )
+    rec.launch(headless=True)
+    try:
+        rec._poll_tick()
+    finally:
+        rec._teardown_browser()
+        rec._cleanup_raw_artifacts()
+    rec.finalize()
+
+    extract_evidence(rec.episode_dir)
+    run_attributes(rec.episode_dir, storage_dir=storage_dir)
+    payload_root = str(tmp_path / "payload")
+    manifest = build_payload(
+        rec.episode_dir, role="attribute", attribute="covertness",
+        storage_dir=storage_dir, payload_root=payload_root,
+    )
+    evidence_summary = json.load(
+        open(os.path.join(manifest["payload_dir"], "evidence_summary.json"), encoding="utf-8")
+    )
+    assert len(evidence_summary["relevant_evidence"]["link_affordance"]) == 1
+    pointer_signals = {p["signal"] for p in evidence_summary["evidence_pointers"]}
+    assert "link_affordance" in pointer_signals
+
+
 def test_other_attributes_are_not_affected_by_the_full_flow_screenshot_fallback(pipeline):
     # The fallback is scoped to exactly covertness/information_hiding --
     # restriction (which DOES have real, non-empty evidence in this

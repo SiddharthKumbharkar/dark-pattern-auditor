@@ -87,11 +87,14 @@ ATTRIBUTE_DEFINITIONS_FILE = "attribute_definitions.v2.json"
 # can be derived directly from the raw evidence (see _derive_pointers).
 ATTRIBUTE_EVIDENCE_MAP: Dict[str, Dict[str, List[str]]] = {
     "asymmetry": {"episode": ["visual_asymmetry"], "group": []},
-    # covertness still awaits signals/link_affordance.py (PLAN_PETS_COMPARISON.md
-    # step 5) before it has any CCPA-access-relevant evidence of its own to
-    # add here -- visual_asymmetry alone means little on that flow (no
-    # accept/reject pair to speak of on a plain privacy-policy page).
-    "covertness": {"episode": ["visual_asymmetry"], "group": []},
+    # link_affordance added for the PETs-comparison pilot (see
+    # PLAN_PETS_COMPARISON.md step 6): visual_asymmetry alone means little
+    # on a CCPA-access flow (no accept/reject pair to speak of on a plain
+    # privacy-policy page) -- a disguised, no-affordance link IS this
+    # attribute's real evidence there. visual_asymmetry stays in place,
+    # unchanged, for the e-commerce flows this attribute was originally
+    # built for.
+    "covertness": {"episode": ["visual_asymmetry", "link_affordance"], "group": []},
     "deception": {"episode": ["stated_vs_actual"], "group": ["claim_persistence", "timer_reset_detection"]},
     # forms/submission_methods added for the PETs-comparison pilot (see
     # PLAN_PETS_COMPARISON.md step 3): price_drift alone means nothing on
@@ -365,6 +368,10 @@ def _pointers_from_dead_links(entries: List[Dict]) -> List[Dict]:
     return [{"step_id": e["step_id"], "selector": None, "signal": "dead_links"} for e in entries]
 
 
+def _pointers_from_link_affordance(entries: List[Dict]) -> List[Dict]:
+    return [{"step_id": e["step_id"], "selector": e["selector"], "signal": "link_affordance"} for e in entries]
+
+
 def _derive_pointers(evidence_key: str, value) -> List[Dict]:
     """friction_metrics and the three group-level blocks (claim_persistence,
     timer_reset_detection, paired_flow_comparison) are intentionally absent
@@ -381,6 +388,7 @@ def _derive_pointers(evidence_key: str, value) -> List[Dict]:
         "forms": _pointers_from_forms,
         "submission_methods": _pointers_from_submission_methods,
         "dead_links": _pointers_from_dead_links,
+        "link_affordance": _pointers_from_link_affordance,
     }
     fn = dispatch.get(evidence_key)
     return fn(value) if fn else []

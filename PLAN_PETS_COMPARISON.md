@@ -1,9 +1,14 @@
 # Plan: head-to-head comparison with Sun, Vekaria, Nithyanand (PoPETs 2026)
 
-Status: **plan document.** Steps 1-5 of §"Revised order" below are
-implemented (§1, §2, §3, §4, §6a's scorer, §9 items A and B — see each
-section's own status marker). Step 6 (`link_affordance.py`) is still
-plan-only.
+Status: **all 6 steps of §"Revised order" below are implemented** (§1,
+§2, §3, §4, §6a's scorer, §9 items A and B, §3's `link_affordance.py` —
+see each section's own status marker), plus `judge.py` now automates the
+`pets_family` role too (not originally a separate numbered step — see
+§9 item A's final update). What's left is **not code**: the 5 sites
+haven't been chosen or recorded yet (a human has to drive that
+browsing — see §6's runbook), the two OpenAI model ids' structured-
+output support is still unconfirmed, and no paid API call has been made
+in this session.
 
 Scope: make this tool able to run the same CCPA Right-to-Access task the
 PETs artifact runs, judge it with two models on the same stored episode,
@@ -20,8 +25,8 @@ Sources read: `CLAUDE.md`, `ARCHITECTURE.md`, `attribute_agents/*.py`,
 artifact at `/Users/siddharthkumbharkar/Pets Tool/agentic-dark-pattern-audits/`:
 `prompts/few_shot_role_prompting_with_CoT/schema.py`, `sneaking.json`,
 `interface_interference.json`, `obstruction.json`, `prompt_regulator_role.txt`,
-`run_openai.py`. `ground_truth/annotation_guide.pdf` has **still not been
-read** — read it before finalizing §6's `verification_issue` rules.
+`run_openai.py`, and `ground_truth/annotation_guide.pdf` (all 31 pages,
+read in full — see Decision 10, resolved).
 
 ---
 
@@ -81,7 +86,31 @@ read** — read it before finalizing §6's `verification_issue` rules.
      proposed in §6a below, for teammate review before anyone labels
      anything in it.
 10. `ground_truth/annotation_guide.pdf` must be read before §6's
-    `verification_issue` rules are finalized — not done yet.
+    `verification_issue` rules are finalized. **Resolved:** read in full
+    (all 31 pages). Key finding: the guide's own Label Studio field spec
+    tells annotators to IGNORE the `verification_issue`-adjacent "Task
+    Completion"/"Problems" fields entirely ("you can ignore evaluating
+    this ... it is a required field"), and none of the 31 pages describe
+    a `block_category` labeling process at all — `verification_issue` is
+    a model self-report the ground-truth process never independently
+    scores. `journey/pets_mapping_builder.py::_mechanical_verification_issue()`'s
+    simple rule was already sufficient for that reason; its docstring
+    now states this explicitly instead of "provisional, pending
+    Decision 10." The guide's real content (8 of the 10 patterns' exact
+    matching scenarios, false-positive/negative examples) is annotator
+    guidance for filling in ground truth by hand — not something this
+    plan's own code needed to encode, since no part of this pipeline
+    tries to replicate PETs' own fine-grained human-matching heuristics
+    (the mechanical-OR ablation is deliberately coarse by design; the
+    LLM pattern judge reads the taxonomy + evidence directly). One other
+    finding worth passing to your teammates: the guide explicitly says
+    annotators can stop after "Classification Accuracy" (skip
+    "Explanation Accuracy") whenever a tool's `status` is `"not found"` —
+    relevant to how much detail `evidence_notes` needs for `not_found`
+    rows in the ground-truth CSV. Two patterns ("Dead Ends",
+    "Forced Registration") have no dedicated annotation-guide section at
+    all — annotators rely on the vendored taxonomy JSON's own definition
+    alone for those two.
 
 **Revised order** (recording can start once step 1 is done):
 
@@ -101,7 +130,13 @@ read** — read it before finalizing §6's `verification_issue` rules.
 5. Scorer. **Done — this turn.** (§6a's CSV format still needs teammate
    review before anyone actually labels anything in it, but the scorer
    itself is ready regardless.)
-6. **Next.** `link_affordance.py`.
+6. `link_affordance.py`; closed covertness's own deferred
+   `ATTRIBUTE_EVIDENCE_MAP` gap from step 3. **Done — this turn**, plus
+   one unplanned addition: `judge.py` now also automates the
+   `pets_family` role (all 3 families) and writes the mechanical-OR
+   ablation alongside it, so one `judge.py` call per model/site is
+   sufficient for everything short of scoring — see §9 item A's final
+   update and §6's runbook.
 
 ---
 
@@ -274,11 +309,10 @@ to be domain-neutral with examples spanning both e-commerce AND
 privacy-rights flows. `llm/payload_builder.py::ATTRIBUTE_DEFINITIONS_FILE`
 now points at v2.
 
-**Still deferred, correctly:** `covertness`'s own `ATTRIBUTE_EVIDENCE_MAP`
-entry is untouched — it still awaits `signals/link_affordance.py` (step
-5), which doesn't exist yet. `ATTRIBUTE_EVIDENCE_MAP["covertness"]` has an
-explicit comment now stating this, so the gap is visible in the code
-itself, not just this plan.
+**Also closed, step 6:** `covertness`'s own `ATTRIBUTE_EVIDENCE_MAP` entry
+now routes `link_affordance` alongside `visual_asymmetry` — see §3's
+step-6 writeup. Both Stage-2-only stubs now have CCPA-relevant evidence
+routed to their payload.
 
 `disparate_treatment`: still out of scope, no action.
 
@@ -343,17 +377,47 @@ address/number either way (only the scheme prefix), so this module never
 made the gap worse — but the gap itself is now closed, not just
 contained. 6 new tests in `tests/test_dom_masker.py`.
 
-`signals/link_affordance.py` is still step 5 (its capture dependency,
-`text_decoration_line`, was resolved in step 1 — nothing new needed here
-this turn).
+**`signals/link_affordance.py` — step 6, implemented this turn.** Pure
+measurement over `recorder/evidence_probe.py`'s same computed-styles
+capture `visual_asymmetry.py` already reads: a link counts as "styled
+like plain text" when BOTH (1) no underline
+(`text_decoration_line` doesn't contain `"underline"`) and (2) its color
+isn't a conventional blue-dominant link hue — reusing a new public
+`signals/visual_asymmetry.py::parse_rgb_color()` (same thin-public-
+wrapper pattern as `dom_text.py`'s own `parse_masked_dom()`), not a
+second color-parsing implementation. Matches the PETs taxonomy's own
+explicit exclusion rule verbatim ("blue and underlined ... should NOT be
+classified as Hidden Information"). Deliberately does NOT attempt the
+taxonomy's other Hidden Information example (a cross-reference with no
+`<a>` tag at all) — left to the LLM pattern judge, which has full page
+context a single element's computed style can't provide.
+
+Wired end-to-end: `journey/evidence_extractor.py` computes it per step
+(reusing the SAME computed-styles data `visual_asymmetry` already
+iterates, no second capture); `schema/episode.v2.schema.json` gained the
+additive `link_affordance` property + `LinkAffordanceEntry` $def;
+`llm/payload_builder.py` gained `_pointers_from_link_affordance()`
+(registered in `_derive_pointers`'s dispatch) and, finally, `covertness`'s
+own `ATTRIBUTE_EVIDENCE_MAP` entry now includes `link_affordance`
+alongside `visual_asymmetry` — closing the gap step 3 explicitly deferred
+("covertness still awaits signals/link_affordance.py"). The routing
+table (`config/pets_attribute_mapping.v1.yaml`) already listed
+`link_affordance` under Hidden Information's `signals` since step 2, so
+no config change was needed there.
 
 Tests: `tests/test_forms.py` (17), `tests/test_dead_links.py` (9),
-`tests/test_submission_methods.py` (13), plus new assertions in
+`tests/test_submission_methods.py` (13), `tests/test_link_affordance.py`
+(11, new — underline exclusion, blue-hue exclusion, disguised-black/gray
+cases, missing-field defaults), plus new assertions in
 `tests/test_evidence_extractor_e2e.py` (the real pipeline test, which
-already had a real `<form>` fixture) and a new `tests/test_pets_attribute_mapping.py`
-(7, covering §4's config below). `ruff check . --select=E9,F` (this
-project's actual `make lint` rule set) clean on every file this turn
-touched.
+already had a real `<form>` fixture, now also checks a clean
+`link_affordance` list against a real browser-rendered default-styled
+link) and `tests/test_payload_builder.py` (2 new: covertness's evidence
+summary now includes `link_affordance`; a real disguised-link recording
+drives real evidence_pointers/screenshot inclusion) and a new
+`tests/test_pets_attribute_mapping.py` (7, covering §4's config below).
+`ruff check . --select=E9,F` (this project's actual `make lint` rule
+set) clean on every file this turn touched.
 
 ---
 
@@ -383,7 +447,7 @@ item A for the full implementation writeup.
 
 | Pattern | Mapping | Note |
 |---|---|---|
-| Hidden Information | information_hiding, covertness, link_affordance | both attributes need §3's evidence-map extension (step 3) to fire meaningfully |
+| Hidden Information | information_hiding, covertness, link_affordance | both attributes' evidence routing done (steps 3 and 6) — ready to fire meaningfully |
 | Visual Prominence | asymmetry | needs the 3 new pair patterns (Decision 7) |
 | Feedforward Ambiguity | deception, information_hiding | weak code fit — expect this to be mostly LLM-driven (item A) |
 | Conflicting Information | deception, submission_methods (same-type-different-value across pages) | the `submission_methods` addition is this plan's own improvement over the original draft |
@@ -396,15 +460,85 @@ item A for the full implementation writeup.
 
 ---
 
-## 6. Pilot execution (unchanged mechanics, timeline per Decisions)
+## 6. Pilot execution — all code ready; the runs themselves still need a human
 
-5 sites, recorded once each via `record.py`/`interactive_v2.py` against
-the new `ccpa_right_to_access` goal (can start once step 1 — this turn —
-is done). Per site: `judge --model gpt-5-2025-08-07 --label gpt5` and
-`judge --model <luna-snapshot> --label luna` → 2 fully independent episode
-copies → `build-pets-output` (once it exists, step 4/item A) on each → 3
-family JSON files per copy, comparable against the PETs artifact's own
-`agent_output/<domain>/<family>_.../<model>/<ts>/final_result.json`.
+Everything below is now real, tested, working code. **Nothing left to
+build** before the actual pilot runs — what's left is (a) picking the 5
+sites, (b) a human recording each one (this tool is human-in-the-loop by
+design; `recorder/interactive_v2.py` is deliberately passive and will
+never drive a browser on its own — see CLAUDE.md), and (c) your
+go-ahead for the two still-pending approvals below.
+
+### Runbook — exact commands, per site
+
+```bash
+# 0. One-time: confirm both model ids accept this backend's structured-
+#    output format (NOT yet done -- needs your separate go-ahead, see
+#    PLAN_PETS_COMPARISON.md's own history above; this is a real,
+#    token-spending call, unlike the free /v1/models list already done).
+
+# 1. Record the site (a human drives the browser) against the new goal:
+python3 dpa.py record --site https://<site> --goal ccpa_right_to_access --operator "<you>"
+#    -> prints episode_id, e.g. episode_20261125T...Z
+
+# 2. Free, local, model-independent -- run once per site, not per model:
+python3 dpa.py extract-evidence <episode_id>
+python3 dpa.py run-attributes <episode_id>
+
+# 3. Judge with each model -- this is the ONLY step that spends money,
+#    and the only one that needs repeating per model. Each call copies
+#    the episode, runs Stage 2 (7 attributes + coordinator + all 3
+#    pets_family families), and writes the mechanical-OR ablation --
+#    see §9 item A's "now wired into judge.py" update.
+python3 dpa.py judge <episode_id> --model gpt-5-2025-08-07 --label gpt5 --backend openai
+python3 dpa.py judge <episode_id> --model gpt-5.6-luna      --label luna --backend openai
+#    (--dry-run first on each, to preview token/image counts and cost
+#    before spending anything -- see judge.py's own --dry-run flag)
+
+# 4. Their tool runs separately against the same site/goal (already set
+#    up, per the user's own note at the top of this plan) -- produces
+#    agent_output/<domain>/<family>_few_shot_role_prompting_with_CoT/<model>/<ts>/final_result.json
+```
+
+Repeat steps 1-3 for all 5 sites. Per site, this leaves:
+`storage/<episode_id>__gpt5/pets_comparison/{sneaking,interface_interference,obstruction}.json`
+and the same for `__luna`, each with its own `pets_comparison_mechanical/`
+ablation alongside it.
+
+### Scoring, once ground truth exists
+
+```bash
+# Teammates label ground_truth_pets_comparison.template.csv (rename/extend
+# it) against both tools' own output, using the real annotation_guide.pdf
+# scenarios per pattern (see Decision 10's resolution above) as the
+# matching rulebook.
+
+python3 dpa.py pets-scorer ground_truth.csv --tool ours     --model gpt5          --out report.json
+python3 dpa.py pets-scorer ground_truth.csv --tool ours     --model luna          --out report.json
+python3 dpa.py pets-scorer ground_truth.csv --tool ours-mechanical               --out report.json
+python3 dpa.py pets-scorer ground_truth.csv --tool theirs   --model gpt-5        --agent-output "<path to agent_output>" --out report.json
+python3 dpa.py pets-scorer ground_truth.csv --tool theirs   --model gpt-5.6-luna --agent-output "<path to agent_output>" --out report.json
+# report.json now has all 5 runs' precision/recall/F1/accuracy, per
+# pattern/family/overall, ready to write up.
+```
+
+### What's still outstanding (not code)
+
+- The 5 sites haven't been chosen yet.
+- No site has been recorded against `ccpa_right_to_access` yet (a real
+  PETs-artifact run already exists for `rocketreach.co` — see §6a's own
+  note below — so that's a reasonable first candidate if it fits the
+  pilot's selection criteria, but that's your call, not mine).
+- Structured-output/JSON-schema acceptance for both `gpt-5-2025-08-07`
+  and `gpt-5.6-luna` is still unconfirmed (§8) — needs one minimal real
+  completion call per model, which spends tokens; not done without your
+  separate go-ahead, per your standing instruction.
+- `ground_truth_pets_comparison.template.csv` needs your teammates'
+  actual labels before `pets-scorer` produces a real comparison.
+- GPT-5 leaves the OpenAI API 2026-12-11 (per the plan's own original
+  timeline note) — today is 2026-11-20, so there are roughly 3 weeks to
+  get all 5 sites recorded and judged with `gpt-5-2025-08-07` specifically
+  before that model becomes unreachable.
 
 ### 6a. Ground-truth CSV format (proposed — for teammate review before anyone labels) — **scorer implemented this turn**
 
@@ -691,18 +825,31 @@ pending Decision 10 (reading `ground_truth/annotation_guide.pdf`, still
 not done). The LLM judge path produces its own, genuinely judged
 `verification_issue` instead (prompt rule 9) and isn't affected by this.
 
-**Not wired this turn:** `judge.py`'s automatic Stage-2 loop still only
-covers the 7 attributes + coordinator — it does NOT yet also loop over
-the 3 `pets_family` families automatically. The role is fully functional
-via the manual/explicit CLI path (`build_payload.py --role pets_family
---family <x>` → paste into an LLM or call `judge.py`-style automation by
-hand → `ingest_pets_response.py`), verified end-to-end with a real
-recorded episode via direct CLI invocation (`build_payload.py` →
-`ingest_pets_response.py` → `build_pets_output.py`, confirmed working).
-Extending `judge.py` to also automate the 3 family calls (mirroring
-`auto_audit.py::_run_stage2_call`'s shape, but calling
-`ingest_pets_response()` instead of `journey.mechanism_verdict_ingest.ingest_response()`)
-is a natural follow-up, not done without being asked.
+**Now wired into `judge.py` (step 6, "ready to make the final runs"):**
+`judge.py` gained `_run_pets_family_stage2_call()` — the `pets_family`
+analog of `auto_audit.py::_run_stage2_call()`, same build-payload →
+`call_for_judgement` → ingest shape, but calling
+`journey.pets_mapping_builder.ingest_pets_response()` instead of
+`journey.mechanism_verdict_ingest.ingest_response()` (kept as its own
+function rather than generalizing `_run_stage2_call()`, since the two
+ingest paths genuinely validate and store different shapes). `judge.py`'s
+Stage-2 pass is now 7 attributes + coordinator + all 3 `pets_family`
+families, followed by `_write_mechanical_pets_outputs()` (free, always
+written when not a dry run, even if Stage 2 was skipped for looking
+empty — same "free stages still run" convention `auto_audit.py`'s own
+build-output/report already follow). One `judge.py <episode> --model
+<m> --label <l>` call now leaves a labelled copy fully self-contained:
+every attribute/coordinator/pets_family response ingested, both
+`pets_comparison/` (LLM judge) and `pets_comparison_mechanical/`
+(ablation) populated for all 3 families — nothing left to run by hand
+except `pets_scorer.py` once ground truth exists. Verified with 2 new/
+extended tests in `tests/test_judge.py` confirming real call counts
+(7 + 1 + 3 = 11 per label), that both outputs land in the labelled copy
+only, and that the mechanical output still gets written even when
+Stage 2 itself is skipped. The original, fully manual path (separate
+`build_payload.py --role pets_family` → `ingest_pets_response.py` →
+`build_pets_output.py` calls) still exists and still works — this is
+additive convenience, not a replacement.
 
 **Tests:** 25 in `tests/test_pets_mapping_builder.py` (mapping/definitions
 loading, every mechanical-OR edge case including the deliberate
