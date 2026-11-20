@@ -15,6 +15,7 @@ from playwright.sync_api import Page
 from recorder.masking.browser_probe import bounding_boxes_for_selectors, form_field_metadata
 from recorder.masking.dom_masker import mask_dom_html
 from recorder.masking.patterns import find_card_numbers, find_emails, find_phone_numbers
+from recorder.masking.placeholders import SALTED_PLACEHOLDER_PATTERN
 from recorder.masking.screenshot_masker import black_box_regions
 
 MASKER_VERSION = "privacy_masker/1.0.0"
@@ -25,8 +26,17 @@ def residual_pii_found(masked_html: str) -> bool:
     slipped through -- what strict mode (recorder/interactive_v2.py)
     relies on to decide whether to withhold an artifact / abort the
     session. Tag-stripped text-only scan; good enough for a safety net,
-    not a claim of exhaustive coverage."""
+    not a claim of exhaustive coverage.
+
+    A salted-hash contact tag (e.g. "[PHONE#3fa1]", see
+    recorder/masking/placeholders.py) is stripped out BEFORE the PII
+    regex scan runs -- its hex digest can, in rare cases, happen to
+    contain a run of digits that find_phone_numbers()/find_card_numbers()
+    would otherwise flag, which would incorrectly withhold a correctly-
+    masked artifact. The tag is never itself PII (it's a one-way digest
+    of a salt this episode generated, not of anything recoverable)."""
     text = BeautifulSoup(masked_html or "", "html.parser").get_text(" ")
+    text = SALTED_PLACEHOLDER_PATTERN.sub("", text)
     return (
         any(True for _ in find_card_numbers(text))
         or any(True for _ in find_emails(text))
@@ -44,11 +54,11 @@ class StepMaskResult:
 
 
 def mask_dom_for_step(
-    page: Page, dom_html: str, field_denylist: Optional[List[str]] = None
+    page: Page, dom_html: str, field_denylist: Optional[List[str]] = None, salt: Optional[str] = None
 ) -> StepMaskResult:
     try:
         fields = form_field_metadata(page)
-        result = mask_dom_html(dom_html, fields, field_denylist)
+        result = mask_dom_html(dom_html, fields, field_denylist, salt)
 
         boxes = list(result.redacted_boxes)
         if result.text_redaction_selectors:

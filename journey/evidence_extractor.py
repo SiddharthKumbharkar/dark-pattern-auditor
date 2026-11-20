@@ -29,7 +29,7 @@ from signals.link_affordance import compute_link_affordance
 from signals.path_deviation import compute_path_deviation
 from signals.price_drift import compute_price_drift
 from signals.stated_vs_actual import find_stated_vs_actual
-from signals.submission_methods import detect_submission_methods
+from signals.submission_methods import detect_submission_methods, find_conflicting_submission_values
 from signals.ui_regions import compute_ui_regions
 from signals.visual_asymmetry import compute_visual_asymmetry
 
@@ -153,6 +153,9 @@ def extract_evidence(episode_path: str, storage_dir: Optional[str] = None) -> Di
             detect_submission_methods(step["step_id"], html, form_entry["account_required"])
         )
     dead_links = compute_dead_links(steps)
+    # Episode-wide, not per-step (see find_conflicting_submission_values()'s
+    # own docstring) -- fix-2's same-type-different-value check.
+    submission_value_conflicts = find_conflicting_submission_values(submission_methods)
 
     # link_affordance (step 6): reuses the SAME computed_styles capture
     # visual_asymmetry already reads above -- no second capture, no DOM
@@ -179,6 +182,7 @@ def extract_evidence(episode_path: str, storage_dir: Optional[str] = None) -> Di
         "dead_links": dead_links,
         "submission_methods": submission_methods,
         "link_affordance": link_affordance,
+        "submission_value_conflicts": submission_value_conflicts,
     }
 
     episode["evidence"] = evidence

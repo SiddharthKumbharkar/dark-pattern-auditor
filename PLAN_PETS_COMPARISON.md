@@ -4,11 +4,16 @@ Status: **all 6 steps of §"Revised order" below are implemented** (§1,
 §2, §3, §4, §6a's scorer, §9 items A and B, §3's `link_affordance.py` —
 see each section's own status marker), plus `judge.py` now automates the
 `pets_family` role too (not originally a separate numbered step — see
-§9 item A's final update). What's left is **not code**: the 5 sites
-haven't been chosen or recorded yet (a human has to drive that
-browsing — see §6's runbook), the two OpenAI model ids' structured-
-output support is still unconfirmed, and no paid API call has been made
-in this session.
+§9 item A's final update). **§10 (added 2026-11-20): four pre-pilot
+fixes implemented and tested** — reasoning-config parity with the PETs
+artifact's own ChatOpenAI, salted-hash masking enabling a real
+Conflicting-Information check, a corrected (not excluded) ground-truth
+scorer plus a coverage/completion table, and a few-shot-example-site
+exclusion rule. What's left is **not code**: the 5 sites haven't been
+chosen or recorded yet (subject to §10 fix 4's exclusion rule; a human
+has to drive that browsing — see §6's runbook), and §10 fix 1's own
+real per-model verification call still needs your go-ahead before any
+site is judged.
 
 Scope: make this tool able to run the same CCPA Right-to-Access task the
 PETs artifact runs, judge it with two models on the same stored episode,
@@ -464,10 +469,22 @@ item A for the full implementation writeup.
 
 Everything below is now real, tested, working code. **Nothing left to
 build** before the actual pilot runs — what's left is (a) picking the 5
-sites, (b) a human recording each one (this tool is human-in-the-loop by
-design; `recorder/interactive_v2.py` is deliberately passive and will
-never drive a browser on its own — see CLAUDE.md), and (c) your
-go-ahead for the two still-pending approvals below.
+sites (subject to the exclusion rule below), (b) a human recording each
+one (this tool is human-in-the-loop by design; `recorder/interactive_v2.py`
+is deliberately passive and will never drive a browser on its own — see
+CLAUDE.md), and (c) your go-ahead for the real per-model verification
+call in section 10's fix 1.
+
+**Site-selection rule (fix 4, section 10):** `wealthfeed.com`,
+`thedatagroup.com`, and `truthfinder.com` must never be chosen as a
+pilot site — they appear in the PETs-comparison artifact's own few-shot
+prompt examples, so scoring the artifact against one of them would be
+testing recognition of a rehearsed case, not generalization.
+`journey/pets_scorer.py::load_ground_truth()` now enforces this
+mechanically (`FEW_SHOT_EXAMPLE_SITES`, raises `ScorerError` if any
+ground-truth CSV row names one), but check before recording too — a
+recorded episode against one of these three is wasted effort that can
+never be scored.
 
 ### Runbook — exact commands, per site
 
@@ -1020,6 +1037,197 @@ left incomplete.
 `payload_builder.py`, a one-line wiring change, and 5 new tests plus the
 measurement above. No new dependency, no schema migration (confirmed the
 original estimate of "small-to-moderate" held).
+
+---
+
+## 10. Four pre-pilot fixes — implemented this turn, before any pilot site is recorded
+
+### Fix 1: reasoning config parity with the PETs artifact's own ChatOpenAI
+
+`llm/backends/openai_backend.py`'s `OpenAIBackend.generate_from_payload()`
+defaults changed: `reasoning_effort` from `"minimal"` to `"low"`,
+`max_tokens` (sent as `max_completion_tokens`) from `4096` to `20000` —
+matching, not approximating, their browser-use 0.9.5 `ChatOpenAI` (which
+treats any model whose name contains `"gpt-5"` as a reasoning model and
+sends `reasoning_effort="low"` — that library has no `"minimal"` level,
+so the prior default was never actually comparable to what the artifact
+itself sends) and their `run_openai.py` (`max_completion_tokens=20000`
+unconditionally). Both are module-level constants
+(`DEFAULT_REASONING_EFFORT`/`DEFAULT_MAX_COMPLETION_TOKENS`), each
+overridable per call or via `OPENAI_REASONING_EFFORT`/
+`OPENAI_MAX_COMPLETION_TOKENS` env vars, resolved at CALL time (not
+baked in at import time) via a private `_UNSET` sentinel distinct from
+`None` (passing `reasoning_effort=None` explicitly still means "omit it
+from the body," unchanged). Both values are now written into every
+`usage.json` (`max_completion_tokens`, `reasoning_effort` keys) so a
+real pilot run's reasoning config is auditable from the artifact alone.
+
+**A real wiring gap found and fixed while making this land operationally,
+not just as a changed default:** `llm/api_client.py::call_for_judgement()`
+previously hardcoded `max_tokens=4096` and passed it EXPLICITLY to every
+non-Anthropic backend's `generate_from_payload()` — which silently
+overrode that backend's own default no matter what it was, including
+this fix's new 20000. Fixed: `call_for_judgement`'s own `max_tokens`
+default is now `None`; `_call_via_backend()` omits the kwarg entirely
+when the caller didn't pass one, letting each backend's OWN default
+govern. Anthropic's path (unaffected — still falls back to 4096 when
+`None`) and `tcs_gpt4o`'s own default (also 4096) are both unchanged in
+practice; only `openai` actually changes behavior, which is the point.
+Without this, `judge.py`'s real runs would have kept sending
+`max_completion_tokens=4096` regardless of the backend-level default
+bump. Confirmed via `tests/test_api_client_backend_dispatch.py`'s
+existing fake-backend tests, which still pass unmodified (its fake's own
+`max_tokens=4096` default takes over identically to before).
+
+**Still outstanding, needs your go-ahead (unchanged from before this
+fix, still not done in this session):** one small real call per model
+(`gpt-5-2025-08-07`, `gpt-5.6-luna`) to confirm `reasoning_effort="low"`
+is accepted and output isn't truncated at the new 20000-token budget —
+this is a real, token-spending call against the live API, not made
+without separate approval, same standing rule as every other real call
+in this plan (Decision 1, section 8).
+
+Tests: `tests/test_openai_backend.py` — updated the two existing
+`generate_from_payload` tests for the new defaults, added coverage for
+env-var overrides and an explicit-argument override.
+
+### Fix 2: salted-hash tags for non-form-input email/phone, enabling a real Conflicting-Information check
+
+Form-input email/phone masking (`type="email"`/`type="tel"` fields,
+`recorder/masking/dom_masker.py::_mask_form_fields`) is **unchanged** —
+still the plain bare `[EMAIL]`/`[PHONE]` tag, per the explicit ask.
+
+Every OTHER email/phone mention — a `mailto:`/`tel:` href's value, or a
+free-text contact mention — now gets a **salted-hash** tag instead
+(`recorder/masking/placeholders.py::salted_placeholder()`, e.g.
+`"[PHONE#3fa1]"`: `sha256(salt + raw_value).hexdigest()[:4]`). Same real
+value + same salt → the same tag, always; a different real value →
+a different tag, with overwhelming probability. The salt is generated
+once per episode (`InteractiveRecorderV2.__init__`, `secrets.token_hex(8)`),
+threaded through every step's `mask_dom_for_step()` call, and stored in
+the final episode's `privacy.masking_salt` (never the raw value it
+hashed — a one-way SHA-256 input, so the stored salt alone cannot
+recover anything). `schema/episode.v2.schema.json`'s `Privacy` def
+gained the optional, nullable `masking_salt` field (null for a
+pre-existing episode, or one recorded via the legacy v1
+`recorder/browser.py` pipeline, which has no per-episode salt — that
+pipeline's own `redact_text_span()`/`mask_dom_html()` calls pass no
+salt, so their behavior is byte-for-byte unchanged).
+
+`recorder/masking/masker.py::residual_pii_found()` and
+`verify_masking.py::_scan_text()` both strip a salted tag
+(`SALTED_PLACEHOLDER_PATTERN`) before running the PII regex scan — a
+hex digest's own digits could otherwise, in rare cases, happen to look
+phone/card-shaped and trip a false self-check failure on a
+correctly-masked artifact.
+
+**This is what makes `signals/submission_methods.py`'s own
+same-type-different-value check possible at all** — the module's prior
+docstring explicitly said comparing two mentions' real values across
+pages ("Conflicting Information" in the PETs taxonomy) was undetectable,
+since both masked to the identical bare token. Every entry
+`detect_submission_methods()` returns for an email/phone mention now
+carries `value_tag` (the hex digest) when one is present (never for
+`webform`/`account` entries, which have no value to tag; never for a
+legacy-v1-recorded episode, which has no per-episode salt). New
+`find_conflicting_submission_values(entries)` — a pure, episode-wide
+(not per-step) pass over `evidence.submission_methods` — flags a
+`method_type` for which more than one distinct `value_tag` appears
+anywhere in the episode. Wired into `journey/evidence_extractor.py`
+(new `evidence.submission_value_conflicts` field, additive,
+`schema/episode.v2.schema.json`'s new `SubmissionValueConflict` $def).
+
+**Disclosed, not yet closed:** `submission_value_conflicts` is computed
+and stored but not yet routed into `llm/payload_builder.py`'s
+`ATTRIBUTE_EVIDENCE_MAP`/evidence-summary builders the way
+`forms`/`submission_methods` already are (section 2/3 above) — so
+today a human (or a future step) has to read it from the stored episode
+JSON directly; the pattern judge/mechanical-OR ablation calls don't yet
+see it as evidence for Conflicting Information. Flagged as a real gap
+rather than silently left half-wired, since it's additional scope beyond
+"update submission_methods.py so its check compares these tags."
+
+Tests: `tests/test_dom_masker.py` (7 new — salt-none vs salt-given,
+same-value-same-tag, different-value-different-tag, different-salt-
+different-tag, form-input stays bare), `tests/test_submission_methods.py`
+(7 new — bare-tag-no-value_tag, salted-tag extraction from text and
+href, no-conflict, conflict-across-steps, untagged-entries-never-conflict,
+email/phone conflicts tracked independently), `tests/test_interactive_v2_e2e.py`
+(updated the existing PII-redaction test for the new salted format,
+added a `masking_salt`-is-populated assertion), `tests/test_masker.py`/
+`tests/test_verify_masking.py` (existing suites re-verified green; the
+self-check fix has no dedicated new test since no existing or
+newly-written fixture's hash happens to collide with a phone/card
+shape — the fix is defensive, not exercised by a reproducible example).
+
+### Fix 3: ground-truth scorer — missing predictions scored, not excluded; coverage/completion table; name normalization
+
+`journey/pets_scorer.py::score()` — the prior, DELIBERATE "a ground-truth
+row with no matching prediction is excluded from every count" behavior
+(section 6a above) is corrected: a missing prediction is now scored as
+the tool's own `"not_found"` (a ground-truth `"found"` row becomes a FN;
+a ground-truth `"not_found"` row becomes a TN). `missing` is still
+returned, now purely informational. Rationale for the reversal: the
+prior behavior silently rewarded a tool for producing no output at all
+on the patterns it would have gotten wrong — "said nothing" and "said
+not_found and was right" are different real events, and a tool that
+systematically fails to produce output must not score better than one
+that tried and failed.
+
+Pattern-name matching is now case/whitespace-tolerant
+(`_normalize_pattern_key()` — collapses whitespace runs, casefolds) —
+`score()` builds a normalized lookup from whatever `predictions` dict
+it's given, so a model's own formatting drift on a pattern name never
+produces a spurious "missing" row regardless of which loader (or a
+hand-built dict) produced it; `load_ground_truth()`'s own vocabulary
+check is likewise normalization-tolerant now. Status matching
+(`_normalize_status()`) is now also case/whitespace-tolerant (`"Found"`,
+`" FOUND "`), not just exact-string `"found"` vs. anything else — `"not
+found" == "not_found"` was already true before this fix (anything not
+literally `"found"` already became `"not_found"`), so this specific
+equivalence needed no code change, just confirmation (see the new
+`test_normalize_status_is_case_and_whitespace_tolerant`).
+
+New coverage/completion report, per `(tool, model)`:
+`compute_our_coverage()`, `compute_our_mechanical_coverage()`,
+`compute_their_coverage()` — `{sites_attempted, sites_with_output,
+sites_missing_output, verification_issue_blocked_runs,
+verification_issue_blocked_sites}`. Built on a shared private iterator
+(`_iter_our_result_files()`/`_iter_their_result_files()`, refactored out
+of the existing predictions loaders) so the coverage tally and the
+predictions loader read the exact same on-disk shape once, not twice.
+`pets_scorer.py`'s CLI now computes and attaches `coverage` to every
+run's report (printed, and included in `--out`'s accumulated JSON).
+
+Tests: `tests/test_pets_scorer.py` — 2 new tests replace the old
+"excluded" test (now FN/TN), 2 new normalization tests, 1 new fix-4 test
+(below), 4 new coverage tests (their-tool sites-with/without-output,
+their-tool blocked-runs/sites, our-tool against a real labelled copy,
+our-mechanical against the base episode) — all passing against real
+on-disk fixtures, not just synthetic dicts, for the coverage functions.
+
+### Fix 4: reject three few-shot-example sites from the pilot set
+
+`journey/pets_scorer.py::FEW_SHOT_EXAMPLE_SITES = frozenset({"wealthfeed.com",
+"thedatagroup.com", "truthfinder.com"})` — these three domains appear in
+the PETs-comparison artifact's own few-shot prompt examples, so scoring
+it against one would measure recognition of a rehearsed case, not
+generalization. `load_ground_truth()` now raises `ScorerError` if any
+row's `site` (case-insensitive) is one of these three — fails loudly at
+CSV-load time, before any scoring happens, for whichever teammate labels
+the CSV. The pilot runbook (section 6 above) also states the rule in
+prose, since a wasted RECORDING (before any ground truth exists to
+reject it) can't be caught by this code path at all — only a human
+choosing the 5 sites can prevent that.
+
+Test: `tests/test_pets_scorer.py::test_load_ground_truth_rejects_a_few_shot_example_site`.
+
+### Full suite
+
+All four fixes landed together; `python3 -m pytest` run clean across the
+whole suite (no regressions in `tests/test_browser.py`/
+`tests/test_browser_probe.py` for the legacy v1 masking path, which this
+turn's fix 2 deliberately leaves behaviorally unchanged).
 
 **CLAUDE.md check:** no violation. Entirely inside Layer 4's existing
 payload-building code, reading only already-masked artifacts it already

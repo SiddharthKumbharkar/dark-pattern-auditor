@@ -24,6 +24,7 @@ from bs4 import BeautifulSoup
 
 from config.settings import load_config
 from recorder.masking.patterns import find_card_numbers, find_emails, find_phone_numbers
+from recorder.masking.placeholders import SALTED_PLACEHOLDER_PATTERN
 
 
 def _resolve_episode_json_path(path: str) -> str:
@@ -34,6 +35,13 @@ def _resolve_episode_json_path(path: str) -> str:
 
 def _scan_text(text: str, location: str, findings: List[str]) -> None:
     text = text or ""
+    # A salted-hash contact tag (e.g. "[PHONE#3fa1]", see
+    # recorder/masking/placeholders.py's fix-2 writeup) is stripped
+    # before the PII regex scan -- its hex digest is a one-way hash of a
+    # per-episode salt, never a raw value, and must never itself be
+    # mistaken for leftover PII just because a run of its hex digits
+    # happens to look phone/card-shaped.
+    text = SALTED_PLACEHOLDER_PATTERN.sub("", text)
     if any(True for _ in find_card_numbers(text)):
         findings.append(f"{location}: possible card number found")
     if any(True for _ in find_emails(text)):

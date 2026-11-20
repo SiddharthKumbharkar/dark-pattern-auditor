@@ -14,11 +14,17 @@ Three independent pieces:
   3. load_their_results() -- the PETs artifact's own
      agent_output/<site>/<family>_few_shot_role_prompting_with_CoT/
      <model>/<timestamp>/final_result.json.
-All three normalize down to the same {(site, pattern_name): {"status":
-"found"|"not_found", "matching_confidence": float|None}} shape, which
-score() compares against ground truth -- the comparison itself has no
-idea which tool/model produced a given prediction dict, by design, so
-there is exactly one scoring code path for every (tool, model) run.
+All three normalize down to the same {(site, pattern_name):
+{"status": "found"|"not_found", "matching_confidence": float|None}}
+shape (pattern_name exactly as the source JSON spelled it -- NOT
+pre-normalized), which score() compares against ground truth. score()
+itself builds a case/whitespace-tolerant lookup over whatever
+predictions dict it's given (via _normalize_pattern_key() -- fix 3), so
+a model's own formatting drift on a pattern name never silently produces
+a spurious "missing" row, regardless of which loader (or a hand-built
+dict, in a test) produced the dict -- the comparison itself has no idea
+which tool/model produced a given prediction dict, by design, so there
+is exactly one scoring code path for every (tool, model) run.
 """
 
 import csv
@@ -33,6 +39,16 @@ from journey.schema_migration import load_episode
 from recorder.interactive_v2 import EPISODE_FILENAME
 
 GT_LABELS = ("found", "not_found")
+
+# Fix 4 (PLAN_PETS_COMPARISON.md's runbook): these three domains appear in
+# the PETs-comparison artifact's own few-shot prompt examples (see
+# prompts/few_shot_role_prompting_with_CoT/*.json in that artifact's repo)
+# -- scoring a pilot site that the artifact's own prompt already shows it
+# a worked example for would bias the comparison in its favor (it isn't
+# being asked to generalize, it's recognizing a rehearsed case). Never a
+# valid pilot site, in the ground-truth CSV or anywhere else this pilot
+# records against.
+FEW_SHOT_EXAMPLE_SITES = frozenset({"wealthfeed.com", "thedatagroup.com", "truthfinder.com"})
 
 # PETs artifact's own run_openai.py writes a 3-arg output type per family,
 # e.g. "sneaking_few_shot_role_prompting_with_CoT" -- this is the ONLY
@@ -60,8 +76,13 @@ def load_ground_truth(path: str) -> List[Dict]:
     """One dict per CSV row -- {site, family, pattern, label, confidence,
     evidence_notes, annotator, date} -- validated against the real
     pattern vocabulary and label vocabulary so a typo'd row fails loudly
-    at load time, not silently as a missing-prediction later."""
-    valid_patterns = _all_valid_pattern_names()
+    at load time, not silently as a missing-prediction later. Pattern
+    matching against the vocabulary is case/whitespace-tolerant (fix 3,
+    via _normalize_pattern_key()) -- an annotator's "conflicting
+    information" is accepted, but row["pattern"] itself is left exactly
+    as typed (never silently rewritten to the canonical spelling), since
+    it's also the string shown in reports."""
+    valid_patterns_by_key = {_normalize_pattern_key(p): p for p in _all_valid_pattern_names()}
     rows: List[Dict] = []
     with open(path, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
@@ -71,11 +92,18 @@ def load_ground_truth(path: str) -> List[Dict]:
                     f"{path}:{i}: label {row.get('label')!r} must be one of {GT_LABELS} "
                     f"(site={row.get('site')!r}, pattern={row.get('pattern')!r})"
                 )
-            if row.get("pattern") not in valid_patterns:
+            if _normalize_pattern_key(row.get("pattern")) not in valid_patterns_by_key:
                 raise ScorerError(
                     f"{path}:{i}: pattern {row.get('pattern')!r} does not match any known pattern name "
                     f"-- check for a typo against config/pets_attribute_mapping.v1.yaml's own vocabulary "
                     f"(site={row.get('site')!r})"
+                )
+            if (row.get("site") or "").strip().lower() in FEW_SHOT_EXAMPLE_SITES:
+                raise ScorerError(
+                    f"{path}:{i}: site {row.get('site')!r} appears in the PETs-comparison artifact's own "
+                    f"few-shot prompt examples -- it must never be used as a pilot site (see "
+                    f"FEW_SHOT_EXAMPLE_SITES/PLAN_PETS_COMPARISON.md's fix-4 runbook entry); remove this row "
+                    f"and record a different site instead"
                 )
             rows.append(row)
     return rows
@@ -85,11 +113,24 @@ def ground_truth_sites(rows: List[Dict]) -> List[str]:
     return sorted({row["site"] for row in rows})
 
 
-def _normalize_status(status: str) -> str:
+def _normalize_status(status: Optional[str]) -> str:
     """"found"/"not found" (either tool's own raw vendored-schema value,
     DarkPatternMatch.status) -> "found"/"not_found" (the ground-truth
-    CSV's own, CSV-friendly vocabulary -- see PLAN_PETS_COMPARISON.md 6a)."""
-    return "found" if status == "found" else "not_found"
+    CSV's own, CSV-friendly vocabulary -- see PLAN_PETS_COMPARISON.md 6a).
+    Case/whitespace-tolerant (fix 3): a model occasionally emits "Found"
+    or "not found " -- treated identically to "found"/"not found"."""
+    return "found" if (status or "").strip().casefold() == "found" else "not_found"
+
+
+def _normalize_pattern_key(pattern_name: str) -> str:
+    """Case/whitespace-tolerant join key for a pattern name (fix 3) --
+    collapses internal whitespace runs to one space and casefolds, so
+    "Conflicting  Information" or "conflicting information" (an LLM's or
+    a JSON round-trip's own formatting drift) still joins against the
+    ground-truth CSV's own canonical "Conflicting Information". Used only
+    as a dict KEY; the ground-truth row's own (canonical) spelling is
+    always what gets displayed/reported."""
+    return " ".join((pattern_name or "").split()).casefold()
 
 
 def _site_episode_dir(storage_dir: str, site_domain: str, goal: str = "ccpa_right_to_access") -> Optional[str]:
@@ -121,11 +162,19 @@ def _site_episode_dir(storage_dir: str, site_domain: str, goal: str = "ccpa_righ
     return None
 
 
-def _load_our(storage_dir: str, label: Optional[str], sites: List[str], dirname: str) -> Dict[Tuple[str, str], Dict]:
-    results: Dict[Tuple[str, str], Dict] = {}
+def _iter_our_result_files(storage_dir: str, label: Optional[str], sites: List[str], dirname: str):
+    """Yields (site, family, data_or_None) for every (site, family) pair
+    -- data is None whenever no result file exists for that pair (no
+    base episode recorded, or that family was never built/ingested), so
+    callers (the predictions loader below, and compute_our_coverage()/
+    compute_our_mechanical_coverage() -- fix 3's coverage/completion
+    table) can tell "no output" apart from "output with zero patterns
+    found" without each re-implementing this same path resolution."""
     for site in sites:
         base_dir = _site_episode_dir(storage_dir, site)
         if base_dir is None:
+            for family in PETS_FAMILIES:
+                yield site, family, None
             continue
         episode_dir = base_dir
         if label is not None:
@@ -134,15 +183,73 @@ def _load_our(storage_dir: str, label: Optional[str], sites: List[str], dirname:
         for family in PETS_FAMILIES:
             result_path = os.path.join(episode_dir, dirname, f"{family}.json")
             if not os.path.isfile(result_path):
+                yield site, family, None
                 continue
             with open(result_path, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            for match in data.get("dark_patterns_detected") or []:
-                results[(site, match["pattern_name"])] = {
-                    "status": _normalize_status(match["status"]),
-                    "matching_confidence": match.get("matching_confidence"),
-                }
+                yield site, family, json.load(f)
+
+
+def _load_our(storage_dir: str, label: Optional[str], sites: List[str], dirname: str) -> Dict[Tuple[str, str], Dict]:
+    results: Dict[Tuple[str, str], Dict] = {}
+    for site, _family, data in _iter_our_result_files(storage_dir, label, sites, dirname):
+        if data is None:
+            continue
+        for match in data.get("dark_patterns_detected") or []:
+            results[(site, match["pattern_name"])] = {
+                "status": _normalize_status(match["status"]),
+                "matching_confidence": match.get("matching_confidence"),
+            }
     return results
+
+
+def _coverage_from_result_files(iterator, sites: List[str]) -> Dict:
+    """Shared tally for compute_our_coverage()/compute_our_mechanical_coverage()/
+    compute_their_coverage() below (fix 3's coverage/completion table) --
+    each passes its own (site, family, data_or_None) iterator over the
+    SAME shape _iter_our_result_files()/_iter_their_result_files() yield,
+    so the tallying logic (which sites produced ANY output at all, and
+    how many of their runs self-reported verification_issue.blocked)
+    is written exactly once."""
+    sites_with_output: set = set()
+    blocked_sites: set = set()
+    blocked_runs = 0
+    for site, _family, data in iterator:
+        if data is None:
+            continue
+        sites_with_output.add(site)
+        issue = data.get("verification_issue") or {}
+        if issue.get("blocked"):
+            blocked_runs += 1
+            blocked_sites.add(site)
+    return {
+        "sites_attempted": len(sites),
+        "sites_with_output": len(sites_with_output),
+        "sites_missing_output": sorted(set(sites) - sites_with_output),
+        "verification_issue_blocked_runs": blocked_runs,
+        "verification_issue_blocked_sites": sorted(blocked_sites),
+    }
+
+
+def compute_our_coverage(storage_dir: str, label: str, sites: List[str]) -> Dict:
+    """Coverage/completion table for OUR tool's LLM pattern-judge output
+    (see load_our_results() for the matching predictions loader) --
+    {sites_attempted, sites_with_output, sites_missing_output,
+    verification_issue_blocked_runs, verification_issue_blocked_sites}.
+    "sites_with_output" counts a site once as soon as ANY family's file
+    exists for it, not all 3 -- a partial run still produced something to
+    score. "_runs" counts every (site, family) pair whose own
+    verification_issue.blocked is true (up to 3 per site); "_sites" is
+    the distinct site count, for when only "how many sites were blocked
+    at all" matters."""
+    return _coverage_from_result_files(_iter_our_result_files(storage_dir, label, sites, "pets_comparison"), sites)
+
+
+def compute_our_mechanical_coverage(storage_dir: str, sites: List[str]) -> Dict:
+    """Same as compute_our_coverage() but for the mechanical-OR ablation
+    (see load_our_mechanical_results())."""
+    return _coverage_from_result_files(
+        _iter_our_result_files(storage_dir, None, sites, "pets_comparison_mechanical"), sites
+    )
 
 
 def load_our_results(storage_dir: str, label: str, sites: List[str]) -> Dict[Tuple[str, str], Dict]:
@@ -162,15 +269,15 @@ def load_our_mechanical_results(storage_dir: str, sites: List[str]) -> Dict[Tupl
     return _load_our(storage_dir, None, sites, "pets_comparison_mechanical")
 
 
-def load_their_results(agent_output_dir: str, model: str, sites: List[str]) -> Dict[Tuple[str, str], Dict]:
-    """The PETs artifact's own output --
-    agent_output/<site>/<family>_few_shot_role_prompting_with_CoT/<model>/
-    <timestamp>/final_result.json. When more than one timestamped run
-    exists for a (site, family, model), the LATEST is used -- their own
-    run_openai.py's `stamp = datetime.now().strftime("%Y%m%d-%H%M%S")`
-    sorts correctly as a plain string, so the lexicographically-last glob
-    match is always the most recent run, no datetime parsing needed."""
-    results: Dict[Tuple[str, str], Dict] = {}
+def _iter_their_result_files(agent_output_dir: str, model: str, sites: List[str]):
+    """Yields (site, family, data_or_None) -- the "theirs" analog of
+    _iter_our_result_files() above, same reason (shared by the
+    predictions loader and compute_their_coverage()). When more than one
+    timestamped run exists for a (site, family, model), the LATEST is
+    used -- their own run_openai.py's
+    `stamp = datetime.now().strftime("%Y%m%d-%H%M%S")` sorts correctly as
+    a plain string, so the lexicographically-last glob match is always
+    the most recent run, no datetime parsing needed."""
     for site in sites:
         for family in PETS_FAMILIES:
             pattern = os.path.join(
@@ -178,15 +285,33 @@ def load_their_results(agent_output_dir: str, model: str, sites: List[str]) -> D
             )
             matches = sorted(glob.glob(pattern))
             if not matches:
+                yield site, family, None
                 continue
             with open(matches[-1], "r", encoding="utf-8") as f:
-                data = json.load(f)
-            for match in data.get("dark_patterns_detected") or []:
-                results[(site, match["pattern_name"])] = {
-                    "status": _normalize_status(match["status"]),
-                    "matching_confidence": match.get("matching_confidence"),
-                }
+                yield site, family, json.load(f)
+
+
+def load_their_results(agent_output_dir: str, model: str, sites: List[str]) -> Dict[Tuple[str, str], Dict]:
+    """The PETs artifact's own output --
+    agent_output/<site>/<family>_few_shot_role_prompting_with_CoT/<model>/
+    <timestamp>/final_result.json."""
+    results: Dict[Tuple[str, str], Dict] = {}
+    for site, _family, data in _iter_their_result_files(agent_output_dir, model, sites):
+        if data is None:
+            continue
+        for match in data.get("dark_patterns_detected") or []:
+            results[(site, match["pattern_name"])] = {
+                "status": _normalize_status(match["status"]),
+                "matching_confidence": match.get("matching_confidence"),
+            }
     return results
+
+
+def compute_their_coverage(agent_output_dir: str, model: str, sites: List[str]) -> Dict:
+    """Coverage/completion table for the PETs artifact's own output -- see
+    compute_our_coverage()'s docstring for the exact shape; identical
+    semantics, over agent_output/ instead of storage/."""
+    return _coverage_from_result_files(_iter_their_result_files(agent_output_dir, model, sites), sites)
 
 
 def _confusion_metrics(counts: Dict[str, int]) -> Dict:
@@ -218,25 +343,46 @@ def score(ground_truth_rows: List[Dict], predictions: Dict[Tuple[str, str], Dict
     not_found; TN = both not_found. Computed per pattern, then aggregated
     per family and overall.
 
-    A ground-truth row with NO matching prediction (the tool never
+    **Fix 3 (corrects the prior, deliberate "exclude" behavior):** a
+    ground-truth row with NO matching prediction (the tool never
     produced an entry for that site/pattern -- e.g. a crashed run, or a
-    family never built/ingested) is excluded from every count entirely
-    and reported separately under "missing" -- never silently treated as
-    "not_found", which would be inventing a result the tool never
-    actually produced."""
+    family never built/ingested) is now scored as the tool's own
+    "not_found" -- i.e. a ground-truth "found" row with no prediction
+    becomes a FN, and a ground-truth "not_found" row with no prediction
+    becomes a TN. The prior version excluded these rows from every count
+    entirely, which silently rewarded a tool for simply never answering;
+    "the tool never said anything" and "the tool correctly said
+    not_found" are different events in reality, but a tool that
+    systematically fails to produce output for the patterns it would
+    have gotten wrong must not score better than one that tried and
+    failed. `missing` is still returned (now purely informational, for
+    the coverage/completion report -- see compute_our_coverage()/
+    compute_their_coverage() below -- not as an exclusion list)."""
+    # Normalized lookup built from whatever predictions dict was passed in
+    # (fix 3) -- so a (site, pattern_name) key with different case/
+    # whitespace than the ground-truth row's own spelling still joins
+    # correctly, regardless of which loader (or a hand-built dict, in a
+    # test) produced `predictions`. Last write wins on a normalized-key
+    # collision (two raw spellings of the same site/pattern in one
+    # predictions dict) -- an edge case no real loader can produce today.
+    normalized_predictions = {
+        (site, _normalize_pattern_key(pattern)): prediction for (site, pattern), prediction in predictions.items()
+    }
+
     by_pattern: Dict[str, Dict[str, int]] = {}
     missing: List[Dict] = []
 
     for row in ground_truth_rows:
         pattern = row["pattern"]
-        prediction = predictions.get((row["site"], pattern))
+        prediction = normalized_predictions.get((row["site"], _normalize_pattern_key(pattern)))
         bucket = by_pattern.setdefault(pattern, {"tp": 0, "fp": 0, "fn": 0, "tn": 0})
         if prediction is None:
             missing.append({"site": row["site"], "pattern": pattern})
-            continue
+            pred_found = False  # scored as the tool's "not_found" -- see docstring above
+        else:
+            pred_found = prediction["status"] == "found"
 
         gt_found = row["label"] == "found"
-        pred_found = prediction["status"] == "found"
         if gt_found and pred_found:
             bucket["tp"] += 1
         elif not gt_found and pred_found:

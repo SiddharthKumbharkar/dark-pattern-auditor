@@ -37,6 +37,7 @@ additionally stops the whole session (see _capture_step).
 
 import json
 import os
+import secrets
 import shutil
 import signal
 import tempfile
@@ -112,6 +113,16 @@ class _EpisodeMeta:
     # True if ANY step's masking self-check ever found residual PII in its
     # own output -- drives episode.privacy.validation_passed at finalize().
     masking_issue_found: bool = False
+    # Generated once per episode (see InteractiveRecorderV2.__init__) and
+    # threaded through every step's dom_masker.py call so a real email/
+    # phone value produces the SAME salted-hash tag everywhere it's
+    # mentioned in THIS episode, and a different value produces a
+    # different tag -- see recorder/masking/placeholders.py's module
+    # docstring and PLAN_PETS_COMPARISON.md's fix-2 writeup. Stored here
+    # (and in the final episode.json's privacy block) so masking stays
+    # reproducible/auditable; the raw value it was hashed with is never
+    # stored anywhere -- a salt alone cannot recover it (SHA-256).
+    masking_salt: str = ""
 
     def to_dict(self) -> Dict:
         return dict(self.__dict__)
@@ -164,6 +175,9 @@ class InteractiveRecorderV2:
         self._episode_meta_path = os.path.join(self.episode_dir, EPISODE_META_FILENAME)
 
         started_at = datetime.now(timezone.utc).isoformat()
+        # One per episode, never the raw value -- see _EpisodeMeta.masking_salt's
+        # own docstring and PLAN_PETS_COMPARISON.md's fix-2 writeup.
+        masking_salt = secrets.token_hex(8)
         self._meta = _EpisodeMeta(
             episode_id=episode_id,
             site_url=site_url,
@@ -177,6 +191,7 @@ class InteractiveRecorderV2:
             paired_episode_id=paired_episode_id,
             operator=operator,
             started_at=started_at,
+            masking_salt=masking_salt,
         )
         self._write_episode_meta()
 
@@ -531,7 +546,7 @@ class InteractiveRecorderV2:
 
         boxes_to_black_out: List[Dict] = []
         if dom_html is not None:
-            mask_result = mask_dom_for_step(tracked.page, dom_html, self._field_denylist)
+            mask_result = mask_dom_for_step(tracked.page, dom_html, self._field_denylist, self._meta.masking_salt)
             if mask_result.error:
                 errors.append(f"dom_masking: {mask_result.error}")
             elif mask_result.residual_pii_found:
@@ -701,6 +716,10 @@ def _write_final_episode(episode_dir: str, meta: _EpisodeMeta, steps: List[Dict]
             "masker_version": MASKER_VERSION,
             "redactions_applied": list(meta.redactions_applied),
             "validation_passed": not meta.masking_issue_found,
+            # Never a raw value -- a one-way SHA-256 input, see
+            # recorder/masking/placeholders.py::salted_placeholder() and
+            # _EpisodeMeta.masking_salt's own docstring.
+            "masking_salt": meta.masking_salt or None,
         },
         "evidence": {},
         "attributes": {},

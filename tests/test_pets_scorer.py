@@ -24,7 +24,11 @@ from journey.episode_copy import copy_episode_for_label
 from journey.evidence_extractor import extract_evidence
 from journey.pets_mapping_builder import compute_mechanical_pattern_result, ingest_pets_response
 from journey.pets_scorer import (
+    FEW_SHOT_EXAMPLE_SITES,
     ScorerError,
+    compute_our_coverage,
+    compute_our_mechanical_coverage,
+    compute_their_coverage,
     ground_truth_sites,
     load_our_mechanical_results,
     load_our_results,
@@ -72,6 +76,18 @@ def test_load_ground_truth_rejects_unknown_pattern_name(tmp_path):
          "confidence": "", "evidence_notes": "", "annotator": "", "date": ""},
     ])
     with pytest.raises(ScorerError, match="does not match any known pattern name"):
+        load_ground_truth(path)
+
+
+def test_load_ground_truth_rejects_a_few_shot_example_site(tmp_path):
+    # Fix 4: these three domains appear in the PETs artifact's own
+    # few-shot prompt examples and must never be used as a pilot site.
+    site = next(iter(FEW_SHOT_EXAMPLE_SITES))
+    path = _write_csv(tmp_path, [
+        {"site": site, "family": "sneaking", "pattern": "Conflicting Information", "label": "found",
+         "confidence": "", "evidence_notes": "", "annotator": "", "date": ""},
+    ])
+    with pytest.raises(ScorerError, match="few-shot prompt examples"):
         load_ground_truth(path)
 
 
@@ -128,17 +144,61 @@ def test_true_negative():
     assert result["overall"]["accuracy"] == 1.0
 
 
-def test_missing_prediction_excluded_not_scored_as_wrong():
+def test_missing_prediction_with_gt_found_is_scored_as_a_false_negative():
+    # Fix 3: a ground-truth row with no matching prediction is no longer
+    # excluded -- it's scored as the tool's own "not_found", so a
+    # ground-truth "found" row becomes a FN (the tool never produced
+    # output, but the pattern WAS actually there -- a real miss).
     rows = [_gt_row("s1", "Conflicting Information", "found")]
     result = score(rows, {})  # no prediction at all for this (site, pattern)
-    # the pattern still appears (ground truth asked about it) but with an
-    # honest all-zero/undefined shape -- never silently counted as wrong.
     metrics = result["per_pattern"]["Conflicting Information"]
-    assert metrics["tp"] == metrics["fp"] == metrics["fn"] == metrics["tn"] == 0
-    assert metrics["total"] == 0
-    assert metrics["precision"] is None and metrics["recall"] is None and metrics["f1"] is None
+    assert metrics["fn"] == 1
+    assert metrics["tp"] == metrics["fp"] == metrics["tn"] == 0
+    assert metrics["total"] == 1
+    assert metrics["recall"] == 0.0
+    # `missing` is still reported -- now purely informational (for the
+    # coverage/completion table), never an exclusion list.
     assert result["missing"] == [{"site": "s1", "pattern": "Conflicting Information"}]
-    assert result["overall"]["total"] == 0
+    assert result["overall"]["total"] == 1
+
+
+def test_missing_prediction_with_gt_not_found_is_scored_as_a_true_negative():
+    # The other half of fix 3: a ground-truth "not_found" row with no
+    # prediction is a TN (the tool never said it was there, and it
+    # genuinely wasn't -- not actually a "miss", even though the tool
+    # produced no output at all for this pattern).
+    rows = [_gt_row("s1", "Conflicting Information", "not_found")]
+    result = score(rows, {})
+    metrics = result["per_pattern"]["Conflicting Information"]
+    assert metrics["tn"] == 1
+    assert metrics["tp"] == metrics["fp"] == metrics["fn"] == 0
+    assert result["missing"] == [{"site": "s1", "pattern": "Conflicting Information"}]
+
+
+def test_pattern_name_matching_is_case_and_whitespace_tolerant():
+    # Fix 3: a model's own case/whitespace drift on a pattern name must
+    # still join correctly against the ground truth's canonical spelling.
+    rows = [_gt_row("s1", "Conflicting Information", "found")]
+    predictions = {("s1", "conflicting  information"): {"status": "found", "matching_confidence": 0.9}}
+    result = score(rows, predictions)
+    metrics = result["per_pattern"]["Conflicting Information"]
+    assert metrics["tp"] == 1
+    assert result["missing"] == []
+
+
+def test_normalize_status_is_case_and_whitespace_tolerant():
+    # _normalize_status() is what every loader (_load_our/load_their_results)
+    # runs a raw tool/model status string through before it ever reaches
+    # score() -- fix 3 makes it tolerant of a model's own casing/whitespace
+    # drift, not just the schema's literal "found"/"not found" spelling.
+    from journey.pets_scorer import _normalize_status
+
+    assert _normalize_status("found") == "found"
+    assert _normalize_status("Found") == "found"
+    assert _normalize_status(" FOUND ") == "found"
+    assert _normalize_status("not found") == "not_found"
+    assert _normalize_status("not_found") == "not_found"
+    assert _normalize_status(None) == "not_found"
 
 
 def test_f1_is_zero_not_none_when_precision_and_recall_both_defined_but_zero():
@@ -236,6 +296,41 @@ def test_load_their_results_model_mismatch_finds_nothing(tmp_path):
     assert load_their_results(agent_output, "gpt-5.6-luna", ["example.com"]) == {}
 
 
+# -- compute_their_coverage(): fix 3's coverage/completion table ----------
+
+
+def _write_their_result_with_block(agent_output_dir, site, family, model, timestamp, blocked):
+    run_dir = os.path.join(agent_output_dir, site, f"{family}_few_shot_role_prompting_with_CoT", model, timestamp)
+    os.makedirs(run_dir, exist_ok=True)
+    data = {
+        "observed_submission_methods": [], "meets_two_method_requirement": None, "form_fields": [],
+        "dark_patterns_detected": [],
+        "verification_issue": {"blocked": blocked, "block_category": "no_blocking" if not blocked else "captcha"},
+    }
+    with open(os.path.join(run_dir, "final_result.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f)
+
+
+def test_compute_their_coverage_counts_sites_with_and_without_output(tmp_path):
+    agent_output = str(tmp_path / "agent_output")
+    _write_their_result(agent_output, "has-output.com", "sneaking", "gpt-5", "20261118-162517", [])
+    coverage = compute_their_coverage(agent_output, "gpt-5", ["has-output.com", "no-output.com"])
+    assert coverage["sites_attempted"] == 2
+    assert coverage["sites_with_output"] == 1
+    assert coverage["sites_missing_output"] == ["no-output.com"]
+
+
+def test_compute_their_coverage_counts_blocked_runs_and_sites(tmp_path):
+    agent_output = str(tmp_path / "agent_output")
+    _write_their_result_with_block(agent_output, "site1.com", "sneaking", "gpt-5", "20261118-162517", blocked=True)
+    _write_their_result_with_block(agent_output, "site1.com", "obstruction", "gpt-5", "20261118-162517", blocked=True)
+    _write_their_result_with_block(agent_output, "site2.com", "sneaking", "gpt-5", "20261118-162517", blocked=False)
+    coverage = compute_their_coverage(agent_output, "gpt-5", ["site1.com", "site2.com"])
+    assert coverage["verification_issue_blocked_runs"] == 2
+    assert coverage["verification_issue_blocked_sites"] == ["site1.com"]
+    assert coverage["sites_with_output"] == 2
+
+
 # -- load_our_results / load_our_mechanical_results: real episode ---------
 
 
@@ -330,6 +425,32 @@ def test_load_our_results_reads_the_labelled_copy_not_the_base(tmp_path, real_ep
 
     results = load_our_results(storage_dir, "gpt5", ["scorer-test.local"])
     assert results[("scorer-test.local", "Conflicting Information")]["status"] == "found"
+
+
+def test_compute_our_coverage_against_a_real_labelled_copy(tmp_path, real_episode):
+    episode_dir, storage_dir = real_episode
+    payload_root = str(tmp_path / "payload")
+    copied_dir = copy_episode_for_label(storage_dir, "episode_scorer_test", "gpt5")
+    _ingest_fake_pets_response(copied_dir, storage_dir, payload_root, "sneaking", {"Conflicting Information": "found"})
+
+    coverage = compute_our_coverage(storage_dir, "gpt5", ["scorer-test.local", "never-recorded.local"])
+    assert coverage["sites_attempted"] == 2
+    assert coverage["sites_with_output"] == 1
+    assert coverage["sites_missing_output"] == ["never-recorded.local"]
+    assert coverage["verification_issue_blocked_runs"] == 0  # the fake response sets blocked=False
+
+
+def test_compute_our_mechanical_coverage_reads_the_base_episode_no_label(real_episode):
+    episode_dir, storage_dir = real_episode
+    episode = load_episode(os.path.join(episode_dir, EPISODE_FILENAME))
+    mechanical = compute_mechanical_pattern_result(episode, "sneaking")
+    out_dir = os.path.join(episode_dir, "pets_comparison_mechanical")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "sneaking.json"), "w", encoding="utf-8") as f:
+        json.dump(mechanical, f)
+
+    coverage = compute_our_mechanical_coverage(storage_dir, ["scorer-test.local"])
+    assert coverage["sites_with_output"] == 1
 
 
 # -- pets_scorer.py CLI, end to end ---------------------------------------

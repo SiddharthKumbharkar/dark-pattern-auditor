@@ -30,6 +30,16 @@ DEFAULT_MAX_RETRIES = 3
 DEFAULT_BACKOFF_BASE_SECONDS = 2.0
 _JSON_SCHEMA_NAME = "submit_judgement"
 
+# Matches the PETs-comparison artifact's own reasoning config exactly (see
+# PLAN_PETS_COMPARISON.md's fix-1 writeup): their browser-use 0.9.5
+# ChatOpenAI treats any model whose name contains "gpt-5" as a reasoning
+# model -- it sends reasoning_effort="low" (never "minimal", which isn't
+# one of that library's own recognized levels) and their run_openai.py
+# sets max_completion_tokens=20000. Both are configurable via env var so a
+# real pilot run can override either without a code change.
+DEFAULT_REASONING_EFFORT = "low"
+DEFAULT_MAX_COMPLETION_TOKENS = 20000
+
 _GENERIC_SYSTEM_MESSAGE = (
     "You are a precise auditing assistant. Respond only via the provided JSON schema."
 )
@@ -48,6 +58,9 @@ _PRICE_PER_MTOK_USD = {
 }
 
 
+_UNSET = object()  # distinct from None -- see generate_from_payload()'s own docstring
+
+
 class OpenAIBackendError(RuntimeError):
     """The OpenAI API call failed for a reason that isn't a model-side
     refusal -- a non-2xx response after transport retries are exhausted,
@@ -62,6 +75,11 @@ def _env_float(name: str, default: float) -> float:
 def _env_int(name: str, default: int) -> int:
     raw = os.environ.get(name)
     return int(raw) if raw else default
+
+
+def _env_str(name: str, default: str) -> str:
+    raw = os.environ.get(name)
+    return raw if raw else default
 
 
 def _price_for_model(model: Optional[str]) -> Optional[Dict[str, float]]:
@@ -247,7 +265,11 @@ class OpenAIBackend(LLMBackend):
         )
 
     def generate_from_payload(
-        self, payload_dir: str, model: str, max_tokens: int = 4096, reasoning_effort: Optional[str] = "minimal"
+        self,
+        payload_dir: str,
+        model: str,
+        max_tokens: object = _UNSET,
+        reasoning_effort: object = _UNSET,
     ) -> LLMResult:
         """`model` overrides this instance's own default for this one
         call -- mirrors AnthropicBackend.generate_from_payload exactly, so
@@ -256,19 +278,31 @@ class OpenAIBackend(LLMBackend):
         --model straight through without constructing a new backend per
         call.
 
-        reasoning_effort defaults to "minimal", confirmed live against
-        gpt-5-2025-08-07: without it, that model spent 1364 of an 8000
-        max_completion_tokens budget on hidden reasoning tokens before
-        emitting a one-field JSON answer, and silently returned ok=False
-        (empty output, budget exhausted) at the 2000/4096-token budgets
-        this codebase actually uses. With reasoning_effort="minimal" the
-        same call used 0 reasoning tokens and 17 completion tokens total.
-        Not yet confirmed against gpt-5.6-luna specifically -- Luna's own
-        hidden-reasoning usage was already low (43/2000 tokens) without
-        this flag, so this is believed safe but unverified for that model.
-        temperature is intentionally never set here (omitted -> body
-        omits it): every GPT-5-family model rejects any value other than
-        its own default (1).
+        reasoning_effort defaults to "low" and max_tokens (sent as
+        max_completion_tokens) defaults to 20000 -- matching, not just
+        approximating, the PETs-comparison artifact's own reasoning
+        config: their browser-use 0.9.5 ChatOpenAI treats any model whose
+        name contains "gpt-5" as a reasoning model, sending
+        reasoning_effort="low" (their library has no "minimal" level --
+        this codebase's prior default was never actually comparable to
+        what the artifact itself sends), and their run_openai.py sets
+        max_completion_tokens=20000 unconditionally. Both defaults are
+        module-level constants (DEFAULT_REASONING_EFFORT/
+        DEFAULT_MAX_COMPLETION_TOKENS above), each overridable via
+        OPENAI_REASONING_EFFORT/OPENAI_MAX_COMPLETION_TOKENS, so a real
+        pilot run never has to pass either explicitly. Still confirmed
+        safe against the hidden-reasoning-budget failure mode found
+        earlier this session (see PLAN_PETS_COMPARISON.md section 8):
+        gpt-5-2025-08-07's hidden reasoning tokens come out of this same
+        budget, and 20000 is a much larger budget than the 8000 that was
+        already enough headroom at reasoning_effort="minimal"; "low" is
+        a strictly larger reasoning budget than "minimal" so the same
+        headroom math applies with more margin, not less -- not yet
+        confirmed with a real call (see the real per-model verification
+        this fix's own plan-doc entry still needs before any site is
+        recorded). temperature is intentionally never set here (omitted
+        -> body omits it): every GPT-5-family model rejects any value
+        other than its own default (1).
 
         Screenshots are tiled the same way llm/backends/tcs_gpt4o_backend.py
         tiles them for GPT-4o (see llm/image_tiling.py's module docstring)
@@ -276,7 +310,21 @@ class OpenAIBackend(LLMBackend):
         screenshot would similarly defeat GPT-5-family vision on
         aggressive downscaling, not a confirmed fact about gpt-5-2025-08-07
         or the Luna snapshot specifically. Revisit once a real call has
-        actually been made (see PLAN_PETS_COMPARISON.md's Decision 1)."""
+        actually been made (see PLAN_PETS_COMPARISON.md's Decision 1).
+
+        max_tokens/reasoning_effort each default to the sentinel _UNSET
+        (not a baked-in literal), resolved HERE via _env_int/_env_str so a
+        caller that never passes either picks up OPENAI_MAX_COMPLETION_TOKENS/
+        OPENAI_REASONING_EFFORT if set in the environment at CALL time, not
+        just at import time. Passing reasoning_effort=None explicitly still
+        means "omit it from the body" (see generate()'s own contract) --
+        _UNSET and None are deliberately distinct sentinels so "not
+        specified" and "specified as nothing" don't collide."""
+        if max_tokens is _UNSET:
+            max_tokens = _env_int("OPENAI_MAX_COMPLETION_TOKENS", DEFAULT_MAX_COMPLETION_TOKENS)
+        if reasoning_effort is _UNSET:
+            reasoning_effort = _env_str("OPENAI_REASONING_EFFORT", DEFAULT_REASONING_EFFORT)
+
         prompt_text, evidence_summary_text, response_schema, screenshot_paths, prompt_id = read_payload(payload_dir)
 
         images: List[bytes] = []
@@ -305,10 +353,12 @@ class OpenAIBackend(LLMBackend):
             system=_GENERIC_SYSTEM_MESSAGE, text=text, images=images, response_schema=response_schema,
             max_tokens=max_tokens, reasoning_effort=reasoning_effort, prompt_id=prompt_id,
         )
-        self._write_run_log(payload_dir, result)
+        self._write_run_log(payload_dir, result, max_tokens=max_tokens, reasoning_effort=reasoning_effort)
         return result
 
-    def _write_run_log(self, payload_dir: str, result: LLMResult) -> None:
+    def _write_run_log(
+        self, payload_dir: str, result: LLMResult, max_tokens: Optional[int], reasoning_effort: Optional[str]
+    ) -> None:
         from llm.api_client import USAGE_LOG_FILENAME  # same filename as every other backend, OpenAI-shaped contents
 
         prompt_tokens = result.usage.get("prompt_tokens", 0)
@@ -319,6 +369,13 @@ class OpenAIBackend(LLMBackend):
             "system_fingerprint": result.system_fingerprint,
             "input_tokens": prompt_tokens,
             "output_tokens": completion_tokens,
+            # Recorded on every call (not just when unexpected) so a usage.json
+            # file alone is enough to audit which reasoning config a real
+            # pilot run actually sent -- see PLAN_PETS_COMPARISON.md's fix-1
+            # writeup on why these two values specifically need to match the
+            # PETs artifact's own run_openai.py.
+            "max_completion_tokens": max_tokens,
+            "reasoning_effort": reasoning_effort,
             "request_id": result.request_id,
             "ok": result.ok,
             "error": result.error,

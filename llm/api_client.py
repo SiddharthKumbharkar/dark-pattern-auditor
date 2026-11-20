@@ -308,7 +308,7 @@ def _spend_episode_call_budget(payload_dir: str, max_calls: int) -> None:
 def call_for_judgement(
     payload_dir: str,
     model: str = DEFAULT_MODEL,
-    max_tokens: int = 4096,
+    max_tokens: Optional[int] = None,
     client: Optional[object] = None,
     max_calls: int = DEFAULT_MAX_LLM_CALLS_PER_EPISODE,
 ) -> Dict:
@@ -364,7 +364,7 @@ def call_for_judgement(
     client = client or anthropic.Anthropic()
     message = client.messages.create(
         model=model,
-        max_tokens=max_tokens,
+        max_tokens=max_tokens if max_tokens is not None else 4096,
         messages=messages,
         tools=[tool],
         tool_choice={"type": "tool", "name": _TOOL_NAME},
@@ -391,19 +391,31 @@ def call_for_judgement(
     return tool_uses[0].input
 
 
-def _call_via_backend(payload_dir: str, backend_name: str, model: str, max_tokens: int) -> Dict:
+def _call_via_backend(payload_dir: str, backend_name: str, model: str, max_tokens: Optional[int]) -> Dict:
     """The non-Anthropic dispatch path from call_for_judgement() above --
-    currently just "tcs_gpt4o". Converts the backend's generic LLMResult
+    "tcs_gpt4o" or "openai". Converts the backend's generic LLMResult
     back into the plain judgement dict every caller already expects,
     raising ApiCallError on failure so callers (auto_audit.py's retry
     loop) don't need to know which backend is active. The backend itself
-    (see llm/backends/tcs_gpt4o_backend.py) is responsible for writing
-    its own payload_dir/usage.json -- this function only prints the
-    one-line summary, mirroring the Anthropic path's own print below."""
+    (see llm/backends/tcs_gpt4o_backend.py, llm/backends/openai_backend.py)
+    is responsible for writing its own payload_dir/usage.json -- this
+    function only prints the one-line summary, mirroring the Anthropic
+    path's own print below.
+
+    max_tokens is None unless a caller of call_for_judgement explicitly
+    passed one -- in that case the kwarg is simply omitted here, so each
+    backend's OWN generate_from_payload default governs. This is what
+    lets llm/backends/openai_backend.py's DEFAULT_MAX_COMPLETION_TOKENS
+    (20000, matching the PETs-comparison artifact's own run_openai.py --
+    see that module's docstring) actually take effect for a real judge.py
+    run: previously this function always passed max_tokens=4096
+    explicitly, which silently overrode every backend's own default,
+    including this one, before it was ever reached."""
     from llm.backends.factory import get_backend
 
     backend = get_backend(backend_name)
-    result = backend.generate_from_payload(payload_dir, model=model, max_tokens=max_tokens)
+    kwargs = {"max_tokens": max_tokens} if max_tokens is not None else {}
+    result = backend.generate_from_payload(payload_dir, model=model, **kwargs)
 
     usage = result.usage or {}
     print(

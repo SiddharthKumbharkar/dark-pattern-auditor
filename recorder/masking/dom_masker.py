@@ -52,6 +52,7 @@ from recorder.masking.placeholders import (
     PLACEHOLDER_EMAIL,
     PLACEHOLDER_PASSWORD,
     PLACEHOLDER_PHONE,
+    salted_placeholder,
 )
 from recorder.redaction import should_redact
 
@@ -81,7 +82,7 @@ def _overlaps_any(start: int, end: int, spans: List[Tuple[int, int]]) -> bool:
     return any(s < end and start < e for s, e in spans)
 
 
-def redact_text_span(text: str) -> Tuple[str, List[str]]:
+def redact_text_span(text: str, salt: Optional[str] = None) -> Tuple[str, List[str]]:
     """Denylist pass for one span of text (a DOM text node here; also
     reused directly by recorder/browser.py for the v1 pipeline's
     visible_text_summary, which has no DOM structure of its own to walk --
@@ -96,7 +97,19 @@ def redact_text_span(text: str) -> Tuple[str, List[str]]:
     All candidate spans are found against the ORIGINAL text first, then
     filtered/resolved, then applied in one right-to-left pass -- avoiding
     the offset bugs a sequential redact-then-rescan approach would have.
-    """
+
+    salt: when given (a real per-episode salt -- see
+    recorder/interactive_v2.py), email/phone matches are replaced with a
+    SALTED-HASH tag (salted_placeholder(), e.g. "[PHONE#3fa1]") computed
+    from the actual matched substring, not the bare PLACEHOLDER_EMAIL/
+    PLACEHOLDER_PHONE token -- see PLAN_PETS_COMPARISON.md's fix-2
+    writeup and placeholders.py's own module docstring for why. When
+    salt is None (the default -- e.g. recorder/browser.py's legacy v1
+    callers, which have no per-episode salt to thread through), behavior
+    is byte-for-byte unchanged from before this fix: bare tags. Card and
+    address matches always use their own bare tags regardless of salt --
+    this fix is scoped to email/phone contact mentions only (see the
+    plan doc: "mailto:/tel: hrefs and on-page contact text")."""
     protected = list(find_protected_spans(text))
 
     candidates: List[Tuple[int, int, str, str]] = []
@@ -116,7 +129,9 @@ def redact_text_span(text: str) -> Tuple[str, List[str]]:
             accepted.append(candidate)
 
     result = text
-    for start, end, placeholder, _ in sorted(accepted, key=lambda c: c[0], reverse=True):
+    for start, end, placeholder, kind in sorted(accepted, key=lambda c: c[0], reverse=True):
+        if salt is not None and kind in ("email", "phone"):
+            placeholder = salted_placeholder(kind.upper(), text[start:end], salt)
         result = result[:start] + placeholder + result[end:]
 
     kinds = [c[3] for c in accepted]
@@ -239,7 +254,7 @@ def _mask_form_fields(
     return redaction_kinds, redacted_boxes
 
 
-def _mask_text_nodes(soup: BeautifulSoup) -> Tuple[List[str], List[str]]:
+def _mask_text_nodes(soup: BeautifulSoup, salt: Optional[str] = None) -> Tuple[List[str], List[str]]:
     redaction_kinds: List[str] = []
     selectors: List[str] = []
 
@@ -252,7 +267,7 @@ def _mask_text_nodes(soup: BeautifulSoup) -> Tuple[List[str], List[str]]:
         if _is_structurally_allowlisted(parent):
             continue
 
-        new_text, kinds = redact_text_span(str(node))
+        new_text, kinds = redact_text_span(str(node), salt)
         if not kinds:
             continue
 
@@ -269,7 +284,7 @@ _MAILTO_PREFIX = "mailto:"
 _TEL_PREFIX = "tel:"
 
 
-def _mask_href_links(soup: BeautifulSoup) -> List[str]:
+def _mask_href_links(soup: BeautifulSoup, salt: Optional[str] = None) -> List[str]:
     """mailto:/tel: href ATTRIBUTE values -- a real, latent gap closed
     here: _mask_text_nodes only ever walks text NODES, never tag
     attributes, so a real email/phone number sitting in an <a href>
@@ -280,16 +295,27 @@ def _mask_href_links(soup: BeautifulSoup) -> List[str]:
     redact_url already uses for query params) -- so a signal reading
     this masked DOM (signals/submission_methods.py) can still detect
     THAT an email/phone method exists from the scheme alone, without
-    the real address/number ever reaching storage."""
+    the real address/number ever reaching storage.
+
+    salt: when given, the tag appended after the scheme prefix is a
+    salted-hash tag (salted_placeholder()) computed from the real href
+    value, not the bare PLACEHOLDER_EMAIL/PLACEHOLDER_PHONE token -- see
+    redact_text_span()'s own docstring for why (same fix, same rationale,
+    applied to an attribute value instead of a text node). None (the
+    default) keeps the prior bare-tag behavior unchanged."""
     kinds: List[str] = []
     for a in soup.find_all("a", href=True):
         href = a["href"]
         lower = href.lower()
         if lower.startswith(_MAILTO_PREFIX):
-            a["href"] = _MAILTO_PREFIX + PLACEHOLDER_EMAIL
+            raw_value = href[len(_MAILTO_PREFIX):]
+            tag = salted_placeholder("EMAIL", raw_value, salt) if salt is not None else PLACEHOLDER_EMAIL
+            a["href"] = _MAILTO_PREFIX + tag
             kinds.append("email")
         elif lower.startswith(_TEL_PREFIX):
-            a["href"] = _TEL_PREFIX + PLACEHOLDER_PHONE
+            raw_value = href[len(_TEL_PREFIX):]
+            tag = salted_placeholder("PHONE", raw_value, salt) if salt is not None else PLACEHOLDER_PHONE
+            a["href"] = _TEL_PREFIX + tag
             kinds.append("phone")
     return kinds
 
@@ -298,17 +324,25 @@ def mask_dom_html(
     dom_html: str,
     form_fields: Optional[List[Dict]] = None,
     field_denylist: Optional[List[str]] = None,
+    salt: Optional[str] = None,
 ) -> DomMaskResult:
     """form_fields: [{selector, name, id, type, autocomplete, has_value,
     bounding_box}], from recorder/masking/browser_probe.py -- note it never
     carries the actual field VALUE, only whether one is present, so a raw
     secret is never even transmitted into this function, let alone
-    persisted."""
+    persisted.
+
+    salt: a per-episode random token (see recorder/interactive_v2.py),
+    threaded through to _mask_text_nodes/_mask_href_links so email/phone
+    mentions outside form inputs get a salted-hash tag instead of a bare
+    one -- see PLAN_PETS_COMPARISON.md's fix-2 writeup. Form-input
+    masking (_mask_form_fields) is deliberately NOT given the salt --
+    those values keep the plain bare tags, unchanged."""
     soup = BeautifulSoup(dom_html or "", "html.parser")
 
     field_kinds, redacted_boxes = _mask_form_fields(soup, form_fields or [], field_denylist)
-    text_kinds, text_selectors = _mask_text_nodes(soup)
-    href_kinds = _mask_href_links(soup)
+    text_kinds, text_selectors = _mask_text_nodes(soup, salt)
+    href_kinds = _mask_href_links(soup, salt)
 
     return DomMaskResult(
         masked_html=str(soup),

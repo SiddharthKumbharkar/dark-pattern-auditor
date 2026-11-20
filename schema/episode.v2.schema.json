@@ -262,7 +262,11 @@
           "type": "array",
           "items": { "$ref": "#/$defs/Redaction" }
         },
-        "validation_passed": { "type": "boolean" }
+        "validation_passed": { "type": "boolean" },
+        "masking_salt": {
+          "type": ["string", "null"],
+          "description": "Per-episode random salt used by recorder/masking/placeholders.py::salted_placeholder() to tag non-form-input email/phone mentions (mailto:/tel: hrefs, on-page contact text) so the same real value always maps to the same tag within this episode -- see PLAN_PETS_COMPARISON.md's fix-2 writeup. Never the raw value itself; a one-way SHA-256 input. Null for episodes recorded before this field existed, or for the legacy v1 recorder/browser.py pipeline, which has no per-episode salt."
+        }
       }
     },
 
@@ -304,6 +308,11 @@
           "type": "array",
           "items": { "$ref": "#/$defs/LinkAffordanceEntry" },
           "description": "From signals/link_affordance.py -- <a> elements styled with no visual affordance of being clickable (no underline, not a conventional link color). Added for the PETs-comparison pilot -- additive, same schema_version:2."
+        },
+        "submission_value_conflicts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SubmissionValueConflict" },
+          "description": "From signals/submission_methods.py::find_conflicting_submission_values() -- an episode-wide (not per-step) pass over evidence.submission_methods flagging a method_type (email/phone) for which more than one distinct value_tag appears anywhere in the episode, i.e. a real Conflicting-Information example (the site states two different values on different pages). Added for the PETs-comparison pilot fix-2 -- additive, same schema_version:2."
         }
       }
     },
@@ -533,7 +542,30 @@
           "description": "Deliberately the same vocabulary as the vendored PETs schema's SubmissionType -- \"other\" is never emitted by signals/submission_methods.py today, kept for forward compatibility with that schema."
         },
         "selector": { "type": "string" },
-        "detail": { "type": "string" }
+        "detail": { "type": "string" },
+        "value_tag": {
+          "type": "string",
+          "description": "Optional. The hex digest from a salted-hash email/phone tag (e.g. \"3fa1\" from \"[PHONE#3fa1]\") -- present only for email/phone entries derived from a NON-form-input mention (mailto:/tel: href, or on-page contact text) in an episode recorded with a per-episode masking salt. Same real value -> same tag within one episode; see signals/submission_methods.py::find_conflicting_submission_values()."
+        }
+      }
+    },
+
+    "SubmissionValueConflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method_type", "value_tags", "step_ids"],
+      "properties": {
+        "method_type": { "enum": ["webform", "email", "phone", "mail", "account", "other"] },
+        "value_tags": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Every distinct value_tag seen for this method_type anywhere in the episode (always 2+, or this entry would not exist)."
+        },
+        "step_ids": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "description": "Every step where a contributing (tagged) entry for this method_type was found."
+        }
       }
     },
 

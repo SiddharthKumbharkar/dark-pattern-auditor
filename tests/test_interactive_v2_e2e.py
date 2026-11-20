@@ -12,6 +12,7 @@ racing a background thread.
 
 import json
 import os
+import re
 from unittest.mock import patch
 
 import pytest
@@ -400,9 +401,18 @@ def test_pii_is_redacted_from_dom_and_screenshot_is_black_boxed(tmp_path, site_d
     assert "jane.doe@example.com" not in masked_dom
     assert "555-123-4567" not in masked_dom
     assert "typed.value@example.com" not in masked_dom
+    # The form field (type="email") keeps the plain bare tag, unchanged
+    # (PLAN_PETS_COMPARISON.md's fix-2: "keep masking form-input values
+    # exactly as now"). The on-page text mention is NOT a form input, so
+    # it gets a salted-hash tag instead -- see
+    # recorder/masking/placeholders.py::salted_placeholder().
     assert "[EMAIL]" in masked_dom
-    assert "[PHONE]" in masked_dom
+    assert re.search(r"\[PHONE#[0-9a-f]{4}\]", masked_dom)
     assert "Only 2 left in stock!" in masked_dom  # allowlisted, untouched
+
+    # -- the salt that produced that tag is recorded on the episode (never
+    # the raw value) -- see _EpisodeMeta.masking_salt's own docstring.
+    assert episode_doc["privacy"]["masking_salt"]
 
     # -- raw screenshot never in the episode folder; masked one is ---------
     assert step["screenshot_path"] is None

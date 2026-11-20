@@ -268,7 +268,8 @@ def test_generate_from_payload_labels_tiles_and_overrides_model(payload_dir):
     call = session.calls[0]
     assert call["json"]["model"] == "gpt-5.6-luna"  # overridden by generate_from_payload's own argument
     assert "temperature" not in call["json"]  # GPT-5-family rejects non-default temperature
-    assert call["json"]["reasoning_effort"] == "minimal"  # default -- avoids hidden-reasoning budget burn
+    assert call["json"]["reasoning_effort"] == "low"  # default -- matches the PETs artifact's own ChatOpenAI config
+    assert call["json"]["max_completion_tokens"] == 20000  # default -- matches their run_openai.py
     sent_text = call["json"]["messages"][1]["content"][0]["text"]
     assert "step_001.png" in sent_text
     assert "step_002.png, tile 1 of" in sent_text
@@ -298,4 +299,30 @@ def test_generate_from_payload_writes_usage_json(payload_dir):
     assert logged["model"] == "gpt-5.6-luna"
     assert logged["input_tokens"] == 1000
     assert logged["output_tokens"] == 50
+    assert logged["max_completion_tokens"] == 20000
+    assert logged["reasoning_effort"] == "low"
     assert logged["estimated_cost_usd"] == pytest.approx(1000 * 0.20 / 1_000_000 + 50 * 1.20 / 1_000_000)
+
+
+# -- fix 1: reasoning config parity with the PETs artifact's own ChatOpenAI --
+# (PLAN_PETS_COMPARISON.md's fix-1 writeup: their browser-use 0.9.5
+# ChatOpenAI/run_openai.py sends reasoning_effort="low" and
+# max_completion_tokens=20000 for any "gpt-5"-named model.)
+
+
+def test_generate_from_payload_reasoning_effort_and_max_tokens_env_overridable(monkeypatch, payload_dir):
+    monkeypatch.setenv("OPENAI_REASONING_EFFORT", "medium")
+    monkeypatch.setenv("OPENAI_MAX_COMPLETION_TOKENS", "8000")
+    session = _FakeSession([_FakeResponse(json_body=_ok_body(output_json={"attribute": "asymmetry", "verdict": "no"}))])
+    backend = _backend(session)
+    backend.generate_from_payload(payload_dir, model="gpt-5.6-luna")
+    body = session.calls[0]["json"]
+    assert body["reasoning_effort"] == "medium"
+    assert body["max_completion_tokens"] == 8000
+
+
+def test_generate_from_payload_explicit_max_tokens_overrides_default(payload_dir):
+    session = _FakeSession([_FakeResponse(json_body=_ok_body(output_json={"attribute": "asymmetry", "verdict": "no"}))])
+    backend = _backend(session)
+    backend.generate_from_payload(payload_dir, model="gpt-5.6-luna", max_tokens=1234)
+    assert session.calls[0]["json"]["max_completion_tokens"] == 1234

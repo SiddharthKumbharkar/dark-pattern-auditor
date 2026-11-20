@@ -281,3 +281,72 @@ def test_mailto_link_visible_text_also_still_masked_independently():
     result = mask_dom_html(html)
     assert "jane@example.com" not in result.masked_html
     assert PLACEHOLDER_EMAIL in result.masked_html
+
+
+# -- fix 2: salted-hash tags for non-form-input email/phone mentions -------
+# (PLAN_PETS_COMPARISON.md's fix-2 writeup.) Form-input masking (above)
+# stays bare regardless of salt -- these tests only cover hrefs/text.
+
+
+def test_salt_none_keeps_bare_placeholder_for_href():
+    html = '<a href="mailto:jane@example.com">Email us</a>'
+    result = mask_dom_html(html, salt=None)
+    assert f"mailto:{PLACEHOLDER_EMAIL}" in result.masked_html
+
+
+def test_salt_given_produces_salted_tag_for_href():
+    html = '<a href="mailto:jane@example.com">Email us</a>'
+    result = mask_dom_html(html, salt="episode-salt-1")
+    assert "jane@example.com" not in result.masked_html
+    assert PLACEHOLDER_EMAIL not in result.masked_html  # bare tag must not leak through
+    assert "mailto:[EMAIL#" in result.masked_html
+
+
+def test_salt_given_produces_salted_tag_for_text_mention():
+    html = "<p>Call us at 555-123-4567 any time.</p>"
+    result = mask_dom_html(html, salt="episode-salt-1")
+    assert "555-123-4567" not in result.masked_html
+    assert PLACEHOLDER_PHONE not in result.masked_html
+    assert "[PHONE#" in result.masked_html
+
+
+def test_same_value_same_salt_produces_the_same_tag():
+    # No trailing punctuation right after the number in the text node --
+    # find_phone_numbers()'s span can otherwise swallow a trailing "."
+    # into the match, which would (correctly) hash a different raw
+    # substring than the href's own exact value; this test is about the
+    # salting being deterministic for the SAME raw substring, not about
+    # phone-number format normalization (out of scope).
+    html = (
+        '<p>Call 555-123-4567 today</p>'
+        '<a href="tel:555-123-4567">Call us</a>'
+    )
+    result = mask_dom_html(html, salt="episode-salt-1")
+    import re
+
+    tags = set(re.findall(r"\[PHONE#[0-9a-f]{4}\]", result.masked_html))
+    assert len(tags) == 1  # the same real number, mentioned twice, tags identically
+
+
+def test_different_values_same_salt_produce_different_tags():
+    html = "<p>Call 555-123-4567 or 555-999-0000.</p>"
+    result = mask_dom_html(html, salt="episode-salt-1")
+    import re
+
+    tags = set(re.findall(r"\[PHONE#[0-9a-f]{4}\]", result.masked_html))
+    assert len(tags) == 2
+
+
+def test_same_value_different_salt_produces_a_different_tag():
+    html = "<p>Call 555-123-4567.</p>"
+    tag_a = mask_dom_html(html, salt="episode-salt-1").masked_html
+    tag_b = mask_dom_html(html, salt="episode-salt-2").masked_html
+    assert tag_a != tag_b
+
+
+def test_form_input_email_field_stays_bare_even_with_a_salt():
+    from recorder.masking.dom_masker import mask_dom_html as _mask
+
+    html = '<input id="email-field" type="email" name="email" value="x" />'
+    result = _mask(html, form_fields=[{"selector": "#email-field", "type": "email", "has_value": True}], salt="s")
+    assert PLACEHOLDER_EMAIL in result.masked_html  # unchanged -- form-input masking never sees the salt

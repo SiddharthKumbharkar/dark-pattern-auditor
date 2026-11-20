@@ -32,6 +32,9 @@ import sys
 from config.settings import load_config, resolve_path
 from journey.pets_scorer import (
     ScorerError,
+    compute_our_coverage,
+    compute_our_mechanical_coverage,
+    compute_their_coverage,
     ground_truth_sites,
     load_ground_truth,
     load_our_mechanical_results,
@@ -62,11 +65,23 @@ def _print_report(label: str, report: dict) -> None:
     acc = f"{overall['accuracy']:.2f}" if overall["accuracy"] is not None else "n/a"
     print(f"  {'OVERALL':<22} precision={p} recall={r} f1={f1} accuracy={acc} (n={overall['total']})")
     if report["missing"]:
-        print(f"  {len(report['missing'])} ground-truth row(s) had no prediction at all (excluded, not scored as wrong):")
+        print(
+            f"  {len(report['missing'])} ground-truth row(s) had no prediction at all "
+            f"(scored as this tool's own \"not_found\" -- see journey/pets_scorer.py::score()'s fix-3 writeup):"
+        )
         for entry in report["missing"][:10]:
             print(f"    - {entry['site']}: {entry['pattern']}")
         if len(report["missing"]) > 10:
             print(f"    ... and {len(report['missing']) - 10} more")
+    coverage = report.get("coverage")
+    if coverage:
+        print(
+            f"  coverage: {coverage['sites_with_output']}/{coverage['sites_attempted']} site(s) produced output; "
+            f"verification_issue.blocked on {coverage['verification_issue_blocked_runs']} run(s) "
+            f"across {len(coverage['verification_issue_blocked_sites'])} site(s)"
+        )
+        if coverage["sites_missing_output"]:
+            print(f"  sites with NO output at all: {', '.join(coverage['sites_missing_output'])}")
 
 
 def main(argv=None) -> int:
@@ -101,12 +116,16 @@ def main(argv=None) -> int:
 
     if args.tool == "ours":
         predictions = load_our_results(storage_dir, args.model, sites)
+        coverage = compute_our_coverage(storage_dir, args.model, sites)
     elif args.tool == "ours-mechanical":
         predictions = load_our_mechanical_results(storage_dir, sites)
+        coverage = compute_our_mechanical_coverage(storage_dir, sites)
     else:
         predictions = load_their_results(args.agent_output, args.model, sites)
+        coverage = compute_their_coverage(args.agent_output, args.model, sites)
 
     report = score(rows, predictions)
+    report["coverage"] = coverage
     key = _report_key(args.tool, args.model)
     _print_report(key, report)
 
