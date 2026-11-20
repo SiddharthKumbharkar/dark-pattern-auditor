@@ -170,11 +170,24 @@ class OpenAIBackend(LLMBackend):
         text: str,
         images: List[bytes],
         response_schema: Optional[Dict],
-        temperature: float = 0.0,
+        temperature: Optional[float] = None,
+        reasoning_effort: Optional[str] = None,
         seed: Optional[int] = None,
         prompt_id: Optional[str] = None,
         max_tokens: Optional[int] = None,
     ) -> LLMResult:
+        """`temperature`/`reasoning_effort` default to omitted-from-body
+        (None), not a hardcoded value. Confirmed live against both pilot
+        models (see PLAN_PETS_COMPARISON.md's Decision 1 follow-up): every
+        GPT-5-family chat-completions model rejects any `temperature`
+        other than its own default (1) with a hard 400, so forcing 0.0
+        here unconditionally broke every real call. `reasoning_effort` is
+        a separate, orthogonal knob -- passing "minimal" is what actually
+        fixes the other live finding (gpt-5-2025-08-07 silently burning
+        its entire max_completion_tokens budget on hidden reasoning before
+        emitting any visible JSON); omitted by default here because this
+        is a generic chat-completions wrapper and not every caller/model
+        should assume it's supported -- generate_from_payload sets it."""
         messages: List[Dict] = []
         if system:
             messages.append({"role": "system", "content": system})
@@ -185,7 +198,11 @@ class OpenAIBackend(LLMBackend):
             content.append({"type": "image_url", "image_url": {"url": data_url}})
         messages.append({"role": "user", "content": content})
 
-        body: Dict = {"model": self._model, "messages": messages, "temperature": temperature}
+        body: Dict = {"model": self._model, "messages": messages}
+        if temperature is not None:
+            body["temperature"] = temperature
+        if reasoning_effort is not None:
+            body["reasoning_effort"] = reasoning_effort
         if max_tokens is not None:
             body["max_completion_tokens"] = max_tokens
         if seed is not None:
@@ -229,13 +246,29 @@ class OpenAIBackend(LLMBackend):
             error=error,
         )
 
-    def generate_from_payload(self, payload_dir: str, model: str, max_tokens: int = 4096) -> LLMResult:
+    def generate_from_payload(
+        self, payload_dir: str, model: str, max_tokens: int = 4096, reasoning_effort: Optional[str] = "minimal"
+    ) -> LLMResult:
         """`model` overrides this instance's own default for this one
         call -- mirrors AnthropicBackend.generate_from_payload exactly, so
         judge.py (which constructs one backend instance and calls this
         once per attribute/coordinator payload) can pass the pilot's
         --model straight through without constructing a new backend per
         call.
+
+        reasoning_effort defaults to "minimal", confirmed live against
+        gpt-5-2025-08-07: without it, that model spent 1364 of an 8000
+        max_completion_tokens budget on hidden reasoning tokens before
+        emitting a one-field JSON answer, and silently returned ok=False
+        (empty output, budget exhausted) at the 2000/4096-token budgets
+        this codebase actually uses. With reasoning_effort="minimal" the
+        same call used 0 reasoning tokens and 17 completion tokens total.
+        Not yet confirmed against gpt-5.6-luna specifically -- Luna's own
+        hidden-reasoning usage was already low (43/2000 tokens) without
+        this flag, so this is believed safe but unverified for that model.
+        temperature is intentionally never set here (omitted -> body
+        omits it): every GPT-5-family model rejects any value other than
+        its own default (1).
 
         Screenshots are tiled the same way llm/backends/tcs_gpt4o_backend.py
         tiles them for GPT-4o (see llm/image_tiling.py's module docstring)
@@ -270,7 +303,7 @@ class OpenAIBackend(LLMBackend):
         self._model = model
         result = self.generate(
             system=_GENERIC_SYSTEM_MESSAGE, text=text, images=images, response_schema=response_schema,
-            max_tokens=max_tokens, prompt_id=prompt_id,
+            max_tokens=max_tokens, reasoning_effort=reasoning_effort, prompt_id=prompt_id,
         )
         self._write_run_log(payload_dir, result)
         return result

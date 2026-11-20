@@ -205,6 +205,39 @@ def test_estimated_cost_usd_unknown_model_is_none():
     assert estimated_cost_usd("some-future-model", 1000, 1000) is None
 
 
+# -- temperature / reasoning_effort: omitted unless explicitly passed -------
+# GPT-5-family models reject any `temperature` other than their own
+# default (1) with a hard 400; confirmed live against both pilot models.
+
+
+def test_temperature_omitted_from_body_by_default():
+    session = _FakeSession([_FakeResponse(json_body=_ok_body())])
+    backend = _backend(session)
+    backend.generate(system=None, text="x", images=[], response_schema=None)
+    assert "temperature" not in session.calls[0]["json"]
+
+
+def test_temperature_included_when_explicitly_passed():
+    session = _FakeSession([_FakeResponse(json_body=_ok_body())])
+    backend = _backend(session)
+    backend.generate(system=None, text="x", images=[], response_schema=None, temperature=1)
+    assert session.calls[0]["json"]["temperature"] == 1
+
+
+def test_reasoning_effort_omitted_from_body_by_default():
+    session = _FakeSession([_FakeResponse(json_body=_ok_body())])
+    backend = _backend(session)
+    backend.generate(system=None, text="x", images=[], response_schema=None)
+    assert "reasoning_effort" not in session.calls[0]["json"]
+
+
+def test_reasoning_effort_included_when_explicitly_passed():
+    session = _FakeSession([_FakeResponse(json_body=_ok_body())])
+    backend = _backend(session)
+    backend.generate(system=None, text="x", images=[], response_schema=None, reasoning_effort="minimal")
+    assert session.calls[0]["json"]["reasoning_effort"] == "minimal"
+
+
 # -- generate_from_payload: reads payload_dir, tiles, writes usage.json ------
 
 
@@ -234,6 +267,8 @@ def test_generate_from_payload_labels_tiles_and_overrides_model(payload_dir):
 
     call = session.calls[0]
     assert call["json"]["model"] == "gpt-5.6-luna"  # overridden by generate_from_payload's own argument
+    assert "temperature" not in call["json"]  # GPT-5-family rejects non-default temperature
+    assert call["json"]["reasoning_effort"] == "minimal"  # default -- avoids hidden-reasoning budget burn
     sent_text = call["json"]["messages"][1]["content"][0]["text"]
     assert "step_001.png" in sent_text
     assert "step_002.png, tile 1 of" in sent_text
@@ -242,6 +277,13 @@ def test_generate_from_payload_labels_tiles_and_overrides_model(payload_dir):
     user_content = call["json"]["messages"][1]["content"]
     image_blocks = [b for b in user_content if b["type"] == "image_url"]
     assert len(image_blocks) >= 3  # 1 untiled + at least 2 tiles for the tall one
+
+
+def test_generate_from_payload_reasoning_effort_can_be_overridden_to_none(payload_dir):
+    session = _FakeSession([_FakeResponse(json_body=_ok_body(output_json={"attribute": "asymmetry", "verdict": "no"}))])
+    backend = _backend(session)
+    backend.generate_from_payload(payload_dir, model="gpt-5.6-luna", reasoning_effort=None)
+    assert "reasoning_effort" not in session.calls[0]["json"]
 
 
 def test_generate_from_payload_writes_usage_json(payload_dir):

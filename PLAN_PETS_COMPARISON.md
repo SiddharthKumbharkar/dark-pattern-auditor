@@ -529,10 +529,10 @@ python3 dpa.py pets-scorer ground_truth.csv --tool theirs   --model gpt-5.6-luna
   PETs-artifact run already exists for `rocketreach.co` — see §6a's own
   note below — so that's a reasonable first candidate if it fits the
   pilot's selection criteria, but that's your call, not mine).
-- Structured-output/JSON-schema acceptance for both `gpt-5-2025-08-07`
-  and `gpt-5.6-luna` is still unconfirmed (§8) — needs one minimal real
-  completion call per model, which spends tokens; not done without your
-  separate go-ahead, per your standing instruction.
+- ~~Structured-output/JSON-schema acceptance for both
+  `gpt-5-2025-08-07` and `gpt-5.6-luna` is still unconfirmed~~ **done
+  2026-11-20** — see §8's own entry below; this uncovered a real bug
+  (now fixed) in `OpenAIBackend`, not just a yes/no confirmation.
 - `ground_truth_pets_comparison.template.csv` needs your teammates'
   actual labels before `pets-scorer` produces a real comparison.
 - GPT-5 leaves the OpenAI API 2026-12-11 (per the plan's own original
@@ -634,27 +634,81 @@ accumulates idempotently across repeated/differing invocations.
 4. **Done:** **item A** (§9) — the `pets_family` role, the
    mechanical-OR ablation output, `journey/pets_mapping_builder.py`, two
    new CLIs.
-5. **Done — this turn:** Scorer — `journey/pets_scorer.py`, `pets_scorer.py`,
+5. **Done:** Scorer — `journey/pets_scorer.py`, `pets_scorer.py`,
    a starter ground-truth CSV template.
-6. **Next.** `link_affordance.py`.
+6. **Done:** `link_affordance.py`, plus `judge.py` now automates the
+   `pets_family` role end-to-end (unplanned addition, see the step-6
+   commit message) so one `judge.py` invocation per model/site ingests
+   everything short of scoring.
 
-Recording the 5 sites can start after step 1.
+All 6 steps plus items A and B (§9) are done. Recording the 5 sites can
+start now — nothing left in this list is code.
 
 ---
 
 ## 8. Still outstanding before recording / before judging
 
-- `ground_truth/annotation_guide.pdf` not yet read (Decision 10) —
-  needed before §6's `verification_issue` block-category rules are final.
+- ~~`ground_truth/annotation_guide.pdf` not yet read (Decision 10)~~
+  **done 2026-11-20** — read in full. Resolution: `verification_issue` is
+  a model self-report the real ground-truth process never independently
+  scores (annotators are told to ignore its sibling Task
+  Completion/Problems fields in the guide), so the mechanical ablation's
+  existing simple rule in `journey/pets_mapping_builder.py` was already
+  sufficient — no further rule-writing was needed.
 - ~~`/v1/models` confirmation of both OpenAI model ids~~ **done
   2026-11-19** — see Decision 1. Both ids exist; no dated Luna snapshot
   to pin.
-- Structured-output/JSON-schema response-format acceptance for
-  `gpt-5-2025-08-07` and `gpt-5.6-luna` is still **not confirmed** — needs
-  one minimal real completion call per model (small prompt, low
-  `max_tokens`, no images), which does spend tokens. Not done; needs
-  separate approval before it happens.
-- No paid API call of any kind has been made in this session.
+- ~~Structured-output/JSON-schema response-format acceptance for
+  `gpt-5-2025-08-07` and `gpt-5.6-luna` is still not confirmed~~ **done
+  2026-11-20**, with your go-ahead for the minimal test calls. Findings,
+  and the production bug they caught (now fixed, not just confirmed):
+  - **Both models DO support `response_format: json_schema` /
+    structured outputs** — correctly returned `{"ok": true}` against the
+    trivial test schema once the two issues below were worked around.
+  - **Bug found (now fixed):** `OpenAIBackend.generate()` was
+    unconditionally sending `temperature=0.0`. Both
+    `gpt-5-2025-08-07` and `gpt-5.6-luna` reject any `temperature`
+    other than their own default (`1`) with a hard HTTP 400
+    (`"Unsupported value: 'temperature' does not support 0 with this
+    model."`). This meant **every real production call from `judge.py`
+    would have failed outright** against both pilot models. Fix:
+    `temperature` now defaults to `None` and is simply omitted from the
+    request body unless a caller explicitly passes one — the only
+    correct behavior for models that don't accept a tunable value.
+  - **Bug found (now fixed):** `gpt-5-2025-08-07` burns hidden
+    "reasoning tokens" out of the same `max_completion_tokens` budget
+    before emitting visible output. At `max_tokens=2000` (above this
+    codebase's real 4096 default would suggest is plenty) it spent the
+    *entire* budget on reasoning and returned no visible text at all
+    (`ok: False`, "model did not return valid JSON"). It only succeeded
+    once given `max_tokens=8000` (consuming 1364 tokens) for a
+    one-boolean-field answer — meaning the 4096 default used throughout
+    `call_for_judgement`/`judge.py` was at real risk of silently failing
+    on actual pattern-judge calls (much larger prompts/schemas than this
+    test). `gpt-5.6-luna` did not show this problem (43/2000 tokens
+    used). Fix, confirmed empirically rather than just raising the token
+    budget: passing `reasoning_effort: "minimal"` eliminated the hidden
+    reasoning entirely — the same call then used 0 reasoning tokens and
+    17 completion tokens total. `OpenAIBackend.generate_from_payload()`
+    now defaults `reasoning_effort="minimal"` (overridable), with
+    `temperature` still omitted. **Not yet confirmed against
+    `gpt-5.6-luna` specifically** — Luna's hidden-reasoning usage was
+    already low without this flag, so defaulting it on for Luna too is
+    believed safe but unverified; flagging rather than silently assuming.
+  - Both fixes are in `llm/backends/openai_backend.py`, covered by 5 new
+    tests in `tests/test_openai_backend.py`
+    (`test_temperature_omitted_from_body_by_default`,
+    `test_reasoning_effort_included_when_explicitly_passed`, and others
+    — see that file), full suite re-run green (1059 passed).
+  - Tokens spent across all of this round's live calls: a handful of
+    small completions against a trivial 1-field schema (prompt tokens in
+    the tens, completion tokens from 17 up to 2000 for the one
+    budget-exhaustion probe) — no image/vision calls, no real judging
+    payload sent. Exact per-call usage was inspected live and not logged
+    to a file; not re-derivable from this plan doc, only from the
+    session transcript.
+- No paid API call beyond the structured-output confirmation above has
+  been made in this session.
 
 ---
 
