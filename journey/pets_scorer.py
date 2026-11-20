@@ -56,8 +56,21 @@ FEW_SHOT_EXAMPLE_SITES = frozenset({"wealthfeed.com", "thedatagroup.com", "truth
 # own scope: "the existing coordinator role" / few_shot_role_prompting_with_CoT),
 # not baseline_zero_shot or few_shot_scenarios_only, both of which also
 # exist in that artifact.
-_THEIRS_RUN_TYPE_SUFFIX = "_few_shot_role_prompting_with_CoT"
-_THEIRS_RESULT_FILENAME = "final_result.json"
+THEIRS_RUN_TYPE_SUFFIX = "_few_shot_role_prompting_with_CoT"
+THEIRS_RESULT_FILENAME = "final_result.json"
+
+
+def latest_timestamped_run_dir(model_dir: str) -> Optional[str]:
+    """model_dir/<timestamp>/ -- the latest-timestamp-wins glob shared by
+    _iter_their_result_files() below and journey/pets_trajectory.py's own
+    run resolution (PLAN_PETS_COMPARISON.md section 11). Their own
+    run_openai.py's `stamp = datetime.now().strftime("%Y%m%d-%H%M%S")`
+    sorts correctly as a plain string, so the lexicographically-last
+    directory is always the most recent run -- no datetime parsing
+    needed. None if model_dir doesn't exist or has no timestamp
+    subdirectories at all."""
+    candidates = sorted(p for p in glob.glob(os.path.join(model_dir, "*")) if os.path.isdir(p))
+    return candidates[-1] if candidates else None
 
 
 class ScorerError(ValueError):
@@ -158,6 +171,41 @@ def _site_episode_dir(storage_dir: str, site_domain: str, goal: str = "ccpa_righ
             continue
         meta = episode.get("episode") or {}
         if meta.get("site_domain") == site_domain and meta.get("goal") == goal:
+            return os.path.join(storage_dir, name)
+    return None
+
+
+def replay_episode_dir(
+    storage_dir: str, site_domain: str, model: str, goal: str = "ccpa_right_to_access"
+) -> Optional[str]:
+    """The BASE episode directory produced by `replay_pets.py` for
+    (site_domain, model) -- compare_site.py's own "ours" URL/pattern
+    source (PLAN_PETS_COMPARISON.md section 11). Unlike
+    _site_episode_dir() above (one recording per site, the human-driven
+    pilot's convention), more than one replay episode can legitimately
+    exist per site -- one per model -- so this also filters on
+    episode.replay_source.pets_model, not just site_domain/goal. Skips
+    judge.py's own "__<label>" copies, same reason as _site_episode_dir."""
+    if not os.path.isdir(storage_dir):
+        return None
+    for name in sorted(os.listdir(storage_dir)):
+        if "__" in name:
+            continue
+        episode_json_path = os.path.join(storage_dir, name, EPISODE_FILENAME)
+        if not os.path.isfile(episode_json_path):
+            continue
+        try:
+            episode = load_episode(episode_json_path)
+        except Exception:
+            continue
+        meta = episode.get("episode") or {}
+        replay_source = meta.get("replay_source") or {}
+        if (
+            meta.get("site_domain") == site_domain
+            and meta.get("goal") == goal
+            and meta.get("collection_mode") == "replay"
+            and replay_source.get("pets_model") == model
+        ):
             return os.path.join(storage_dir, name)
     return None
 
@@ -280,14 +328,13 @@ def _iter_their_result_files(agent_output_dir: str, model: str, sites: List[str]
     the most recent run, no datetime parsing needed."""
     for site in sites:
         for family in PETS_FAMILIES:
-            pattern = os.path.join(
-                agent_output_dir, site, f"{family}{_THEIRS_RUN_TYPE_SUFFIX}", model, "*", _THEIRS_RESULT_FILENAME
-            )
-            matches = sorted(glob.glob(pattern))
-            if not matches:
+            model_dir = os.path.join(agent_output_dir, site, f"{family}{THEIRS_RUN_TYPE_SUFFIX}", model)
+            run_dir = latest_timestamped_run_dir(model_dir)
+            result_path = os.path.join(run_dir, THEIRS_RESULT_FILENAME) if run_dir else None
+            if not result_path or not os.path.isfile(result_path):
                 yield site, family, None
                 continue
-            with open(matches[-1], "r", encoding="utf-8") as f:
+            with open(result_path, "r", encoding="utf-8") as f:
                 yield site, family, json.load(f)
 
 

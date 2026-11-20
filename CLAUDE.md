@@ -119,6 +119,31 @@ Key design rules for this mode:
 - DO NOT auto-navigate anywhere in interactive mode.
   The recorder is passive — it only observes, never drives.
 
+## Replay mode (`recorder/replay.py`) — a separate, disclosed exception
+
+The "DO NOT auto-navigate" rule above constrains `recorder/interactive_v2.py`
+specifically: a human-driven recording must never drive itself.
+`recorder/replay.py` (added for PLAN_PETS_COMPARISON.md section 11) is a
+different, explicitly disclosed mode with its own non-negotiable rule
+instead:
+- Replay mode may ONLY navigate to a URL taken from an already-recorded,
+  externally-produced trajectory file (`journey/pets_trajectory.py`'s own
+  parsed output). It must NEVER navigate to a URL it decided on itself,
+  and must NEVER call an LLM (or any other decision-making process) to
+  choose where to go next. The URL sequence is fixed before the browser
+  ever launches.
+- It launches headless by default (there is no human to show a window
+  to) — the opposite of interactive mode's "MUST launch headed" rule,
+  which still governs `interactive_v2.py` exactly as before.
+- It still goes through the exclusion check (`config/exclusion_rules.py`
+  via `recorder/exclusion.py::is_excluded()`) before every navigation,
+  same as interactive mode's own rule above — now actually enforced in
+  BOTH modes (a real, pre-existing gap in `interactive_v2.py` was found
+  and fixed alongside replay mode's own implementation; CLAUDE.md's
+  claim above was not true until then).
+- See `ARCHITECTURE.md`'s own section on `recorder/replay.py` for the
+  full design rationale.
+
 ## What NOT to change when implementing interactive mode
 - Do not modify journey/builder.py or any signals/ files.
   Interactive mode feeds into the same builder.add_step() pipeline.

@@ -49,12 +49,14 @@ from typing import Dict, List, Optional
 
 from playwright.sync_api import BrowserContext, Page, sync_playwright
 
+from config.exclusion_rules import load_exclusion_patterns
 from config.settings import Config
 from journey.manifest import write_run_manifest
 from journey.privacy import PrivacyValidationError
 from journey.schema_migration import validate_v2
 from recorder.dom import extract_dom
 from recorder.evidence_probe import capture_interactive_elements
+from recorder.exclusion import is_excluded
 from recorder.masking.masker import MASKER_VERSION, mask_dom_for_step, mask_screenshot_for_step
 from recorder.masking.placeholders import tally_redactions
 from recorder.network_capture import NetworkCapture
@@ -145,9 +147,18 @@ class InteractiveRecorderV2:
         locale: Optional[str] = None,
         paired_episode_id: Optional[str] = None,
         persistent_profile_dir: Optional[str] = None,
+        exclusion_patterns: Optional[List[str]] = None,
     ):
         self.config = config
         self.device = device
+        # Injectable for tests, same convention as recorder/browser.py's
+        # own constructor -- default loads config/exclusion_rules.py's
+        # real patterns. CLAUDE.md states "the exclusion check still
+        # applies in interactive mode" -- this was previously never
+        # actually true (is_excluded() was only ever called by the
+        # legacy v1 recorder/browser.py pipeline); see
+        # PLAN_PETS_COMPARISON.md section 11's own finding 0.1.
+        self._exclusion_patterns = exclusion_patterns if exclusion_patterns is not None else load_exclusion_patterns()
         # None (the default) = a fresh, throwaway context every session,
         # exactly the original behavior. A real directory = a persistent
         # Chromium user-data-dir (see launch()) -- cookies/localStorage/
@@ -513,7 +524,30 @@ class InteractiveRecorderV2:
             "capture_error": None,
             "tab_id": tracked.tab_id,
             "computed_styles_path": None,
+            "capture_excluded": False,
+            "exclusion_reason": None,
         }
+
+        current_url = tracked.page.url
+        excluded, matched_pattern = is_excluded(current_url, self._exclusion_patterns)
+        if excluded:
+            # No screenshot, DOM, masking, or network capture is even
+            # attempted -- same rule CLAUDE.md documents for URL-list
+            # mode (recorder/browser.py), now also true here. The URL
+            # itself is still redacted and recorded, so an operator can
+            # see WHICH page was skipped and why.
+            try:
+                step["page_url_redacted"] = redact_url(current_url, self._query_param_denylist)
+            except Exception as exc:
+                step["capture_error"] = f"url: {exc}"
+            step["capture_excluded"] = True
+            step["exclusion_reason"] = matched_pattern
+            self._write_step_jsonl(step)
+            self._meta.step_count = step_id
+            self._write_episode_meta()
+            self._sync_overlay_step_count(tracked.page)
+            print(f"  Step {step_id:>3} [{tracked.tab_id}] EXCLUDED (matched {matched_pattern!r}): {current_url}")
+            return
 
         # Capture order matches the spec: action (already built above),
         # screenshot, DOM, page URL, network -- each independently
@@ -664,7 +698,21 @@ def _read_steps_jsonl(steps_jsonl_path: str) -> List[Dict]:
     return steps
 
 
-def _write_final_episode(episode_dir: str, meta: _EpisodeMeta, steps: List[Dict], config: Config) -> Dict:
+def _write_final_episode(
+    episode_dir: str,
+    meta: _EpisodeMeta,
+    steps: List[Dict],
+    config: Config,
+    collection_mode: str = "manual",
+    replay_source: Optional[Dict] = None,
+) -> Dict:
+    """collection_mode/replay_source default to "manual"/None -- every
+    EXISTING caller (finalize(), recover_incomplete_episode()) gets
+    byte-for-byte the same output as before these params existed.
+    recorder/replay.py (PLAN_PETS_COMPARISON.md section 11) is the only
+    caller that ever passes collection_mode="replay" -- this function's
+    generic steps.jsonl -> episode.json assembly is reused as-is rather
+    than duplicated a second time for that mode."""
     episode_doc = {
         "schema_version": 2,
         "audit_metadata": {
@@ -687,10 +735,11 @@ def _write_final_episode(episode_dir: str, meta: _EpisodeMeta, steps: List[Dict]
             "sector": meta.sector,
             "goal": meta.goal_id,
             "revisit_index": meta.revisit_index,
+            "collection_mode": collection_mode,
+            "replay_source": replay_source,
             "device_context": meta.device_context,
             "locale": meta.locale,
             "paired_episode_id": meta.paired_episode_id,
-            "collection_mode": "manual",
             "operator": meta.operator,
             # Set by journey/group_evidence_extractor.py, not here -- a
             # freshly finalized episode has never been through a group run

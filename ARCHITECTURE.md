@@ -5,8 +5,10 @@ what the previous one wrote from plain files under `storage/`. Nothing calls
 an LLM except `llm/payload_builder.py`, and it deliberately never does
 either — it writes exactly what an LLM would need to disk for a human to
 paste in by hand, and `journey/mechanism_verdict_ingest.py` reads the reply
-back in. No stage drives a browser autonomously; recording is always
-human-driven (`recorder/interactive_v2.py`).
+back in. No stage drives a browser autonomously on its own judgement;
+recording is either human-driven (`recorder/interactive_v2.py`) or, for the
+one disclosed exception below, a fixed replay of an externally-recorded
+trajectory it cannot deviate from (`recorder/replay.py`).
 
 CLAUDE.md's original design named 4 layers (recorder → journey → signals →
 llm). Two packages were added beyond that during development —
@@ -20,6 +22,22 @@ else in it (`journey/report_*`, `journey/ground_truth.py`,
 `journey/demo_suite.py`) stayed inside the existing `journey/` (Layer 2)
 package rather than spawning new top-level ones.
 
+**`recorder/replay.py` — the one deliberate exception to "no stage drives a
+browser autonomously" (PLAN_PETS_COMPARISON.md section 11).** Added so this
+tool can replay the PETs-comparison artifact's own recorded trajectory and
+see the same pages it did, for a head-to-head comparison. It drives a real
+browser, but with no autonomy of its own: it navigates ONLY to URLs taken
+from `journey/pets_trajectory.py::build_merged_trajectory()`'s output — an
+already-recorded, externally-produced, fixed URL sequence — never a URL it
+chose, and never a URL from a live model call of its own. It is not a second
+recorder architecture: it shares the same Layer-1 capture primitives
+(`recorder/dom.py`, `recorder/screenshot.py`, `recorder/evidence_probe.py`,
+`recorder/masking/`, `recorder/network_capture.py`, `recorder/exclusion.py`)
+`interactive_v2.py` uses, producing the identical episode shape (same
+schema, `collection_mode: "replay"` instead of `"manual"`) so every
+downstream stage (`extract-evidence`, `run-attributes`, `judge`) treats a
+replayed episode exactly like a human-recorded one.
+
 ## Layer 1 — `recorder/` (capture)
 
 Playwright-based capture. No judgement, no LLM calls — only observes and
@@ -27,7 +45,8 @@ writes artifacts.
 
 | File | Role |
 |---|---|
-| `interactive_v2.py` | **The** recorder. Human-driven: launches a headed browser, the human clicks around freely, this observes (click/input-commit/submit/navigation/significant-scroll) and captures a step. Never drives — no autonomous navigation. Handles new tabs/popups, survives SPA navigation, writes incrementally so a crashed session can be rebuilt (`recover_incomplete_episode`). `record.py --profile <name>` opts a session into a persistent Chromium user-data-dir (`browser_profiles/<name>/`, gitignored) instead of a fresh throwaway context per session — real cookies/localStorage/site permissions (e.g. a bot-check challenge a human already cleared) carry over across separate recordings, the same way a returning visitor's own browser would. Still 100% human-driven; nothing here spoofs a browser fingerprint or automates past a site's own challenge. |
+| `interactive_v2.py` | **The** human-driven recorder. Launches a headed browser, the human clicks around freely, this observes (click/input-commit/submit/navigation/significant-scroll) and captures a step. Never drives — no autonomous navigation. Handles new tabs/popups, survives SPA navigation, writes incrementally so a crashed session can be rebuilt (`recover_incomplete_episode`). `record.py --profile <name>` opts a session into a persistent Chromium user-data-dir (`browser_profiles/<name>/`, gitignored) instead of a fresh throwaway context per session — real cookies/localStorage/site permissions (e.g. a bot-check challenge a human already cleared) carry over across separate recordings, the same way a returning visitor's own browser would. Still 100% human-driven; nothing here spoofs a browser fingerprint or automates past a site's own challenge. Also enforces `exclusion.py`'s URL check (added alongside `replay.py`, PLAN_PETS_COMPARISON.md section 11 — a real, pre-existing gap: this module's own `is_excluded()` call was previously missing despite CLAUDE.md's claim that it applied here too). |
+| `replay.py` | The one disclosed exception to "no autonomous browsing" — see this file's own opening section. Navigates ONLY to a fixed, externally-recorded URL sequence (`journey/pets_trajectory.py`), never a URL of its own choosing. Headless by default (no human to show a window to). Shares `dom.py`/`screenshot.py`/`evidence_probe.py`/`masking/`/`network_capture.py`/`exclusion.py` with `interactive_v2.py`; does not refactor that module's own hot loop (a deliberate choice — see PLAN_PETS_COMPARISON.md section 11.2 — to avoid risking its existing, heavily-tested behavior). One step per URL, `action.type == "open_page"`; no overlay, no click-capture (nothing is clicked). |
 | `evidence_probe.py` | Captures computed CSS + geometry (bounding boxes, colors, font sizes) for every interactive element on a step — feeds `signals/visual_asymmetry.py` and the HTML report's bounding-box overlays. |
 | `network_capture.py` | CDP Network-domain capture (method/url/status/resource_type only, never bodies). |
 | `overlay.py` | The on-page overlay UI (goal, step count, mark-achieved/abandon/note/end buttons) injected into the recorded page. |
@@ -54,6 +73,8 @@ and runs the code-based judgement stage.
 | `verdict_reconciliation.py` | Code-agent vs manually-ingested-LLM verdict comparison, per attribute — the primary output of `compare-verdicts`. |
 | `annotation_export.py` | Flat `(episode, attribute)` rows for human labelling, reusing the same per-attribute evidence view `llm/payload_builder.py` uses. |
 | `ground_truth.py` | Loads/validates `ground_truth.yaml`, computes expected-vs-detected + precision/recall/F1 at the attribute level for one episode — the known-answer test's comparator. |
+| `pets_trajectory.py` | Parses the PETs-comparison artifact's own recorded trajectory (`urls.txt`/`model_actions.json` across its 3 independent runs) into one ordered, de-duplicated URL list `recorder/replay.py` navigates (PLAN_PETS_COMPARISON.md section 11). Pure: no Playwright, no LLM, no file writes. |
+| `novel_findings.py` | Section 11.6a's two-tier evaluation: filters the `coordinator` role's own open-vocabulary `pattern_combinations` output down to grounded candidates (drops `visual_claim_unverified` entries), accumulates them into a shared annotation CSV, and tallies a human annotator's classification (novel / overlaps an existing PoPETs pattern / noise) once filled in. |
 | `demo_suite.py` | Computes the Auralis demo suite's required recording sessions, tracks a resumable progress file, orchestrates the extraction→attributes→validation pipeline across all of them, builds the consolidated pass/fail report. |
 | `report_builder.py` / `report_html.py` / `report_site_builder.py` | Assembles and renders the single-episode and site-rollup HTML reports (screenshot filmstrip, evidence tables, evidence-pointer bounding boxes). |
 | `builder.py` / `artifact_store.py` / `schema.py` | The v1 pipeline's journey assembly, artifact path management, and dataclass schema — still used by `audit.py`/`server.py`. |

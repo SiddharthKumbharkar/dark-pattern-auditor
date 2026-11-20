@@ -91,14 +91,40 @@
         },
         "paired_episode_id": { "type": ["string", "null"] },
         "collection_mode": {
-          "enum": ["manual"],
-          "description": "Only 'manual' exists in Stage 1; the enum is expected to grow in a later, still-additive schema revision."
+          "enum": ["manual", "replay"],
+          "description": "'manual' is a human-driven interactive_v2.py recording. 'replay' (added for PLAN_PETS_COMPARISON.md section 11) is recorder/replay.py navigating to a fixed, externally-recorded URL sequence (journey/pets_trajectory.py) -- never an autonomously-chosen URL. This enum's own prior description already said it was 'expected to grow in a later, still-additive schema revision' -- this is that revision."
         },
         "operator": { "type": "string", "minLength": 1 },
         "group_evidence_path": {
           "type": ["string", "null"],
           "description": "Path (relative to output.root, i.e. this episode's grandparent directory) to the group_evidence.json this episode was last included in, or null if extract-group-evidence has never run for its (site_id, goal) group. Added after v2's initial release -- additive, same schema_version:2. See journey/group_evidence_extractor.py."
+        },
+        "replay_source": {
+          "anyOf": [{ "$ref": "#/$defs/ReplaySource" }, { "type": "null" }],
+          "description": "Non-null only when collection_mode is 'replay'. Added for PLAN_PETS_COMPARISON.md section 11 -- additive, same schema_version:2."
         }
+      }
+    },
+
+    "ReplaySource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pets_run_root", "pets_model", "source_runs", "replayed_at"],
+      "properties": {
+        "pets_run_root": { "type": "string", "minLength": 1 },
+        "pets_model": { "type": "string", "minLength": 1 },
+        "source_runs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sneaking", "interface_interference", "obstruction"],
+          "properties": {
+            "sneaking": { "type": ["string", "null"] },
+            "interface_interference": { "type": ["string", "null"] },
+            "obstruction": { "type": ["string", "null"] }
+          },
+          "description": "The resolved run directory used for each family, or null if journey/pets_trajectory.py::build_merged_trajectory() found none (see its own 'warnings')."
+        },
+        "replayed_at": { "type": "string" }
       }
     },
 
@@ -124,7 +150,11 @@
         "bounding_box": {
           "anyOf": [{ "$ref": "#/$defs/BoundingBox" }, { "type": "null" }]
         },
-        "input_redacted": { "type": "boolean" }
+        "input_redacted": { "type": "boolean" },
+        "source_label": {
+          "type": ["string", "null"],
+          "description": "Optional. Only ever set by recorder/replay.py (section 11 of PLAN_PETS_COMPARISON.md): a best-effort, human-readable label for the PETs-trajectory action that led to this page (e.g. \"navigate\", \"click: https://...\"), when journey/pets_trajectory.py::label_urls_for_pass() found one. Null for every interactively-recorded step, and often null for a replayed step too (a tab-switch-only revisit in the source trajectory has no action of its own to label). Added after v2's initial release -- additive, same schema_version:2."
+        }
       }
     },
 
@@ -199,6 +229,14 @@
         "computed_styles_path": {
           "type": ["string", "null"],
           "description": "Path to a JSON file of computed CSS + geometry for this step's interactive elements (recorder/evidence_probe.py) -- selector/tag/text/tab_index/bounding_box/color/background_color/font_size_px/is_below_fold per element. Feeds signals/visual_asymmetry.py. Added after v2's initial release -- additive, same schema_version:2."
+        },
+        "capture_excluded": {
+          "type": "boolean",
+          "description": "True when this step's URL matched a config/exclusion_rules.py pattern -- no screenshot/DOM/network/masking is even attempted for it (CLAUDE.md's exclusion rule). Added after v2's initial release -- additive, same schema_version:2; absent on an episode recorded before this field existed, never implying false for a step that genuinely needs re-checking."
+        },
+        "exclusion_reason": {
+          "type": ["string", "null"],
+          "description": "The matched exclusion pattern (e.g. \"/payment\") when capture_excluded is true, else null."
         }
       }
     },

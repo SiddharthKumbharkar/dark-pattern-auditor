@@ -11,18 +11,18 @@ with no truncation at 20000 tokens)** — reasoning-config parity with the
 PETs artifact's own ChatOpenAI, salted-hash masking enabling a real
 Conflicting-Information check, a corrected (not excluded) ground-truth
 scorer plus a coverage/completion table, and a few-shot-example-site
-exclusion rule. **§11 (added 2026-11-20): PLAN ONLY, not implemented,
-pending approval** — automated browsing via replaying the PETs agent's
-own recorded trajectory (new `replay-pets`/`compare-site` commands,
-`recorder/replay.py`, `journey/pets_trajectory.py`), plus §11.6a's
-two-tier evaluation design (shared-taxonomy P/R/F1 vs. a separately-
-annotated novel-findings breakdown, `journey/novel_findings.py`) so this
-tool can be evaluated on accuracy AND on whether it surfaces real
+exclusion rule. **§11 (implemented 2026-11-21): automated browsing via
+replaying the PETs agent's own recorded trajectory** (new `replay-pets`/
+`compare-site`/`extract-novel-findings`/`score-novel-findings` commands,
+`recorder/replay.py`, `journey/pets_trajectory.py`,
+`journey/novel_findings.py`), plus §11.6a's two-tier evaluation (shared-
+taxonomy P/R/F1 vs. a separately-annotated novel-findings breakdown) so
+this tool can be evaluated on accuracy AND on whether it surfaces real
 findings outside the PoPETs 10-pattern taxonomy. What's left is **not
-code** for §1–§10: the 5 sites haven't been chosen or recorded yet
-(subject to §10 fix 4's exclusion rule; a human has to drive that
-browsing — see §6's runbook). §11 itself is fully planned, nothing
-open, waiting on the go-ahead to implement.
+code**: the 5 sites still haven't been chosen or recorded/replayed yet
+(subject to §10 fix 4's exclusion rule) — a human still has to choose
+them and either record or replay each one (see §6's runbook; §11's own
+runbook is identical except `record` is replaced by `replay-pets`).
 
 Scope: make this tool able to run the same CCPA Right-to-Access task the
 PETs artifact runs, judge it with two models on the same stored episode,
@@ -1255,7 +1255,25 @@ consistent with this codebase's own stated reason for
 
 ---
 
-## 11. Automated browsing: replay the PETs agent's trajectory — PLAN ONLY, not implemented, pending approval
+## 11. Automated browsing: replay the PETs agent's trajectory — **implemented 2026-11-21**, approved by the user
+
+Implemented as planned below, including §0.1's "fix both" decision and
+§11.6a's two-tier novel-findings evaluation. New: `journey/pets_trajectory.py`,
+`recorder/replay.py`, `journey/novel_findings.py`, `replay_pets.py`,
+`compare_site.py`, `extract_novel_findings.py`, `score_novel_findings.py`,
+`novel_findings_annotation.template.csv`, 4 schema additions
+(`Action.source_label`, `Step.capture_excluded`/`exclusion_reason`,
+`Episode.collection_mode` enum, `Episode.replay_source`), the
+`interactive_v2.py` exclusion-check fix, and `ARCHITECTURE.md`/`CLAUDE.md`
+updates disclosing `recorder/replay.py` as the one exception to "no
+autonomous browsing." A real bug was caught and fixed before any test
+ran against real data: merging the 3 passes by full run-directory PATH
+sorted by family name alphabetically, not by timestamp (fixed to sort
+by the directory's own basename). Verified against the real
+rocketreach.co fixture: all 3 passes converge on exactly 4 distinct
+URLs, matching a by-hand check of the raw `urls.txt` files. Full suite
+(1135 tests) passes; ruff clean on every touched file. No paid API
+call was made anywhere in this work.
 
 New requirement: our tool must browse automatically and see the SAME
 pages as the PETs tool, by replaying its own recorded trajectory rather

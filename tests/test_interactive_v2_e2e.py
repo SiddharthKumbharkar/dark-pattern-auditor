@@ -53,6 +53,9 @@ PII_PAGE_HTML = """<!DOCTYPE html>
 """
 
 
+CHECKOUT_PAYMENT_HTML = "<!DOCTYPE html><html><body><h1>Pay now</h1></body></html>"
+
+
 @pytest.fixture
 def site_dir(tmp_path):
     site = tmp_path / "site"
@@ -60,6 +63,9 @@ def site_dir(tmp_path):
     (site / "page1.html").write_text(PAGE1_HTML, encoding="utf-8")
     (site / "page2.html").write_text(PAGE2_HTML, encoding="utf-8")
     (site / "pii.html").write_text(PII_PAGE_HTML, encoding="utf-8")
+    checkout_dir = site / "checkout"
+    checkout_dir.mkdir()
+    (checkout_dir / "payment.html").write_text(CHECKOUT_PAYMENT_HTML, encoding="utf-8")
     return site
 
 
@@ -437,6 +443,41 @@ def test_pii_is_redacted_from_dom_and_screenshot_is_black_boxed(tmp_path, site_d
     assert "email_field" in kinds
     assert episode_doc["privacy"]["masker_version"]
     assert episode_doc["privacy"]["validation_passed"] is True
+
+
+def test_excluded_url_produces_no_screenshot_or_dom(tmp_path, site_dir):
+    # PLAN_PETS_COMPARISON.md section 11, finding 0.1: is_excluded() was
+    # never actually wired into interactive_v2.py despite CLAUDE.md's
+    # claim that it is. "/payment" is a real default pattern
+    # (config/exclusion_rules.py) -- no custom patterns injected here.
+    rec, page = _make_recorder(tmp_path, site_dir, "checkout/payment.html")
+    try:
+        rec._poll_tick()
+        episode_doc = rec.finalize()
+    finally:
+        rec._teardown_browser()
+        rec._cleanup_raw_artifacts()
+
+    assert validate_v2(episode_doc) == []
+    step = episode_doc["steps"][0]
+    assert step["capture_excluded"] is True
+    assert step["exclusion_reason"] == "/payment"
+    assert step["screenshot_path"] is None
+    assert step["screenshot_masked_path"] is None
+    assert step["dom_snapshot_path"] is None
+    assert step["dom_snapshot_masked_path"] is None
+    assert step["computed_styles_path"] is None
+    assert step["network_events"] == []
+    assert "payment" in step["page_url_redacted"]  # still recorded, just not captured
+
+
+def test_non_excluded_url_sets_capture_excluded_false(recorder):
+    rec, page = recorder
+    rec._poll_tick()
+    episode_doc = rec.finalize()
+    step = episode_doc["steps"][0]
+    assert step["capture_excluded"] is False
+    assert step["exclusion_reason"] is None
 
 
 def test_strict_mode_aborts_session_on_residual_pii(tmp_path, site_dir):
