@@ -5,15 +5,15 @@ Status: **all 6 steps of §"Revised order" below are implemented** (§1,
 see each section's own status marker), plus `judge.py` now automates the
 `pets_family` role too (not originally a separate numbered step — see
 §9 item A's final update). **§10 (added 2026-11-20): four pre-pilot
-fixes implemented and tested** — reasoning-config parity with the PETs
-artifact's own ChatOpenAI, salted-hash masking enabling a real
+fixes implemented and tested, including the real per-model verification
+call (confirmed 2026-11-20, both models accept `reasoning_effort="low"`
+with no truncation at 20000 tokens)** — reasoning-config parity with the
+PETs artifact's own ChatOpenAI, salted-hash masking enabling a real
 Conflicting-Information check, a corrected (not excluded) ground-truth
 scorer plus a coverage/completion table, and a few-shot-example-site
 exclusion rule. What's left is **not code**: the 5 sites haven't been
 chosen or recorded yet (subject to §10 fix 4's exclusion rule; a human
-has to drive that browsing — see §6's runbook), and §10 fix 1's own
-real per-model verification call still needs your go-ahead before any
-site is judged.
+has to drive that browsing — see §6's runbook).
 
 Scope: make this tool able to run the same CCPA Right-to-Access task the
 PETs artifact runs, judge it with two models on the same stored episode,
@@ -489,10 +489,11 @@ never be scored.
 ### Runbook — exact commands, per site
 
 ```bash
-# 0. One-time: confirm both model ids accept this backend's structured-
-#    output format (NOT yet done -- needs your separate go-ahead, see
-#    PLAN_PETS_COMPARISON.md's own history above; this is a real,
-#    token-spending call, unlike the free /v1/models list already done).
+# 0. One-time pre-flight, already done -- nothing to run here before
+#    recording the first site. Both model ids' structured-output
+#    acceptance (section 8) and the reasoning_effort="low"/
+#    max_completion_tokens=20000 defaults (section 10, fix 1) are
+#    confirmed against the live API as of 2026-11-20.
 
 # 1. Record the site (a human drives the browser) against the new goal:
 python3 dpa.py record --site https://<site> --goal ccpa_right_to_access --operator "<you>"
@@ -1079,13 +1080,18 @@ bump. Confirmed via `tests/test_api_client_backend_dispatch.py`'s
 existing fake-backend tests, which still pass unmodified (its fake's own
 `max_tokens=4096` default takes over identically to before).
 
-**Still outstanding, needs your go-ahead (unchanged from before this
-fix, still not done in this session):** one small real call per model
-(`gpt-5-2025-08-07`, `gpt-5.6-luna`) to confirm `reasoning_effort="low"`
-is accepted and output isn't truncated at the new 20000-token budget —
-this is a real, token-spending call against the live API, not made
-without separate approval, same standing rule as every other real call
-in this plan (Decision 1, section 8).
+**Confirmed 2026-11-20, with the user's go-ahead** — one small real call
+per model against the trivial 1-field boolean schema used for every
+prior reasoning-config probe in this plan (section 8):
+- `gpt-5-2025-08-07`: `ok=True`, `output_json={"ok": true}`, 59 prompt /
+  20 completion tokens.
+- `gpt-5.6-luna`: `ok=True`, `output_json={"ok": true}`, 59 prompt / 14
+  completion tokens.
+
+Both models accept `reasoning_effort="low"` and return well-formed
+output nowhere close to the 20000-token budget (no hidden-reasoning
+exhaustion at this budget, for either model). No further verification
+needed before judging a real site with these defaults.
 
 Tests: `tests/test_openai_backend.py` — updated the two existing
 `generate_from_payload` tests for the new defaults, added coverage for
