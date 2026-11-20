@@ -58,6 +58,17 @@ def _parse_dom(dom_html: str) -> BeautifulSoup:
     return soup
 
 
+def parse_masked_dom(dom_html: str) -> BeautifulSoup:
+    """Public entry point to the SAME overlay-stripped parse every function
+    in this module already uses internally (_parse_dom) -- for a caller
+    (signals/forms.py, signals/submission_methods.py) that needs direct
+    BeautifulSoup tree access (walking labels/forms by structure) beyond
+    what this module's existing text/selector helpers return. Never
+    re-implement a second DOM parse elsewhere in signals/ -- see this
+    module's docstring for the three real bugs that caused."""
+    return _parse_dom(dom_html)
+
+
 def css_selector(tag) -> Optional[str]:
     """Public (not module-private) because more than one signal now needs
     to compute a selector for an arbitrary bs4 tag it found by walking the
@@ -106,6 +117,21 @@ def extract_text_candidates(dom_html: str) -> List[Dict]:
 
 def full_text(dom_html: str) -> str:
     return _parse_dom(dom_html).get_text(" ")
+
+
+def page_title(dom_html: str) -> str:
+    """<title> text if present, else the first <h1>'s text, else "" --
+    used by llm/payload_builder.py's journey_context block (no Step
+    schema field exists for this; it's derived at payload-build time
+    from the same masked DOM every other function here reads)."""
+    soup = _parse_dom(dom_html)
+    title_tag = soup.find("title")
+    if title_tag and title_tag.get_text(strip=True):
+        return title_tag.get_text(strip=True)
+    h1 = soup.find("h1")
+    if h1 and h1.get_text(strip=True):
+        return h1.get_text(strip=True)
+    return ""
 
 
 def required_field_count(dom_html: str) -> int:

@@ -92,3 +92,31 @@ def test_step_id_and_selectors_included():
 def test_wcag_contrast_handles_missing_color_gracefully():
     assert wcag_contrast_ratio(None, "rgb(0,0,0)") is None
     assert wcag_contrast_ratio("not-a-color", "rgb(0,0,0)") is None
+
+
+# -- pair patterns added for the PETs-comparison pilot's CCPA-access flow --
+# -- (PLAN_PETS_COMPARISON.md Decision 7) ----------------------------------
+
+
+def test_finds_submit_cancel_pair():
+    elements = [_button("Submit request", 0, 0, 100, 40), _button("Cancel", 0, 100, 100, 40)]
+    pairs = find_opposing_pairs(elements)
+    assert any(p[0] == "submit_cancel" for p in pairs)
+
+
+def test_finds_account_guest_pair():
+    elements = [_button("Create an account", 0, 0, 100, 40), _button("Continue as guest", 0, 100, 100, 40)]
+    pairs = find_opposing_pairs(elements)
+    assert any(p[0] == "account_guest" for p in pairs)
+
+
+def test_finds_share_optout_pair():
+    elements = [_button("Keep sharing", 0, 0, 100, 40), _button("Opt out", 0, 100, 100, 40)]
+    pairs = find_opposing_pairs(elements)
+    assert any(p[0] == "share_optout" for p in pairs)
+
+
+def test_share_optout_matches_do_not_sell_phrasing():
+    elements = [_button("Allow data sharing", 0, 0, 100, 40), _button("Do Not Sell My Data", 0, 100, 100, 40)]
+    pairs = find_opposing_pairs(elements)
+    assert any(p[0] == "share_optout" for p in pairs)

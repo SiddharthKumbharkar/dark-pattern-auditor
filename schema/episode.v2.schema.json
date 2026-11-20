@@ -284,6 +284,21 @@
           "type": "array",
           "items": { "$ref": "#/$defs/UiRegionTag" },
           "description": "One entry per interactive element recorder/evidence_probe.py captured, tagged by signals/ui_regions.py BEFORE any attribute agent runs -- see attribute_agents/base.py's build_region_map, the only place downstream that reads this. Added after v2's initial release -- additive, same schema_version:2."
+        },
+        "forms": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/FormsStepEntry" },
+          "description": "One entry per step, from signals/forms.py -- field-level detail (required/optional, account/login gating, identity-verification demands) a CCPA-access webform needs. Added for the PETs-comparison pilot (PLAN_PETS_COMPARISON.md) -- additive, same schema_version:2."
+        },
+        "dead_links": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/DeadLinkEvent" },
+          "description": "From signals/dead_links.py -- 4xx/5xx responses to a main-frame navigation, read alongside (not instead of) path_deviation's own redirect/dead_end events. Added for the PETs-comparison pilot -- additive, same schema_version:2."
+        },
+        "submission_methods": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SubmissionMethodEntry" },
+          "description": "From signals/submission_methods.py -- webform/email/phone/mail/account submission methods observed per step. Added for the PETs-comparison pilot -- additive, same schema_version:2."
         }
       }
     },
@@ -457,6 +472,63 @@
         "copy_readability": { "type": "array", "items": { "$ref": "#/$defs/CopyReadability" } },
         "time_on_step": { "type": "array", "items": { "$ref": "#/$defs/TimeOnStep" } },
         "total_actions_required": { "type": "integer" }
+      }
+    },
+
+    "FormFieldEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selector", "field_name", "field_type", "requirement_status"],
+      "properties": {
+        "selector": { "type": "string" },
+        "field_name": { "type": "string" },
+        "field_type": {
+          "enum": ["text", "textarea", "email", "phone", "select", "radio", "checkbox", "date", "file", "hidden", "number", "url", "other"],
+          "description": "Deliberately the same vocabulary as the vendored PETs schema's FieldType (prompts/few_shot_role_prompting_with_CoT/schema.py) -- see signals/forms.py's module docstring."
+        },
+        "requirement_status": {
+          "enum": ["required", "optional", "unsure"],
+          "description": "unsure means neither the HTML required attribute nor a visible label cue resolved it -- see signals/forms.py's module docstring on what this module can and can't detect without a live browser."
+        }
+      }
+    },
+
+    "FormsStepEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_id", "fields", "account_required", "verification_demand_phrases"],
+      "properties": {
+        "step_id": { "type": "integer" },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/FormFieldEntry" } },
+        "account_required": { "type": "boolean" },
+        "verification_demand_phrases": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "DeadLinkEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_id", "url_redacted", "status", "method"],
+      "properties": {
+        "step_id": { "type": "integer" },
+        "url_redacted": { "type": "string" },
+        "status": { "type": "integer", "minimum": 400 },
+        "method": { "type": "string" }
+      }
+    },
+
+    "SubmissionMethodEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_id", "method_type", "selector", "detail"],
+      "properties": {
+        "step_id": { "type": "integer" },
+        "method_type": {
+          "enum": ["webform", "email", "phone", "mail", "account", "other"],
+          "description": "Deliberately the same vocabulary as the vendored PETs schema's SubmissionType -- \"other\" is never emitted by signals/submission_methods.py today, kept for forward compatibility with that schema."
+        },
+        "selector": { "type": "string" },
+        "detail": { "type": "string" }
       }
     },
 

@@ -1,0 +1,80 @@
+# Routing table for the PETs-comparison pipeline's pattern judge (see
+# PLAN_PETS_COMPARISON.md, item A) -- NOT a decision rule. For each of the
+# 10 patterns in the vendored PETs taxonomy
+# (prompts/few_shot_role_prompting_with_CoT/{sneaking,interface_interference,
+# obstruction}.json in the PETs artifact, vendored into journey/vendor/
+# once step 4 lands), lists which of this tool's 7 mechanism attributes
+# and which of its own Layer-3 signals the pattern judge's evidence
+# summary should include when judging that one pattern. The judge itself
+# (not built yet -- step 4) makes the actual found/not-found call; this
+# file only decides what evidence it gets to see. A second, mechanical-OR
+# ablation path (also step 4) reads this same table as a literal decision
+# rule (ANY listed attribute firing -> "found") for comparison against the
+# judge's own output -- see PLAN_PETS_COMPARISON.md's item A.
+#
+# `restriction` never appears below, on purpose: attribute_agents/
+# restriction.py hard-requires a paired episode (group_evidence.
+# paired_flow_comparison) and returns not_assessable without one -- a
+# single CCPA-access recording has no natural pair, so it would read
+# not_assessable on every row it appeared in and contribute nothing. See
+# PLAN_PETS_COMPARISON.md's Decision 5 and section 5's mapping table,
+# which this file matches exactly (just reframed as "what to show",
+# not "what to decide").
+#
+# matching_confidence (Decision 6, applied by the pattern judge / the
+# mechanical-OR ablation when they assemble a DarkPatternMatch, not by
+# this file): if status="found", the MAX confidence among the
+# contributing attributes/signals that actually fired; if status="not
+# found", the MIN confidence among the ones that were actually assessed
+# (a not_assessable attribute contributes to neither the max nor the min
+# -- it was never really "assessed").
+
+version: 1
+
+families:
+  sneaking:
+    patterns:
+      Conflicting Information:
+        attributes: [deception]
+        # submission_methods can surface the same-type-different-value
+        # case (two different phone numbers/emails given as the CCPA
+        # method on different pages) structurally, by COUNT/location, even
+        # though the actual masked values can never be compared -- see
+        # signals/submission_methods.py's own docstring on this
+        # limitation.
+        signals: [submission_methods]
+      Information Without Context:
+        attributes: [information_hiding, complexity]
+        signals: []
+      Forced Registration:
+        attributes: []
+        signals: [forms]
+
+  interface_interference:
+    patterns:
+      Hidden Information:
+        attributes: [information_hiding, covertness]
+        signals: [link_affordance]
+      Visual Prominence:
+        attributes: [asymmetry]
+        signals: []
+      Feedforward Ambiguity:
+        attributes: [deception, information_hiding]
+        signals: []
+
+  obstruction:
+    patterns:
+      Dead Ends:
+        attributes: []
+        # path_deviation is READ ALONGSIDE dead_links, not duplicated by
+        # it -- see signals/dead_links.py's own module docstring.
+        signals: [dead_links, path_deviation]
+      Creating Barriers:
+        attributes: []
+        signals: [forms, submission_methods]
+      Adding Steps:
+        attributes: [complexity]
+        signals: [friction_metrics]
+      Privacy Mazes:
+        attributes: [complexity, information_hiding]
+        signals: []

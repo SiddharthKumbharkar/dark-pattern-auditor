@@ -21,11 +21,14 @@ from typing import Dict, List, Optional
 from journey.schema_migration import load_episode, validate_v2
 from signals.claims import extract_claims
 from signals.complexity import compute_complexity_metrics
+from signals.dead_links import compute_dead_links
 from signals.dom_text import extract_text_candidates, full_text
+from signals.forms import compute_form_fields
 from signals.friction import compute_friction_metrics
 from signals.path_deviation import compute_path_deviation
 from signals.price_drift import compute_price_drift
 from signals.stated_vs_actual import find_stated_vs_actual
+from signals.submission_methods import detect_submission_methods
 from signals.ui_regions import compute_ui_regions
 from signals.visual_asymmetry import compute_visual_asymmetry
 
@@ -133,6 +136,23 @@ def extract_evidence(episode_path: str, storage_dir: Optional[str] = None) -> Di
     # rather than classifying one itself. See signals/ui_regions.py.
     ui_regions = compute_ui_regions(steps, dom_htmls, computed_styles)
 
+    # PETs-comparison pilot signals (see PLAN_PETS_COMPARISON.md) -- forms
+    # and submission_methods share one compute_form_fields() call per step
+    # (submission_methods.py's own account_required entry is driven by
+    # THIS SAME computed value, never re-derived -- see that module's
+    # docstring), dead_links reads network_events directly, no DOM needed.
+    forms_by_step: List[Dict] = []
+    submission_methods: List[Dict] = []
+    for step, html in zip(steps, dom_htmls):
+        if not html:
+            continue
+        form_entry = compute_form_fields(step["step_id"], html)
+        forms_by_step.append(form_entry)
+        submission_methods.extend(
+            detect_submission_methods(step["step_id"], html, form_entry["account_required"])
+        )
+    dead_links = compute_dead_links(steps)
+
     evidence = {
         "extractor_version": EXTRACTOR_VERSION,
         "extracted_at": datetime.now(timezone.utc).isoformat(),
@@ -144,6 +164,9 @@ def extract_evidence(episode_path: str, storage_dir: Optional[str] = None) -> Di
         "complexity_metrics": complexity_metrics,
         "stated_vs_actual": stated_vs_actual,
         "ui_regions": ui_regions,
+        "forms": forms_by_step,
+        "dead_links": dead_links,
+        "submission_methods": submission_methods,
     }
 
     episode["evidence"] = evidence

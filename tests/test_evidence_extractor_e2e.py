@@ -92,6 +92,23 @@ def test_full_pipeline_record_mask_extract(tmp_path, site_dir):
     assert friction["form_fields_required"] == 1
     assert friction["friction_ratio"] is None  # not paired
 
+    # forms / submission_methods (PETs-comparison pilot signals, see
+    # PLAN_PETS_COMPARISON.md): the real required email field on page 1
+    # is both a form field and a webform submission method.
+    page1_forms = next(f for f in evidence["forms"] if f["step_id"] == 1)
+    assert len(page1_forms["fields"]) == 1
+    email_field = page1_forms["fields"][0]
+    assert email_field["field_name"] == "Email for order updates"
+    assert email_field["field_type"] == "email"
+    assert email_field["requirement_status"] == "required"
+    assert "input" in email_field["selector"]
+    assert page1_forms["account_required"] is False
+    page1_methods = {m["method_type"] for m in evidence["submission_methods"] if m["step_id"] == 1}
+    assert "webform" in page1_methods
+
+    # dead_links: nothing broken in this local fixture, a clean empty list
+    assert evidence["dead_links"] == []
+
     # visual_asymmetry: the accept/reject cookie buttons should be paired
     # with a real, measurable contrast/size asymmetry
     pairs = evidence["visual_asymmetry"]

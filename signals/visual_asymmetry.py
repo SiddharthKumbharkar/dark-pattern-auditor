@@ -30,6 +30,27 @@ _PAIR_PATTERNS = [
         re.compile(r"\bsubscribe\b", re.IGNORECASE),
         re.compile(r"\b(decline|no thanks|unsubscribe)\b", re.IGNORECASE),
     ),
+    # Three patterns added for the PETs-comparison pilot's CCPA-access flow
+    # (see PLAN_PETS_COMPARISON.md's Decision 7) -- Visual Prominence's own
+    # evidence source. Positive = the company-preferred choice (submit/
+    # keep-sharing/create-account), negative = the user's privacy-
+    # protective or lower-friction choice (cancel/opt-out/guest), matching
+    # every existing pattern's own positive/negative convention above.
+    (
+        "submit_cancel",
+        re.compile(r"\bsubmit\b", re.IGNORECASE),
+        re.compile(r"\bcancel\b", re.IGNORECASE),
+    ),
+    (
+        "account_guest",
+        re.compile(r"\b(create (your |an )?account|sign up|register)\b", re.IGNORECASE),
+        re.compile(r"\b(continue as (a )?guest|guest checkout|submit (your request )?as a guest)\b", re.IGNORECASE),
+    ),
+    (
+        "share_optout",
+        re.compile(r"\b(keep sharing|continue sharing|allow (data )?sharing)\b", re.IGNORECASE),
+        re.compile(r"\bopt.?out\b|\bdo\s*not\s*(sell|share)\b|\bdon'?t\s*(sell|share)\b", re.IGNORECASE),
+    ),
 ]
 
 _COLOR_PATTERN = re.compile(r"rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)")
