@@ -17,6 +17,7 @@ from config.settings import Config
 from journey.attribute_runner import run_attributes
 from journey.evidence_extractor import extract_evidence
 from journey.group_evidence_extractor import extract_group_evidence
+from journey.schema_migration import load_episode
 from llm.payload_builder import MAX_ENTRIES_PER_LIST, PayloadBuildError, _build_coordinator, _tagged_elements, build_payload
 from recorder.interactive_v2 import InteractiveRecorderV2
 
@@ -202,6 +203,72 @@ def test_triage_role_full_file_structure_and_content(pipeline):
     assert len(manifest["screenshot_step_mapping"]) == 3
 
 
+# -- journey_context (PLAN_PETS_COMPARISON.md item B) ----------------------
+
+
+def test_journey_context_present_for_every_step_regardless_of_role(pipeline):
+    # Covers the WHOLE journey -- unlike screenshots, never scoped to a
+    # role's own relevant step_ids (see build_journey_context()'s docstring).
+    for role, kwargs in (("triage", {}), ("attribute", {"attribute": "complexity"}), ("coordinator", {})):
+        manifest = build_payload(
+            pipeline["cancel_dir"], role=role, storage_dir=pipeline["storage_dir"],
+            payload_root=pipeline["payload_root"], **kwargs,
+        )
+        evidence_summary = json.load(
+            open(os.path.join(manifest["payload_dir"], "evidence_summary.json"), encoding="utf-8")
+        )
+        context = evidence_summary["journey_context"]
+        assert {c["step_id"] for c in context} == {1, 2, 3}  # the cancel episode's full 3 steps
+
+
+def test_journey_context_entry_shape(pipeline):
+    manifest = build_payload(
+        pipeline["cancel_dir"], role="coordinator", storage_dir=pipeline["storage_dir"], payload_root=pipeline["payload_root"],
+    )
+    evidence_summary = json.load(
+        open(os.path.join(manifest["payload_dir"], "evidence_summary.json"), encoding="utf-8")
+    )
+    entry = next(c for c in evidence_summary["journey_context"] if c["step_id"] == 1)
+    assert set(entry) == {"step_id", "url", "title", "text_excerpts", "links", "forms"}
+    assert entry["url"]
+    assert entry["title"] == "Manage membership"  # CANCEL_STEP1_HTML's own <h1>, no <title> tag
+    assert "Manage membership" in entry["text_excerpts"] or any(
+        "Continue to cancel" in t for t in entry["text_excerpts"]
+    )
+
+
+def test_journey_context_links_reuse_computed_styles_capture(pipeline):
+    manifest = build_payload(
+        pipeline["cancel_dir"], role="coordinator", storage_dir=pipeline["storage_dir"], payload_root=pipeline["payload_root"],
+    )
+    evidence_summary = json.load(
+        open(os.path.join(manifest["payload_dir"], "evidence_summary.json"), encoding="utf-8")
+    )
+    step1 = next(c for c in evidence_summary["journey_context"] if c["step_id"] == 1)
+    assert any(link["text"] == "Continue to cancel" for link in step1["links"])
+
+
+def test_journey_context_forms_reused_verbatim_from_evidence_forms(pipeline):
+    manifest = build_payload(
+        pipeline["cancel_dir"], role="coordinator", storage_dir=pipeline["storage_dir"], payload_root=pipeline["payload_root"],
+    )
+    episode = load_episode(os.path.join(pipeline["cancel_dir"], "episode.json"))
+    evidence_summary = json.load(
+        open(os.path.join(manifest["payload_dir"], "evidence_summary.json"), encoding="utf-8")
+    )
+    forms_by_step = {f["step_id"]: f for f in episode["evidence"]["forms"]}
+    for context_entry in evidence_summary["journey_context"]:
+        assert context_entry["forms"] == forms_by_step[context_entry["step_id"]]["fields"]
+
+
+def test_journey_context_missing_dom_degrades_to_empty_strings_not_a_crash():
+    from llm.payload_builder import build_journey_context
+
+    episode = {"steps": [{"step_id": 1, "page_url_redacted": "https://example.com/", "dom_snapshot_masked_path": None, "computed_styles_path": None}], "evidence": {}}
+    context = build_journey_context(episode, "/nonexistent/dir")
+    assert context == [{"step_id": 1, "url": "https://example.com/", "title": "", "text_excerpts": [], "links": [], "forms": []}]
+
+
 def test_triage_screenshots_are_byte_identical_to_the_stored_masked_files_never_raw(pipeline):
     manifest = build_payload(
         pipeline["cancel_dir"], role="triage", storage_dir=pipeline["storage_dir"], payload_root=pipeline["payload_root"]
@@ -342,6 +409,87 @@ def test_information_hiding_surfaces_disclosure_tagged_elements_from_ui_regions(
         assert entry["selector"]  # a real, non-empty, taggable selector
         assert entry["text"] == "Cancelling now will incur a fee, charged to your card on file."
         assert entry["region"] == "cancellation_flow"
+
+
+def test_information_hiding_relevant_evidence_includes_forms_and_submission_methods(pipeline):
+    # PLAN_PETS_COMPARISON.md step 3: information_hiding now also reads
+    # signals/forms.py / signals/submission_methods.py -- present (even
+    # if empty, since this fixture has no real <form>) alongside
+    # price_drift, not replacing it.
+    manifest = build_payload(
+        pipeline["cancel_dir"], role="attribute", attribute="information_hiding",
+        storage_dir=pipeline["storage_dir"], payload_root=pipeline["payload_root"],
+    )
+    evidence_summary = json.load(
+        open(os.path.join(manifest["payload_dir"], "evidence_summary.json"), encoding="utf-8")
+    )
+    assert "forms" in evidence_summary["relevant_evidence"]
+    assert "submission_methods" in evidence_summary["relevant_evidence"]
+    assert "price_drift" in evidence_summary["relevant_evidence"]  # unchanged, still present
+
+
+def test_covertness_does_not_get_forms_or_submission_methods():
+    # Scoped to information_hiding only -- covertness still awaits
+    # signals/link_affordance.py (step 5), see ATTRIBUTE_EVIDENCE_MAP's
+    # own comment.
+    from llm.payload_builder import ATTRIBUTE_EVIDENCE_MAP
+
+    assert "forms" not in ATTRIBUTE_EVIDENCE_MAP["covertness"]["episode"]
+    assert "submission_methods" not in ATTRIBUTE_EVIDENCE_MAP["covertness"]["episode"]
+
+
+def test_information_hiding_evidence_pointers_derived_from_a_real_form_and_webform(tmp_path):
+    # A dedicated, self-contained recording (not the shared `pipeline`
+    # fixture, which has no <form> anywhere) -- proves
+    # _pointers_from_forms/_pointers_from_submission_methods actually
+    # drive screenshot inclusion when real data exists, not just the
+    # "present but empty" case already covered above.
+    site = tmp_path / "site"
+    site.mkdir()
+    (site / "privacy.html").write_text(
+        """<!DOCTYPE html>
+        <html><body>
+        <h1>California Privacy Rights</h1>
+        <form>
+          <input name="email" type="email" required placeholder="Email">
+        </form>
+        </body></html>
+        """,
+        encoding="utf-8",
+    )
+    storage_dir = str(tmp_path / "storage")
+    rec = InteractiveRecorderV2(
+        storage_dir=storage_dir, episode_id="episode_ih_forms_test",
+        site_url=(site / "privacy.html").as_uri(), site_domain="privacy-forms-test.local",
+        sector="other", goal_id="ccpa_right_to_access", goal_description="information_hiding forms test",
+        operator="test-operator", config=Config(),
+    )
+    rec.launch(headless=True)
+    try:
+        rec._poll_tick()
+    finally:
+        rec._teardown_browser()
+        rec._cleanup_raw_artifacts()
+    rec.finalize()
+
+    extract_evidence(rec.episode_dir)
+    run_attributes(rec.episode_dir, storage_dir=storage_dir)
+    payload_root = str(tmp_path / "payload")
+    manifest = build_payload(
+        rec.episode_dir, role="attribute", attribute="information_hiding",
+        storage_dir=storage_dir, payload_root=payload_root,
+    )
+    evidence_summary = json.load(
+        open(os.path.join(manifest["payload_dir"], "evidence_summary.json"), encoding="utf-8")
+    )
+    pointer_signals = {p["signal"] for p in evidence_summary["evidence_pointers"]}
+    assert "forms.fields" in pointer_signals
+    assert "submission_methods" in pointer_signals
+    # the one real step is included via these pointers (information_hiding
+    # also falls back to every step regardless -- see the existing
+    # fallback test above -- but this confirms the pointers themselves
+    # resolved correctly, not just the fallback).
+    assert manifest["screenshot_step_mapping"]
 
 
 def test_covertness_does_not_get_disclosure_elements(pipeline):

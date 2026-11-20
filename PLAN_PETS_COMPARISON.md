@@ -1,7 +1,9 @@
 # Plan: head-to-head comparison with Sun, Vekaria, Nithyanand (PoPETs 2026)
 
-Status: **plan document.** §1 is implemented (see "Implementation status"
-below each subsection). Everything else is still plan-only.
+Status: **plan document.** Steps 1-3 of §"Revised order" below are
+implemented (§1, §2, §3, §4's routing-table config, §9 item B — see each
+section's own status marker). Steps 4-6 (item A / the pattern judge, the
+scorer, `link_affordance.py`) are still plan-only.
 
 Scope: make this tool able to run the same CCPA Right-to-Access task the
 PETs artifact runs, judge it with two models on the same stored episode,
@@ -25,12 +27,22 @@ read** — read it before finalizing §6's `verification_issue` rules.
 
 ## Decisions (made 2026-11-18, binding on everything below)
 
-1. `gpt-5.6-luna` is a real, dated OpenAI snapshot (confirmed by the user
-   via OpenAI's July 2026 pricing post, $0.20/$1.20 per 1M tokens). One
-   `OpenAIBackend`, model id via `--model`; confirm both `gpt-5-2025-08-07`
-   and the Luna snapshot through the `/v1/models` list endpoint before
-   first real use (not done yet — no paid/network call has been made).
-   `requests`, not the `openai` SDK.
+1. `gpt-5.6-luna` is a real OpenAI model (confirmed by the user via
+   OpenAI's July 2026 pricing post, $0.20/$1.20 per 1M tokens). One
+   `OpenAIBackend`, model id via `--model`. `requests`, not the `openai`
+   SDK. **Confirmed 2026-11-19** against the real `GET /v1/models`
+   endpoint (free, no tokens spent) with the user's own API key: both
+   `gpt-5-2025-08-07` and `gpt-5.6-luna` exist and are visible to this
+   account. **No separate dated Luna snapshot exists** — `gpt-5.6-luna`
+   itself is the only id in the list (confirmed live, matching what
+   OpenAI's own docs page already implied — "the default snapshot being
+   gpt-5.6-luna" — see the prior search-based note this replaces); unlike
+   `gpt-5-2025-08-07`'s baked-in date, Luna has no
+   `gpt-5.6-luna-YYYY-MM-DD`-shaped id to pin instead. (The account's
+   model list also shows a newer `gpt-6-luna` — out of scope, not
+   requested.) Structured-output/JSON-schema acceptance for either model
+   is still **not confirmed** — that needs an actual completion call,
+   which costs tokens; not done without separate approval (see §8).
 2. Per-model episode copy (`storage/<id>__<label>/`,
    `payload/<id>__<label>/`) accepted as the fix for the replace-on-reingest
    collision. `journey/mechanism_verdict_ingest.py`'s replace semantics are
@@ -74,17 +86,17 @@ read** — read it before finalizing §6's `verification_issue` rules.
 **Revised order** (recording can start once step 1 is done):
 
 1. OpenAI backend + `judge` + episode copy; `evidence_probe.py` capture
-   change; `ccpa_right_to_access` goal config; masking check. **← this
-   turn's implementation scope.**
+   change; `ccpa_right_to_access` goal config; masking check. **Done.**
 2. `forms.py`, `submission_methods.py`, `dead_links.py`; mapping layer +
-   `config/pets_attribute_mapping.v1.yaml` (routing table); `visual_asymmetry.py` pairs.
+   `config/pets_attribute_mapping.v1.yaml` (routing table); `visual_asymmetry.py`
+   pairs. **Done.**
 3. `ATTRIBUTE_EVIDENCE_MAP` extension + attribute-definitions prose check;
    **item B (journey context, see §9)** — grouped with step 3 per the
    user's explicit revised order, not step 2 (an earlier draft of this
    plan placed B in step 2 since it has no technical dependency on step
-   3; moved per instruction, not a correction).
-4. **Item A (pattern judge, see §9)** — needs step 3's evidence routing
-   (and, ideally, item B's journey context) to be correct first.
+   3; moved per instruction, not a correction). **Done — this turn.**
+4. **Next.** Item A (pattern judge, see §9) — needs step 3's evidence
+   routing and item B's journey context, both now in place.
 5. Scorer (code can be drafted anytime after §6a's CSV format is approved;
    running it meaningfully against the pattern-judge's real output needs
    step 4 done first).
@@ -236,45 +248,135 @@ needed, but worth stating explicitly rather than leaving unaddressed.
 
 ---
 
-## 2. Covertness / information_hiding — unchanged from prior draft, accepted
+## 2. Covertness / information_hiding — **step 3 implemented this turn**
 
 `attribute_agents/covertness.py` / `information_hiding.py` stay exactly the
-`not_assessable` stubs they are today. "LLM-backed" = the existing
-payload → `judge` (§1b) → ingest loop, automated against the new backend.
-What needs work (step 3, not this turn): extend
-`llm/payload_builder.py::ATTRIBUTE_EVIDENCE_MAP` so `covertness` also sees
-`link_affordance` (step 5) and `information_hiding` also sees `forms`/
-`submission_methods` (step 2) — today both are wired to evidence
-(`visual_asymmetry`, `price_drift`) that means nothing on a CCPA-access
-flow. Also check `prompts/attribute_definitions.v1.json`'s entries for
-e-commerce-specific framing before reusing them as-is.
+`not_assessable` stubs they are today, unchanged. "LLM-backed" = the
+existing payload → `judge` (§1b) → ingest loop, automated against the new
+backend.
+
+**Done:** `llm/payload_builder.py::ATTRIBUTE_EVIDENCE_MAP["information_hiding"]`
+now also routes `forms`/`submission_methods` (step 2's signals) alongside
+the original `price_drift` — two new `_pointers_from_forms()`/
+`_pointers_from_submission_methods()` functions added to `_derive_pointers()`'s
+dispatch table so evidence_pointers (and the screenshot step selection
+they drive) actually derive from the new evidence, not just display it
+inertly. Checked `prompts/attribute_definitions.v1.json`'s prose for
+e-commerce framing (Decision 3) — confirmed `covertness`'s "the negative/
+reject option" and `information_hiding`'s "a price that legitimately
+grew" are both e-commerce-specific and would mislead a judge on a CCPA
+episode (no cart, no accept/reject pair in the literal sense). Versioned
+a new `prompts/attribute_definitions.v2.json` (CLAUDE.md's prompt-
+versioning convention) — 5 of 7 attributes' prose carried over unchanged
+(already domain-neutral), only `covertness`/`information_hiding` rewritten
+to be domain-neutral with examples spanning both e-commerce AND
+privacy-rights flows. `llm/payload_builder.py::ATTRIBUTE_DEFINITIONS_FILE`
+now points at v2.
+
+**Still deferred, correctly:** `covertness`'s own `ATTRIBUTE_EVIDENCE_MAP`
+entry is untouched — it still awaits `signals/link_affordance.py` (step
+5), which doesn't exist yet. `ATTRIBUTE_EVIDENCE_MAP["covertness"]` has an
+explicit comment now stating this, so the gap is visible in the code
+itself, not just this plan.
 
 `disparate_treatment`: still out of scope, no action.
 
 ---
 
-## 3. New Layer-3 signals (step 2, not this turn)
+## 3. New Layer-3 signals — **step 2 implemented this turn**
 
-Unchanged from the prior draft — `signals/forms.py`, `signals/dead_links.py`,
-`signals/submission_methods.py` (step 2), `signals/link_affordance.py`
-(step 5, now that its capture dependency is resolved in step 1). See the
-previous version of this plan (preserved in git history) for the detailed
-per-signal design; nothing about the design itself changed, only its
-sequencing (§"Decisions" above) and the goal/masking prerequisites that
-needed to land first (§1d, §1e).
+`signals/forms.py`, `signals/dead_links.py` (new), `signals/submission_methods.py`
+(new) all built and wired end-to-end: `journey/evidence_extractor.py`
+now calls all three per step (`forms`/`submission_methods` share one
+`compute_form_fields()` call per step, `submission_methods.py`'s
+`account_required` entry driven by that same computed value, never
+re-derived), and `schema/episode.v2.schema.json`'s `Evidence` object
+gained three new, additive, optional properties (`forms`, `dead_links`,
+`submission_methods`) plus their `$defs` (`FormFieldEntry`,
+`FormsStepEntry`, `DeadLinkEvent`, `SubmissionMethodEntry`) —
+`field_type`/`requirement_status`/`method_type` enums deliberately reuse
+the vendored PETs schema's own vocabulary (FieldType/RequirementStatus/
+SubmissionType) as a head start on Decision 4's later vendoring.
+
+One additive enabling change beyond the three signals themselves:
+`signals/dom_text.py` gained a public `parse_masked_dom()` (a thin
+wrapper over the existing private `_parse_dom()`) — `forms.py` and
+`submission_methods.py` both need direct BeautifulSoup tree access (to
+walk `<label>`/`<form>` structure, not just text/selectors), and reusing
+the SAME overlay-stripped parse every other function in that module uses
+internally was essential, not optional: `recorder/overlay.py` injects a
+real `<input id="__dpa_note_input__">` into every captured step, which a
+second, naive parse would have picked up as a bogus site form field on
+every single step of every episode (exactly the class of bug
+`dom_text.py`'s own docstring warns other signals already hit before
+centralizing this). Verified with a dedicated test in both
+`tests/test_forms.py` and `tests/test_submission_methods.py`.
+
+`signals/submission_methods.py`'s email/phone/mail (physical address)
+detection is placeholder-token-based, not raw-value-based — by the time
+any signal sees a stored DOM snapshot, masking has already replaced a
+real email/phone/address with an opaque token
+(`recorder/masking/placeholders.py`). This is a disclosed, real
+limitation (documented in that module's own docstring): the module can
+detect THAT an email/phone/address is mentioned and roughly where, but
+can never compare two mentions' actual VALUES across pages — so the
+`Conflicting Information` routing-table entry below (same-type-different-
+value across pages) is weaker than it sounds; it's the one place this
+plan's own `signals/submission_methods.py` design note (prior draft) is
+honestly walked back. `mailto:`/`tel:` href SCHEMES are read directly
+(never masked — `dom_masker.py` only touches text nodes and form-field
+VALUES, never arbitrary tag attributes) without ever reading the
+address/number itself.
+
+**Found this turn, fixed next turn:** while building this, found that a
+real email/phone address embedded in an `<a href="mailto:...">`/
+`<a href="tel:...">`'s **href attribute** was never masked at all (only
+free text nodes and form-field values were) — a real, latent gap in
+`recorder/masking/dom_masker.py`, pre-existing and unrelated to this
+pilot. Fixed: `dom_masker.py` gained a third redaction pass
+(`_mask_href_links`) masking the href value itself (keeping the scheme
+prefix, same "keep the shape, lose the value" convention
+`recorder/redaction.py::redact_url` already uses for query params).
+`signals/submission_methods.py` itself never read or re-exposed the
+address/number either way (only the scheme prefix), so this module never
+made the gap worse — but the gap itself is now closed, not just
+contained. 6 new tests in `tests/test_dom_masker.py`.
+
+`signals/link_affordance.py` is still step 5 (its capture dependency,
+`text_decoration_line`, was resolved in step 1 — nothing new needed here
+this turn).
+
+Tests: `tests/test_forms.py` (17), `tests/test_dead_links.py` (9),
+`tests/test_submission_methods.py` (13), plus new assertions in
+`tests/test_evidence_extractor_e2e.py` (the real pipeline test, which
+already had a real `<form>` fixture) and a new `tests/test_pets_attribute_mapping.py`
+(7, covering §4's config below). `ruff check . --select=E9,F` (this
+project's actual `make lint` rule set) clean on every file this turn
+touched.
 
 ---
 
-## 4. The mapping layer (step 2, not this turn)
+## 4. The mapping layer
 
-Placement: `journey/pets_mapping_builder.py`, new CLI
-`dpa.py build-pets-output <episode_id>`, same precedent as
-`journey/episode_output_builder.py`. Vendored schema at
-`journey/vendor/pets_schema.py` (unedited, per Decision 4; `pydantic` added
-to `requirements.txt`). `config/pets_attribute_mapping.v1.yaml` as the
-single source of truth for which attributes/signals feed which pattern —
-**now reframed by §9's item A as a routing table, not a decision rule**
-(see §9). `matching_confidence` combination rule per Decision 6.
+**The routing-table config is implemented this turn:**
+`config/pets_attribute_mapping.v1.yaml` — one entry per pattern (all 10,
+grouped by family) listing which attributes and which signals the
+pattern judge's (and the mechanical-OR ablation's) evidence summary
+should include — reframed by §9's item A as a routing table, not a
+decision rule (see §9), matching §5's table below exactly. Decision 6's
+`matching_confidence` combination rule is documented in the file's own
+header comment (applied by whichever consumer builds a `DarkPatternMatch`
+— step 4's job, not this file's). Sanity-tested
+(`tests/test_pets_attribute_mapping.py`): every pattern name matches the
+vendored taxonomy's own vocabulary exactly, every attribute name is real,
+`restriction` never appears, every pattern routes at least one real
+evidence source.
+
+**Still step 4, not this turn:** `journey/pets_mapping_builder.py`
+itself, the new CLI (`dpa.py build-pets-output <episode_id>`), and the
+vendored schema at `journey/vendor/pets_schema.py` (`pydantic` not yet
+added to `requirements.txt`) — none of these exist yet; this turn only
+built the routing table they'll read.
 
 ---
 
@@ -350,12 +452,14 @@ exists), theirs from
 
 ## 7. Sequencing recap
 
-1. **This turn:** OpenAI backend, `judge`, episode copy,
+1. **Done:** OpenAI backend, `judge`, episode copy,
    `evidence_probe.py` capture change, `ccpa_right_to_access` goal,
    masking fix.
-2. `forms.py`, `submission_methods.py`, `dead_links.py`; mapping config;
-   `visual_asymmetry.py` pairs.
-3. `ATTRIBUTE_EVIDENCE_MAP` extension + definitions check; **item B** (§9).
+2. **Done:** `forms.py`, `submission_methods.py`,
+   `dead_links.py`; mapping config; `visual_asymmetry.py` pairs.
+3. **Done — this turn:** `ATTRIBUTE_EVIDENCE_MAP` extension + definitions
+   check; **item B** (§9); plus one found-while-building masking fix
+   (mailto:/tel: href attribute values).
 4. **Item A** (§9) — the real pattern judge + the mechanical-OR ablation output.
 5. Scorer.
 6. `link_affordance.py`.
@@ -368,9 +472,14 @@ Recording the 5 sites can start after step 1.
 
 - `ground_truth/annotation_guide.pdf` not yet read (Decision 10) —
   needed before §6's `verification_issue` block-category rules are final.
-- `/v1/models` confirmation of both OpenAI model ids not yet done
-  (Decision 1) — needs the user's go-ahead, since it's a live call against
-  the real API.
+- ~~`/v1/models` confirmation of both OpenAI model ids~~ **done
+  2026-11-19** — see Decision 1. Both ids exist; no dated Luna snapshot
+  to pin.
+- Structured-output/JSON-schema response-format acceptance for
+  `gpt-5-2025-08-07` and `gpt-5.6-luna` is still **not confirmed** — needs
+  one minimal real completion call per model (small prompt, low
+  `max_tokens`, no images), which does spend tokens. Not done; needs
+  separate approval before it happens.
 - No paid API call of any kind has been made in this session.
 
 ---
@@ -478,7 +587,7 @@ plays); `attribute_agents/` is untouched. The prompt is loaded from
 `prompts/*.v1.txt`/`.v1.json` by filename, never inlined, matching
 CLAUDE.md's rule exactly.
 
-### B. Journey context (compact per-step summary)
+### B. Journey context (compact per-step summary) — **implemented this turn**
 
 **What already exists:** "screenshots only for relevant steps" is already
 true for the `attribute` role (`build_attribute_evidence_summary`'s
@@ -520,31 +629,70 @@ that's already there) plus, if factored out for reuse, one small Layer-3
 pure helper for title derivation — no new capture, no new persisted
 field, fully reversible.
 
-**Measurement the user asked for:** "report the expected tokens per call
-on one existing episode" — use `llm/payload_builder.py`'s own existing
-`_token_estimate()` heuristic (already chars/4 over `prompt.txt` +
-`evidence_summary.json` + `response_schema.json`) against one real,
-already-recorded episode, once one exists (there is no episode checked
-into this repo — `storage/` is gitignored — so this measurement has to
-wait for the first real recording, i.e. after step 1, same as everything
-else timeline-wise). Recommend taking the measurement **twice**: once on
-the `attribute`/`coordinator` roles as they exist today (a "before"
-baseline), and again after `journey_context` is wired in (the "after"
-number this item is actually about) — so the write-up can show the token
-cost `journey_context` actually adds, not just its post-hoc size.
+**Implemented exactly as designed above:** `signals/dom_text.py` gained a
+public `page_title()` (title tag, else first `<h1>`, else `""`);
+`llm/payload_builder.py` gained `build_journey_context()` plus small
+private readers for the masked DOM/computed-styles paths, and one line
+(`evidence_summary["journey_context"] = build_journey_context(episode,
+episode_dir)`) added uniformly to `build_payload()`, after the
+role-specific dispatch, for **all three roles** (triage/attribute/
+coordinator) — the user's own ask named only attribute/coordinator, but
+excluding triage arbitrarily would have been inconsistent for zero
+benefit, so all three get it. `forms` is read verbatim from
+`episode.evidence.forms` (step 2's signal, never re-derived); `links`
+reuses the existing computed-styles `tag=="a"` capture, never a second
+DOM parse.
+
+**Measurement the user asked for** ("report the expected tokens per call
+on one existing episode") — run against a freshly recorded 3-step
+episode (the same shape as `tests/test_payload_builder.py`'s own
+`cancel_subscription` fixture), via `llm/payload_builder.py`'s existing
+`_token_estimate()` heuristic (chars/4, text-only, excludes image
+tokens — same caveats as every other dry-run estimate in this codebase):
+
+| call | text chars | estimated tokens | screenshots |
+|---|---|---|---|
+| `journey_context` block alone (3 steps) | 1,375 | 344 | — |
+| `triage` (full payload) | 11,188 | 2,797 | 3 |
+| `attribute/complexity` | 19,473 | 4,868 | 3 |
+| `attribute/information_hiding` | 19,299 | 4,825 | 3 |
+| `coordinator` | 15,247 | 3,812 | 2 |
+
+`journey_context` itself costs roughly 300-350 tokens on a 3-step
+episode (~7-12% of a given call's total text tokens here, scaling
+linearly with step count, not with which attribute/role is being
+judged — it's the one block every call shares verbatim). The two
+`attribute` rows are *information_hiding's own now-slightly-larger*
+evidence (step 3's own `forms`/`submission_methods` addition, §2) next
+to a role unaffected by that change (`complexity`), for a sense of scale
+against each other, not a `journey_context`-isolated A/B (isolating that
+would need reverting the wiring to re-measure a "before" state, which
+isn't worth doing to production code just for one number — the isolated
+1,375-char/344-token figure above already answers the question directly).
 
 **Placement:** step 3, grouped with `ATTRIBUTE_EVIDENCE_MAP` per the
 user's explicit revised order (it has no technical dependency on step 3's
 own work — `forms.py`'s output, its one real data dependency, lands in
 step 2 — but is sequenced here anyway). Item A's own evidence-summary
-builder (step 4) uses it from day one rather than being built without it
-and retrofitted.
+builder (step 4) will use it from day one rather than being built
+without it and retrofitted.
 
-**Effort cost:** small-to-moderate — one new pure helper (title/excerpt
-derivation, if not inlined directly into `payload_builder.py`) plus
-wiring it into three evidence-summary builders (`_build_triage`,
-`build_attribute_evidence_summary`, `_build_coordinator`) and, once it
-exists, item A's own. No new dependency, no schema migration.
+**Known, disclosed gap not addressed this turn:** none of the three
+prompt templates (`triage_prompt.v1.txt`, `attribute_prompt.v1.txt`,
+`coordinator_prompt.v1.txt`) mention `journey_context` by name yet — the
+data is in `evidence_summary.json` (which every prompt already tells the
+reader to attach/paste), but a model reading only the prompt text itself
+has no instruction pointing it at this new field specifically. Rewriting
+3 prompt templates (with their own versioning, and several existing
+tests asserting exact `prompt_version` strings) is real additional scope
+beyond what was asked this turn — flagged here rather than silently
+left incomplete.
+
+**Effort cost (actual, not estimated):** one new pure helper
+(`page_title`), one new builder function plus 4 small private readers in
+`payload_builder.py`, a one-line wiring change, and 5 new tests plus the
+measurement above. No new dependency, no schema migration (confirmed the
+original estimate of "small-to-moderate" held).
 
 **CLAUDE.md check:** no violation. Entirely inside Layer 4's existing
 payload-building code, reading only already-masked artifacts it already

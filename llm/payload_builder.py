@@ -29,8 +29,20 @@ Three roles:
 Every prompt is loaded from prompts/*.v1.txt by filename -- never inlined
 here, matching CLAUDE.md's "never hardcode prompt text in
 llm/prompt_builder.py" rule, extended to this module by the same logic.
-Per-attribute definition prose lives in prompts/attribute_definitions.v1.json
+Per-attribute definition prose lives in prompts/attribute_definitions.v2.json
 for the same reason: it is prompt content, not code.
+
+Every role's evidence_summary.json also carries a `journey_context` block
+-- one compact entry per step (url, title, a few text excerpts, visible
+links, form fields), covering the WHOLE journey regardless of which steps
+that role's own screenshots are scoped to (see build_journey_context()).
+Added for the PETs-comparison pilot (PLAN_PETS_COMPARISON.md item B):
+every existing evidence-routing scheme here narrows evidence to a
+PATTERN's worth of signal, but a judge reading a privacy-rights flow
+often needs the surrounding page context (what page is this, what else
+does it say) that no single routed evidence key captures on its own.
+Computed here, at payload-build time, from data already on disk -- no
+new episode.evidence field, no new Step schema field, fully reversible.
 
 Idempotent: build_payload() always wipes and rewrites its target
 directory, so re-running after new evidence/attributes were computed never
@@ -51,6 +63,7 @@ from config.ui_regions import REGION_IDS
 from journey.schema_migration import load_episode
 from journey.verdict_output_builder import compute_region_groups, select_authoritative_verdicts
 from recorder.interactive_v2 import EPISODE_FILENAME
+from signals.dom_text import extract_text_candidates, page_title
 
 ROLES = ("triage", "attribute", "coordinator")
 
@@ -60,15 +73,31 @@ PROMPT_FILES = {
     "attribute": "attribute_prompt.v1.txt",
     "coordinator": "coordinator_prompt.v1.txt",
 }
-ATTRIBUTE_DEFINITIONS_FILE = "attribute_definitions.v1.json"
+# v2 (not v1): covertness/information_hiding's v1 prose was e-commerce-
+# specific ("the negative/reject option", "a price that legitimately
+# grew") and would mislead a judge on the PETs-comparison pilot's CCPA-
+# access flow, which has neither a cart nor an accept/reject pair in the
+# literal sense -- see PLAN_PETS_COMPARISON.md step 3. The other 5
+# attributes' prose was already domain-neutral and is unchanged in v2.
+ATTRIBUTE_DEFINITIONS_FILE = "attribute_definitions.v2.json"
 
 # Every entry per evidence key with a step_id-bearing shape, so screenshots
 # can be derived directly from the raw evidence (see _derive_pointers).
 ATTRIBUTE_EVIDENCE_MAP: Dict[str, Dict[str, List[str]]] = {
     "asymmetry": {"episode": ["visual_asymmetry"], "group": []},
+    # covertness still awaits signals/link_affordance.py (PLAN_PETS_COMPARISON.md
+    # step 5) before it has any CCPA-access-relevant evidence of its own to
+    # add here -- visual_asymmetry alone means little on that flow (no
+    # accept/reject pair to speak of on a plain privacy-policy page).
     "covertness": {"episode": ["visual_asymmetry"], "group": []},
     "deception": {"episode": ["stated_vs_actual"], "group": ["claim_persistence", "timer_reset_detection"]},
-    "information_hiding": {"episode": ["price_drift"], "group": []},
+    # forms/submission_methods added for the PETs-comparison pilot (see
+    # PLAN_PETS_COMPARISON.md step 3): price_drift alone means nothing on
+    # a CCPA-access flow (no price exists to drift) -- a withheld right/
+    # submission-method/field requirement is THIS attribute's real
+    # evidence there. price_drift is left in place, unchanged, for the
+    # e-commerce flows this attribute was originally built for.
+    "information_hiding": {"episode": ["price_drift", "forms", "submission_methods"], "group": []},
     "restriction": {"episode": ["friction_metrics", "path_deviation"], "group": ["paired_flow_comparison"]},
     "disparate_treatment": {"episode": [], "group": ["paired_flow_comparison"]},
     "complexity": {"episode": ["complexity_metrics"], "group": []},
@@ -137,6 +166,90 @@ def _load_attribute_definitions() -> Dict:
 def _load_prompt_template(role: str) -> str:
     with open(os.path.join(PROMPTS_DIR, PROMPT_FILES[role]), "r", encoding="utf-8") as f:
         return f.read()
+
+
+# -- journey context (PLAN_PETS_COMPARISON.md item B) ---------------------
+
+_MAX_TEXT_EXCERPTS_PER_STEP = 5
+_MAX_EXCERPT_LENGTH = 160
+
+
+def _journey_context_dom_path(episode_dir: str, step: Dict) -> Optional[str]:
+    relative = step.get("dom_snapshot_masked_path")
+    return os.path.join(episode_dir, relative) if relative else None
+
+
+def _journey_context_computed_styles_path(episode_dir: str, step: Dict) -> Optional[str]:
+    relative = step.get("computed_styles_path")
+    return os.path.join(episode_dir, relative) if relative else None
+
+
+def _read_optional_text(path: Optional[str]) -> Optional[str]:
+    if not path or not os.path.isfile(path):
+        return None
+    with open(path, "r", encoding="utf-8") as f:
+        return f.read()
+
+
+def _read_optional_json(path: Optional[str]) -> Optional[List[Dict]]:
+    if not path or not os.path.isfile(path):
+        return None
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _text_excerpts(dom_html: str) -> List[str]:
+    """A handful of short, non-empty text candidates (signals/dom_text.py's
+    own shared extraction, overlay already stripped) -- NOT full_text(),
+    which would reproduce this step's entire page copy verbatim and
+    defeat the point of a "compact" summary."""
+    excerpts: List[str] = []
+    for candidate in extract_text_candidates(dom_html):
+        text = candidate["text"].strip()
+        if len(text) < 3:
+            continue
+        excerpts.append(text[:_MAX_EXCERPT_LENGTH])
+        if len(excerpts) >= _MAX_TEXT_EXCERPTS_PER_STEP:
+            break
+    return excerpts
+
+
+def _links_for_step(computed_styles_entries: Optional[List[Dict]]) -> List[Dict]:
+    """Reuses recorder/evidence_probe.py's own computed-styles capture
+    (already has tag/text/selector per interactive element) -- never a
+    second DOM parse for the same information."""
+    return [
+        {"text": el.get("text", ""), "selector": el.get("selector")}
+        for el in (computed_styles_entries or [])
+        if el.get("tag") == "a" and el.get("text")
+    ]
+
+
+def build_journey_context(episode: Dict, episode_dir: str) -> List[Dict]:
+    """One compact entry per step -- url, title, a few text excerpts,
+    visible links, form fields -- covering the WHOLE journey regardless
+    of which steps a given role's own screenshots are scoped to (see
+    this module's top docstring and PLAN_PETS_COMPARISON.md item B).
+    `forms` is read verbatim from episode.evidence.forms (signals/forms.py,
+    already computed by journey/evidence_extractor.py) -- never
+    re-derived here."""
+    steps = episode.get("steps") or []
+    forms_by_step = {f["step_id"]: f for f in (episode.get("evidence") or {}).get("forms") or []}
+
+    contexts: List[Dict] = []
+    for step in sorted(steps, key=lambda s: s["step_id"]):
+        dom_html = _read_optional_text(_journey_context_dom_path(episode_dir, step))
+        computed_styles = _read_optional_json(_journey_context_computed_styles_path(episode_dir, step))
+        form_entry = forms_by_step.get(step["step_id"])
+        contexts.append({
+            "step_id": step["step_id"],
+            "url": step.get("page_url_redacted", ""),
+            "title": page_title(dom_html) if dom_html else "",
+            "text_excerpts": _text_excerpts(dom_html) if dom_html else [],
+            "links": _links_for_step(computed_styles),
+            "forms": form_entry["fields"] if form_entry else [],
+        })
+    return contexts
 
 
 # -- screenshots ---------------------------------------------------------
@@ -222,6 +335,30 @@ def _pointers_from_complexity_metrics(complexity_metrics: Dict) -> List[Dict]:
     return pointers
 
 
+def _pointers_from_forms(entries: List[Dict]) -> List[Dict]:
+    """entries: episode.evidence.forms -- one FormsStepEntry per step
+    (signals/forms.py). A field-level pointer per real field, plus one
+    step-level pointer (selector=None) when THIS step itself flags
+    account_required or a verification_demand_phrase -- those two are
+    step-wide findings with no single field to point at."""
+    pointers = []
+    for step_entry in entries:
+        for field in step_entry.get("fields") or []:
+            pointers.append({"step_id": step_entry["step_id"], "selector": field["selector"], "signal": "forms.fields"})
+        if step_entry.get("account_required"):
+            pointers.append({"step_id": step_entry["step_id"], "selector": None, "signal": "forms.account_required"})
+        if step_entry.get("verification_demand_phrases"):
+            pointers.append({"step_id": step_entry["step_id"], "selector": None, "signal": "forms.verification_demand_phrases"})
+    return pointers
+
+
+def _pointers_from_submission_methods(entries: List[Dict]) -> List[Dict]:
+    return [
+        {"step_id": e["step_id"], "selector": e.get("selector") or None, "signal": "submission_methods"}
+        for e in entries
+    ]
+
+
 def _derive_pointers(evidence_key: str, value) -> List[Dict]:
     """friction_metrics and the three group-level blocks (claim_persistence,
     timer_reset_detection, paired_flow_comparison) are intentionally absent
@@ -235,6 +372,8 @@ def _derive_pointers(evidence_key: str, value) -> List[Dict]:
         "price_drift": _pointers_from_price_drift,
         "path_deviation": _pointers_from_path_deviation,
         "complexity_metrics": _pointers_from_complexity_metrics,
+        "forms": _pointers_from_forms,
+        "submission_methods": _pointers_from_submission_methods,
     }
     fn = dispatch.get(evidence_key)
     return fn(value) if fn else []
@@ -792,6 +931,10 @@ def build_payload(
         evidence_summary, step_ids = build_attribute_evidence_summary(episode, group_evidence, attribute)
     else:
         evidence_summary, step_ids = _build_coordinator(episode)
+
+    # Every role, uniformly -- see build_journey_context()'s own docstring
+    # and this module's top docstring (PLAN_PETS_COMPARISON.md item B).
+    evidence_summary["journey_context"] = build_journey_context(episode, episode_dir)
 
     payload_dir = (
         os.path.join(payload_root, episode_id, role, attribute)

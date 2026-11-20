@@ -6,7 +6,9 @@ metadata the caller already probed from the live page (recorder/masking/
 browser_probe.py). Testable with plain HTML strings and dicts, no browser
 needed.
 
-Two redaction passes, ALLOWLIST CHECKED BEFORE DENYLIST as required:
+Three redaction passes, ALLOWLIST CHECKED BEFORE DENYLIST where that
+applies (passes 1-2 only -- pass 3 has no content-shaped allowlist
+concept, an href scheme is never "preserved copy"):
   1. Form fields (input/textarea/select): type- and name/autocomplete-
      denylist-based, using recorder.redaction.should_redact -- unconditional
      for password/email/tel types, never checked against the allowlist
@@ -18,6 +20,11 @@ Two redaction passes, ALLOWLIST CHECKED BEFORE DENYLIST as required:
      none of those match does PII detection (card/email/phone/address) run
      at all. This ordering is what makes an allowlisted node immune to
      redaction even if a PII-shaped substring coincidentally appears in it.
+  3. mailto:/tel: href attribute values (_mask_href_links) -- independent
+     of pass 2, which only ever walks text NODES, never tag attributes.
+     A real address/number sitting in an <a href="mailto:..."> or
+     <a href="tel:...">, regardless of what the link's own visible text
+     says, is masked here; the scheme prefix is kept.
 """
 
 from dataclasses import dataclass, field
@@ -258,6 +265,35 @@ def _mask_text_nodes(soup: BeautifulSoup) -> Tuple[List[str], List[str]]:
     return redaction_kinds, sorted(set(selectors))
 
 
+_MAILTO_PREFIX = "mailto:"
+_TEL_PREFIX = "tel:"
+
+
+def _mask_href_links(soup: BeautifulSoup) -> List[str]:
+    """mailto:/tel: href ATTRIBUTE values -- a real, latent gap closed
+    here: _mask_text_nodes only ever walks text NODES, never tag
+    attributes, so a real email/phone number sitting in an <a href>
+    (independent of whatever the link's own visible TEXT says, which
+    _mask_text_nodes already redacts separately) was never masked at
+    all before this function existed. The scheme prefix is kept (same
+    "keep the shape, lose the value" convention recorder/redaction.py's
+    redact_url already uses for query params) -- so a signal reading
+    this masked DOM (signals/submission_methods.py) can still detect
+    THAT an email/phone method exists from the scheme alone, without
+    the real address/number ever reaching storage."""
+    kinds: List[str] = []
+    for a in soup.find_all("a", href=True):
+        href = a["href"]
+        lower = href.lower()
+        if lower.startswith(_MAILTO_PREFIX):
+            a["href"] = _MAILTO_PREFIX + PLACEHOLDER_EMAIL
+            kinds.append("email")
+        elif lower.startswith(_TEL_PREFIX):
+            a["href"] = _TEL_PREFIX + PLACEHOLDER_PHONE
+            kinds.append("phone")
+    return kinds
+
+
 def mask_dom_html(
     dom_html: str,
     form_fields: Optional[List[Dict]] = None,
@@ -272,10 +308,11 @@ def mask_dom_html(
 
     field_kinds, redacted_boxes = _mask_form_fields(soup, form_fields or [], field_denylist)
     text_kinds, text_selectors = _mask_text_nodes(soup)
+    href_kinds = _mask_href_links(soup)
 
     return DomMaskResult(
         masked_html=str(soup),
-        redaction_kinds=field_kinds + text_kinds,
+        redaction_kinds=field_kinds + text_kinds + href_kinds,
         redacted_boxes=redacted_boxes,
         text_redaction_selectors=text_selectors,
     )

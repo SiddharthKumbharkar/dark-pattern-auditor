@@ -233,3 +233,51 @@ def test_textarea_value_is_redacted_as_element_text_not_attribute():
     html = '<textarea name="shipping_address">secret address contents</textarea>'
     result = mask_dom_html(html, [_field("textarea", "shipping_address", "text", has_value=True)])
     assert "secret address contents" not in result.masked_html
+
+
+# -- mailto:/tel: href attribute masking (_mask_href_links) ------------------
+# A real email/phone number in an <a href> is independent of the link's own
+# visible text (already covered by the text-node pass above) -- this closes
+# a separate gap: attribute values were never touched by that pass at all.
+
+
+def test_mailto_href_address_is_masked():
+    html = '<a href="mailto:jane@example.com">Email us</a>'
+    result = mask_dom_html(html)
+    assert "jane@example.com" not in result.masked_html
+    assert f"mailto:{PLACEHOLDER_EMAIL}" in result.masked_html
+
+
+def test_tel_href_number_is_masked():
+    html = '<a href="tel:+18005551234">Call us</a>'
+    result = mask_dom_html(html)
+    assert "+18005551234" not in result.masked_html
+    assert f"tel:{PLACEHOLDER_PHONE}" in result.masked_html
+
+
+def test_mailto_href_masking_is_case_insensitive():
+    html = '<a href="MAILTO:Jane@Example.com">Email us</a>'
+    result = mask_dom_html(html)
+    assert "Jane@Example.com" not in result.masked_html
+
+
+def test_href_masking_reported_in_redaction_kinds():
+    html = '<a href="mailto:jane@example.com">Email us</a>'
+    result = mask_dom_html(html)
+    assert "email" in result.redaction_kinds
+
+
+def test_non_mailto_tel_href_is_left_alone():
+    html = '<a href="https://example.com/privacy">Privacy Policy</a>'
+    result = mask_dom_html(html)
+    assert result.masked_html.count('href="https://example.com/privacy"') == 1
+
+
+def test_mailto_link_visible_text_also_still_masked_independently():
+    # the href fix is additive to, not a replacement for, the existing
+    # text-node masking pass -- both the attribute AND the visible text
+    # (when it's itself a raw address) must come out masked.
+    html = '<a href="mailto:jane@example.com">jane@example.com</a>'
+    result = mask_dom_html(html)
+    assert "jane@example.com" not in result.masked_html
+    assert PLACEHOLDER_EMAIL in result.masked_html
