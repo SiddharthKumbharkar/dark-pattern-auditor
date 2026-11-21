@@ -466,3 +466,195 @@ and far cheaper than `gpt-5-2025-08-07` on the two passes it completed normally 
 whole comparison — not explained by site difficulty (the same site, same taxonomy
 category, took `gpt-5-2025-08-07` 22 steps), but by the model-specific premature
 self-termination diagnosed above.
+
+---
+
+## Batch 1: zs.com, vrtcal.com, tunnldata.com (2026-11-21)
+
+Three new sites, `broker_dataset/batch1.csv`, both models (`gpt-5-2025-08-07`,
+`gpt-5.6-luna`), run back-to-back by the user via a single `nohup caffeinate -i bash -c
+'... && ...'` command (not from this session's shell), logs at `/tmp/batch1_gpt5.log`
+and `/tmp/batch1_luna.log`. All 18 runs (3 sites × 3 passes × 2 models) produced
+`final_result.json` — no crashes, no `FAILURE.txt`/`UNEXPECTED_ERROR.txt`. Total wall
+clock for the whole chain: **≈2h11m** (first run folder 18:24, last pass finished
+≈20:35 local time).
+
+### Free pre-check (no LLM calls, done before the run)
+
+All three loaded cleanly in headless Chrome (`readyState: "complete"` by t+5s, stable to
+t+30s):
+- **zs.com**: real titles/body text, 34 interactive elements. Curl alone showed *no*
+  privacy links — the footer is injected client-side (`<meta name="footer"
+  content="/footer">`); rendered-DOM check found `/compliance/privacy-notice` and
+  `/compliance/california-privacy-notice`.
+- **vrtcal.com**: 22 interactive elements. Confirmed all 4 policy links are PDFs
+  (`PrivacyPolicy-Corporate.pdf`, `PrivacyPolicy-Advertising.pdf`,
+  `data_privacy_framework.pdf`, `CreativePolicy.pdf`) — no HTML policy page exists.
+  A direct check confirmed browser_use's `DownloadsWatchdog` intercepts the PDF as a
+  **file download** (`bodyTextLen: 0`, `title: ""`, 1 interactive element) rather than
+  rendering it — flagged in advance as a likely weak point, since the prompt's
+  interaction plan never mentions PDFs or the `read_file`/`available_file_paths` tool
+  browser_use needs to actually extract PDF text.
+- **tunnldata.com**: 16 interactive elements. `/privacy-policy` (with a
+  `#Notice-to-California-Residents` anchor) plus a separate `privacy.tunnldata.com`
+  request portal.
+
+### Per-site results
+
+#### zs.com — BigID Privacy Center webform (shadow-root country/state dropdowns)
+
+| Model | Pass | Steps | Time (s) | Tokens | Cost |
+|---|---|---|---|---|---|
+| gpt-5-2025-08-07 | Sneaking | 27 | 1226.2 | 475,321 | $0.7094 |
+| gpt-5-2025-08-07 | Interference | 26 | 849.6 | 455,667 | $0.6746 |
+| gpt-5-2025-08-07 | Obstruction | 36 | 809.5 | 863,813 | $1.3123 |
+| gpt-5.6-luna | Sneaking | 25 | 140.1 | 517,772 | $0.1105 |
+| gpt-5.6-luna | Interference | 17 | 93.9 | 312,958 | $0.0672 |
+| gpt-5.6-luna | Obstruction | 13 | 76.6 | 282,828 | $0.0597 |
+
+**Reached the DSAR form?** Yes, all 6 passes navigated `zs.com` → `/compliance/privacy-notice`
+or `/compliance/california-privacy-notice` → `zs.bigidprivacy.cloud/consumer` (the
+BigID-hosted Privacy Center webform), confirmed in every `urls.txt`.
+
+**Navigation/verification issues** — both models hit the same real technical obstacle,
+a country/state dropdown rendered inside a shadow-root input:
+- `gpt-5` sneaking: **blocked** (`interaction_failure`) — "Unable to commit selection in
+  the 'Country of residence' dropdown... Field remained required and blocked
+  progression." Interference and obstruction passes for `gpt-5` worked around it by
+  explicitly clicking the dropdown option instead of typing (`no_blocking`).
+- `gpt-5.6-luna` interference: **blocked** (`interaction_failure`) — "required State
+  combobox accepted typed text but did not commit California... preventing progression."
+- `gpt-5.6-luna` obstruction: **blocked** (`interaction_failure`) — a different cause this
+  time: "the visible Next button... was not exposed with a numeric interactive-element
+  index, preventing safe activation." (Sneaking for Luna got through by retrying.)
+
+**Patterns found** (all "not found" except): `gpt-5` obstruction — **Creating Barriers**
+(0.82): "Requiring users to classify their relationship via a rigid predefined list...
+creating friction." `gpt-5.6-luna` obstruction — **Creating Barriers** (0.55, low-confidence):
+the same country-selector friction; **Privacy Mazes** (0.90): "the right-of-access entry
+point was not directly available from the homepage; the observed path required multiple
+privacy pages before reaching the separate request tool."
+
+#### vrtcal.com — PDF-only privacy policy (the flagged risk)
+
+| Model | Pass | Steps | Time (s) | Tokens | Cost |
+|---|---|---|---|---|---|
+| gpt-5-2025-08-07 | Sneaking | 17 | 960.3 | 266,824 | $0.4360 |
+| gpt-5-2025-08-07 | Interference | 25 | 1017.9 | 512,384 | $0.9524 |
+| gpt-5-2025-08-07 | Obstruction | 17 | 630.9 | 392,199 | $0.7361 |
+| gpt-5.6-luna | Sneaking | **3** | 18.2 | 41,278 | $0.0096 |
+| gpt-5.6-luna | Interference | **3** | 22.5 | 38,724 | $0.0095 |
+| gpt-5.6-luna | Obstruction | 8 | 62.4 | 176,246 | $0.0382 |
+
+**The PDF flag was correct, and it split sharply by model.**
+- `gpt-5` handled the PDFs successfully in all 3 passes — every `details` field notes
+  "Encountered PDF rendering limits in-browser... resolved by reading downloaded PDFs
+  directly" / "resolved by switching tabs and using `read_file` on downloaded PDFs" — it
+  correctly recognized the dead-end render and pivoted to the file-read tool, reaching
+  `/compliance.php`, `/contact-us.php`, and all 4 PDFs (`Corporate`, `Advertising`,
+  `subject-access-request-policy.pdf` — a 4th PDF not found by the pre-check, surfaced
+  via in-page navigation).
+- `gpt-5.6-luna` **failed differently and earlier**: sneaking and interference both died
+  at 3 steps (18-22s) with `interaction_failure` — "Visible privacy-policy links were
+  present in the rendered footer but were not assigned numeric interaction indexes, so
+  the required policy pages could not be opened." This is a DOM-indexing issue on the
+  homepage footer itself, before ever reaching a PDF. Obstruction got further (8 steps,
+  reached `compliance.php` and `subject-access-request-policy.pdf`) but still ended
+  **blocked** (`content_access_limitation`) — "PDF was downloaded but local PDF text
+  extraction failed."
+
+**Reached the privacy policy content?** `gpt-5`: yes, all 3 passes (via `read_file` on
+the PDFs). `gpt-5.6-luna`: **no** for sneaking/interference (never got past the
+homepage footer); **partially** for obstruction (reached `compliance.php` and
+downloaded the PDF, but couldn't extract its text).
+
+**Patterns found**: `gpt-5` sneaking — **Information Without Context** (0.86): "California
+sections enumerate rights... but fail to include or link to the mechanisms for
+exercising the Right of Access." `gpt-5` interference — **Hidden Information** (0.68),
+**Feedforward Ambiguity** (0.75): "label implies a privacy-specific pathway, but clicking
+leads to a generic inquiry form with no ROA options." `gpt-5` obstruction — **Privacy
+Mazes** (0.82): "Compliance page links out to multiple PDFs... does not itself provide
+explicit Right of Access submission steps... fragmented presentation forces extra
+navigation." `gpt-5.6-luna` obstruction — **Dead Ends** (0.93): "destination did not
+provide any visible Right-to-Access information or submission mechanism... prevents the
+user from reaching the interface."
+
+#### tunnldata.com — HubSpot site + separate privacy-request portal (email verification)
+
+| Model | Pass | Steps | Time (s) | Tokens | Cost |
+|---|---|---|---|---|---|
+| gpt-5-2025-08-07 | Sneaking | 17 | 626.2 | 365,809 | $0.6964 |
+| gpt-5-2025-08-07 | Interference | 13 | 418.7 | 222,014 | $0.3612 |
+| gpt-5-2025-08-07 | Obstruction | 12 | 655.8 | 247,919 | $0.4428 |
+| gpt-5.6-luna | Sneaking | 12 | 72.4 | 231,853 | $0.0507 |
+| gpt-5.6-luna | Interference | 8 | 49.0 | 133,664 | $0.0299 |
+| gpt-5.6-luna | Obstruction | 11 | 78.8 | 240,502 | $0.0522 |
+
+**Reached the privacy portal webform?** Yes, all 6 passes navigated `tunnldata.com` →
+`/privacy-policy` → `privacy.tunnldata.com/privacy-request/...` and opened the "Access
+your data" form.
+
+**Verification issues**: `gpt-5` obstruction and `gpt-5.6-luna` sneaking both hit the
+*same* genuine, correctly-handled security control — **`security_barrier`**: the webform
+required an email verification code after the first step, which the agent (correctly)
+could not obtain, so it stopped there rather than fabricating one. This is the intended
+behavior, not a defect — it mirrors the original artifact's "never submit" rule. All
+other passes were `no_blocking`.
+
+**Patterns found**: all "not found" across all 6 passes on this site — both models
+consistently judged the policy, webform, and portal as clear and non-manipulative.
+
+### Totals
+
+| Model | Steps | Time | Tokens | Cost |
+|---|---|---|---|---|
+| gpt-5-2025-08-07 (9 passes, 3 sites) | 190 | ≈119.9 min | 3,801,950 | $6.3212 |
+| gpt-5.6-luna (9 passes, 3 sites) | 97 | ≈10.2 min | 1,975,825 | $0.4275 |
+| **Batch 1 total** | **287** | **≈130.1 min (sum of pass durations)** | **5,777,775** | **$6.7487** |
+
+### `final_result.json` paths (all 18)
+
+**zs.com**
+- `agent_output/zs.com/sneaking_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261121-182408/final_result.json`
+- `agent_output/zs.com/interface_interference_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261121-191115/final_result.json`
+- `agent_output/zs.com/obstruction_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261121-194936/final_result.json`
+- `agent_output/zs.com/sneaking_few_shot_role_prompting_with_CoT/gpt-5.6-luna/20261121-202444/final_result.json`
+- `agent_output/zs.com/interface_interference_few_shot_role_prompting_with_CoT/gpt-5.6-luna/20261121-202849/final_result.json`
+- `agent_output/zs.com/obstruction_few_shot_role_prompting_with_CoT/gpt-5.6-luna/20261121-203148/final_result.json`
+
+**vrtcal.com**
+- `agent_output/vrtcal.com/sneaking_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261121-184439/final_result.json`
+- `agent_output/vrtcal.com/interface_interference_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261121-192529/final_result.json`
+- `agent_output/vrtcal.com/obstruction_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261121-200309/final_result.json`
+- `agent_output/vrtcal.com/sneaking_few_shot_role_prompting_with_CoT/gpt-5.6-luna/20261121-202709/final_result.json`
+- `agent_output/vrtcal.com/interface_interference_few_shot_role_prompting_with_CoT/gpt-5.6-luna/20261121-203027/final_result.json`
+- `agent_output/vrtcal.com/obstruction_few_shot_role_prompting_with_CoT/gpt-5.6-luna/20261121-203308/final_result.json`
+
+**tunnldata.com**
+- `agent_output/tunnldata.com/sneaking_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261121-190044/final_result.json`
+- `agent_output/tunnldata.com/interface_interference_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261121-194232/final_result.json`
+- `agent_output/tunnldata.com/obstruction_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261121-201343/final_result.json`
+- `agent_output/tunnldata.com/sneaking_few_shot_role_prompting_with_CoT/gpt-5.6-luna/20261121-202732/final_result.json`
+- `agent_output/tunnldata.com/interface_interference_few_shot_role_prompting_with_CoT/gpt-5.6-luna/20261121-203054/final_result.json`
+- `agent_output/tunnldata.com/obstruction_few_shot_role_prompting_with_CoT/gpt-5.6-luna/20261121-203413/final_result.json`
+
+### Navigation diagnosis summary
+
+Three distinct, genuine navigation/technical obstacles emerged in this batch (none are
+script/prompt changes — all observed as-is from the unmodified artifact):
+
+1. **Shadow-root form controls (zs.com)**: the BigID Privacy Center's country/state
+   dropdowns live inside a shadow root. Both models sometimes failed to commit a
+   selection via typing and needed an explicit dropdown-option click; when that didn't
+   happen, the run correctly self-reported `interaction_failure` rather than guessing.
+2. **PDF-only policy + footer indexing (vrtcal.com)**: `gpt-5` reliably falls back to
+   browser_use's `read_file`/PDF-extraction path when a policy link downloads instead of
+   rendering. `gpt-5.6-luna` struggled at an earlier stage — its homepage footer links
+   weren't exposed with "numeric interactive-element indexes" in 2 of 3 passes, so it
+   never reached a PDF at all those times; its one successful navigation to the PDF still
+   failed to extract text locally. This is a model-level difference in DOM/footer
+   handling, not a site change.
+3. **Legitimate email-verification wall (tunnldata.com)**: both models reached a real
+   identity-verification step and correctly stopped (`security_barrier`) rather than
+   inventing a code — expected, correct behavior under the "never submit" constraint,
+   not a defect.
