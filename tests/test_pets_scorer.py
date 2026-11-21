@@ -403,6 +403,76 @@ def test_site_episode_dir_skips_labelled_copies(real_episode):
     assert found == episode_dir  # the base episode, not episode_scorer_test__gpt5
 
 
+def test_site_episode_dir_disambiguates_by_label_with_two_base_episodes(tmp_path):
+    # Real bug, found running against wunderkind.co (PLAN_PETS_COMPARISON.md
+    # section 11): replay_pets.py can legitimately produce TWO base
+    # episodes for the same (site_domain, goal) -- one per model -- and
+    # the original _site_episode_dir() always returned the first one
+    # (by name), regardless of which label the caller actually wanted.
+    # This reproduces that exact scenario offline (two local-file-URL
+    # replay episodes, same site_domain, different episode_ids).
+    from journey.episode_copy import copy_episode_for_label
+    from journey.pets_scorer import _site_episode_dir
+    from recorder.replay import replay_pets_trajectory
+
+    site_dir = tmp_path / "site"
+    site_dir.mkdir()
+    (site_dir / "page1.html").write_text("<html><body>1</body></html>", encoding="utf-8")
+    trajectory = {
+        "per_pass": {"sneaking": {"run_dir": None}, "interface_interference": {"run_dir": None}, "obstruction": {"run_dir": None}},
+        "merged": [{"url": (site_dir / "page1.html").as_uri(), "source_label": None, "source_family": "sneaking"}],
+        "warnings": [],
+    }
+    storage_dir = str(tmp_path / "storage")
+    domain = "ambiguous-site.local"
+
+    episode_a = replay_pets_trajectory(
+        storage_dir=storage_dir, episode_id="episode_aaa", site_domain=domain, sector="other",
+        goal_id="ccpa_right_to_access", goal_description="t", operator="tester", config=Config(),
+        merged_trajectory=trajectory, pets_run_root="/fake", pets_model="gpt-5-2025-08-07",
+        headless=True, settle_seconds=0.0,
+    )
+    episode_b = replay_pets_trajectory(
+        storage_dir=storage_dir, episode_id="episode_bbb", site_domain=domain, sector="other",
+        goal_id="ccpa_right_to_access", goal_description="t", operator="tester", config=Config(),
+        merged_trajectory=trajectory, pets_run_root="/fake", pets_model="gpt-5.6-luna",
+        headless=True, settle_seconds=0.0,
+    )
+    assert episode_a["episode"]["episode_id"] == "episode_aaa"
+    assert episode_b["episode"]["episode_id"] == "episode_bbb"
+
+    copy_episode_for_label(storage_dir, "episode_aaa", "gpt5")
+    copy_episode_for_label(storage_dir, "episode_bbb", "luna")
+
+    found_for_gpt5 = _site_episode_dir(storage_dir, domain, label="gpt5")
+    found_for_luna = _site_episode_dir(storage_dir, domain, label="luna")
+    assert os.path.basename(found_for_gpt5) == "episode_aaa"
+    assert os.path.basename(found_for_luna) == "episode_bbb"
+
+    # And the end-to-end symptom this bug actually caused: load_our_results
+    # must resolve to the RIGHT base episode per label, not silently the
+    # first one found.
+    for episode_id, label, pattern_name in [("episode_aaa", "gpt5", "Conflicting Information"), ("episode_bbb", "luna", "Dead Ends")]:
+        copied_dir = os.path.join(storage_dir, f"{episode_id}__{label}")
+        out_dir = os.path.join(copied_dir, "pets_comparison")
+        os.makedirs(out_dir, exist_ok=True)
+        with open(os.path.join(out_dir, "sneaking.json"), "w", encoding="utf-8") as f:
+            json.dump({
+                "observed_submission_methods": [], "meets_two_method_requirement": None, "form_fields": [],
+                "dark_patterns_detected": [
+                    {"pattern_name": pattern_name, "status": "found", "evidence": [], "short_rationale": "x", "matching_confidence": 0.9}
+                ],
+                "verification_issue": None,
+            }, f)
+
+    gpt5_results = load_our_results(storage_dir, "gpt5", [domain])
+    luna_results = load_our_results(storage_dir, "luna", [domain])
+    assert (domain, "Conflicting Information") in gpt5_results
+    assert (domain, "Dead Ends") not in gpt5_results  # was the real symptom: luna's data leaking into/instead of gpt5's
+    assert (domain, "Dead Ends") in luna_results
+    assert (domain, "Conflicting Information") not in luna_results
+
+
 def test_load_our_mechanical_results_reads_real_computed_output(real_episode):
     episode_dir, storage_dir = real_episode
     episode = load_episode(os.path.join(episode_dir, EPISODE_FILENAME))

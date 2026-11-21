@@ -96,6 +96,80 @@ def estimated_cost_usd(model: Optional[str], prompt_tokens: int, completion_toke
     return round(cost, 6)
 
 
+def _infer_type_from_enum(values: List) -> object:
+    types = set()
+    for v in values:
+        if isinstance(v, bool):
+            types.add("boolean")
+        elif isinstance(v, str):
+            types.add("string")
+        elif isinstance(v, int):
+            types.add("integer")
+        elif isinstance(v, float):
+            types.add("number")
+        elif v is None:
+            types.add("null")
+    return next(iter(types)) if len(types) == 1 else sorted(types)
+
+
+def _infer_type_from_const(value: object) -> str:
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "boolean"
+    if isinstance(value, str):
+        return "string"
+    if isinstance(value, int):
+        return "integer"
+    if isinstance(value, float):
+        return "number"
+    return "string"
+
+
+def _make_strict_compliant(node):
+    """Recursively tightens a hand-written response_schema.json into the
+    shape OpenAI's Structured Outputs `strict: true` mode actually
+    requires -- stricter than plain JSON Schema, which both
+    llm/payload_builder.py's shared schemas and Anthropic's own tool-use
+    conversion already satisfy as-is (see llm/api_client.py::
+    response_schema_to_tool, which needs none of this). Two real gaps
+    found making the first real OpenAI call against a non-trivial schema
+    (PLAN_PETS_COMPARISON.md section 11's wunderkind.co run -- every
+    single call failed with a 400 before this fix):
+      1. every node needs an explicit "type", even one that already has
+         "enum" or "const" (OpenAI's own real error: "schema must have a
+         'type' key") -- inferred here from the enum/const value(s).
+      2. every object's "required" must list EVERY key in "properties",
+         with no exceptions -- OpenAI's own notion of "optional" is
+         "nullable and still required", not "absent from required".
+    Applied ONLY to the OpenAI wire format, in-memory, here -- the
+    shared response_schema.json on disk and Anthropic's own tool
+    conversion are UNCHANGED (a field genuinely optional for Anthropic,
+    e.g. the attribute role's own visual_claim_unverified, stays
+    optional there -- see tests/test_payload_builder.py's own
+    documented Issue 4; OpenAI still gets a 100%-compliant schema,
+    just a stricter-shaped copy of the same one). Never mutates its
+    input -- returns a new structure throughout."""
+    if isinstance(node, list):
+        return [_make_strict_compliant(item) for item in node]
+    if not isinstance(node, dict):
+        return node
+
+    result = {k: _make_strict_compliant(v) for k, v in node.items()}
+
+    if "type" not in result:
+        if "enum" in result:
+            result["type"] = _infer_type_from_enum(result["enum"])
+        elif "const" in result:
+            result["type"] = _infer_type_from_const(result["const"])
+
+    if isinstance(result.get("properties"), dict):
+        result.setdefault("additionalProperties", False)
+        result["required"] = list(result["properties"].keys())
+
+    return result
+
+
 def _response_schema_to_json_schema_format(response_schema: Dict) -> Dict:
     """response_schema.json is already a JSON Schema object -- OpenAI's
     Structured Outputs (`response_format: {"type": "json_schema", ...}`)
@@ -106,8 +180,10 @@ def _response_schema_to_json_schema_format(response_schema: Dict) -> Dict:
     -- the target wrapper shape is different enough (Anthropic tool
     input_schema vs. OpenAI response_format) that sharing one function
     would need its own branching, which is more confusing than the few
-    duplicated lines."""
+    duplicated lines. _make_strict_compliant() does the actual
+    OpenAI-strict-mode tightening (see its own docstring)."""
     schema = {k: v for k, v in response_schema.items() if k not in ("$schema", "title", "description")}
+    schema = _make_strict_compliant(schema)
     schema.setdefault("additionalProperties", False)
     return {
         "type": "json_schema",

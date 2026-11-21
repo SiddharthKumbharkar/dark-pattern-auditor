@@ -146,19 +146,32 @@ def _normalize_pattern_key(pattern_name: str) -> str:
     return " ".join((pattern_name or "").split()).casefold()
 
 
-def _site_episode_dir(storage_dir: str, site_domain: str, goal: str = "ccpa_right_to_access") -> Optional[str]:
+def _site_episode_dir(
+    storage_dir: str, site_domain: str, goal: str = "ccpa_right_to_access", label: Optional[str] = None
+) -> Optional[str]:
     """The BASE (unlabelled) episode directory recorded against
-    `site_domain` for `goal` -- the pilot's own convention is one
-    recording per site (PLAN_PETS_COMPARISON.md section 6). Directories
-    containing "__" are skipped -- those are judge.py's own labelled
-    copies (storage/<episode_id>__<label>/, see journey/episode_copy.py),
-    which share the same site_domain/goal as their base episode; "__" is
-    never a substring of an episode_id this pipeline generates on its
-    own (recorder/interactive_v2.py's own id format), so this is a
-    disclosed, deliberate filter, not a coincidence that happens to work
-    today."""
+    `site_domain` for `goal`. Directories containing "__" are skipped --
+    those are judge.py's own labelled copies (storage/<episode_id>__<label>/,
+    see journey/episode_copy.py), which share the same site_domain/goal as
+    their base episode; "__" is never a substring of an episode_id this
+    pipeline generates on its own (recorder/interactive_v2.py's own id
+    format), so this is a disclosed, deliberate filter, not a coincidence
+    that happens to work today.
+
+    `label`: disambiguates when MORE THAN ONE base episode matches
+    (site_domain, goal) -- a real case replay_pets.py introduced
+    (PLAN_PETS_COMPARISON.md section 11): a human-recorded site was
+    always singular (the pilot's original one-recording-per-site
+    convention), but replaying the same site against two different
+    models now legitimately produces two base episodes for the same
+    site. Among all matching candidates, prefers the one whose own
+    "__<label>" labelled copy actually exists on disk; falls back to
+    the first match (by name) when no candidate has one, or when label
+    is None -- unchanged from this function's original, unambiguous-case
+    behavior."""
     if not os.path.isdir(storage_dir):
         return None
+    candidates = []
     for name in sorted(os.listdir(storage_dir)):
         if "__" in name:
             continue
@@ -171,8 +184,15 @@ def _site_episode_dir(storage_dir: str, site_domain: str, goal: str = "ccpa_righ
             continue
         meta = episode.get("episode") or {}
         if meta.get("site_domain") == site_domain and meta.get("goal") == goal:
-            return os.path.join(storage_dir, name)
-    return None
+            candidates.append(name)
+
+    if not candidates:
+        return None
+    if label is not None:
+        for name in candidates:
+            if os.path.isdir(os.path.join(storage_dir, labelled_episode_id(name, label))):
+                return os.path.join(storage_dir, name)
+    return os.path.join(storage_dir, candidates[0])
 
 
 def replay_episode_dir(
@@ -219,7 +239,7 @@ def _iter_our_result_files(storage_dir: str, label: Optional[str], sites: List[s
     table) can tell "no output" apart from "output with zero patterns
     found" without each re-implementing this same path resolution."""
     for site in sites:
-        base_dir = _site_episode_dir(storage_dir, site)
+        base_dir = _site_episode_dir(storage_dir, site, label=label)
         if base_dir is None:
             for family in PETS_FAMILIES:
                 yield site, family, None

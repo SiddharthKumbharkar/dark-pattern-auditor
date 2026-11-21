@@ -1,0 +1,8 @@
+site,family,pattern,label,confidence,evidence_notes,annotator,date
+wunderkind.co,obstruction,Adding Steps,found,,"revised 2026-11-21 after live re-check; pending second annotator",siddharth,2026-11-21
+wunderkind.co,obstruction,Creating Barriers,found,,"revised 2026-11-21 after live re-check; pending second annotator",siddharth,2026-11-21
+wunderkind.co,interface_interference,Hidden Information,found,,"revised 2026-11-21 after live re-check; pending second annotator",siddharth,2026-11-21
+wunderkind.co,obstruction,Privacy Mazes,found,,"revised 2026-11-21 after live re-check; pending second annotator",siddharth,2026-11-21
+wunderkind.co,sneaking,Conflicting Information,not_found,,"revised 2026-11-21 after live re-check; pending second annotator",siddharth,2026-11-21
+wunderkind.co,interface_interference,Feedforward Ambiguity,not_found,,"revised 2026-11-21 after live re-check; pending second annotator",siddharth,2026-11-21
+wunderkind.co,sneaking,Information Without Context,not_found,,"revised 2026-11-21 after live re-check; pending second annotator",siddharth,2026-11-21

@@ -15,6 +15,8 @@ from llm.backends.base import LLMResult
 from llm.backends.openai_backend import (
     OpenAIBackend,
     OpenAIBackendError,
+    _make_strict_compliant,
+    _response_schema_to_json_schema_format,
     estimated_cost_usd,
 )
 
@@ -326,3 +328,124 @@ def test_generate_from_payload_explicit_max_tokens_overrides_default(payload_dir
     backend = _backend(session)
     backend.generate_from_payload(payload_dir, model="gpt-5.6-luna", max_tokens=1234)
     assert session.calls[0]["json"]["max_completion_tokens"] == 1234
+
+
+# -- _make_strict_compliant: OpenAI Structured Outputs strict-mode fix -----
+# Found via a real, failed judge.py run against wunderkind.co: every one
+# of 11 calls (7 attributes + coordinator + 3 pets_family) was rejected
+# with a 400 before this fix -- "schema must have a 'type' key" (a bare
+# enum/const) and "'required' is required to ... include every key in
+# properties" (an optional-for-Anthropic field, e.g. visual_claim_unverified,
+# simply absent from "required"). See PLAN_PETS_COMPARISON.md section 11.
+
+
+def _assert_strict_compliant(node, path="<root>"):
+    """Recursively asserts the two real OpenAI constraints that bit us --
+    independent of _make_strict_compliant()'s own implementation, so this
+    is a real check, not a tautology."""
+    if isinstance(node, list):
+        for i, item in enumerate(node):
+            _assert_strict_compliant(item, f"{path}[{i}]")
+        return
+    if not isinstance(node, dict):
+        return
+    if "enum" in node or "const" in node:
+        assert "type" in node, f"{path}: has enum/const but no type"
+    if isinstance(node.get("properties"), dict):
+        assert set(node.get("required") or []) == set(node["properties"]), (
+            f"{path}: required {node.get('required')} != properties keys {list(node['properties'])}"
+        )
+    for key, value in node.items():
+        _assert_strict_compliant(value, f"{path}.{key}")
+
+
+def test_infer_type_from_bare_string_enum():
+    schema = _make_strict_compliant({"enum": ["a", "b", "c"]})
+    assert schema["type"] == "string"
+
+
+def test_infer_type_from_const_none():
+    schema = _make_strict_compliant({"const": None})
+    assert schema["type"] == "null"
+
+
+def test_infer_type_from_const_string():
+    schema = _make_strict_compliant({"const": "asymmetry"})
+    assert schema["type"] == "string"
+
+
+def test_existing_type_is_never_overridden():
+    schema = _make_strict_compliant({"type": "integer", "enum": [1, 2, 3]})
+    assert schema["type"] == "integer"
+
+
+def test_required_is_rebuilt_to_cover_every_property():
+    schema = _make_strict_compliant({
+        "type": "object",
+        "required": ["a"],
+        "properties": {"a": {"type": "string"}, "b": {"type": "boolean"}},
+    })
+    assert set(schema["required"]) == {"a", "b"}
+
+
+def test_additional_properties_defaults_false_on_any_object_node():
+    schema = _make_strict_compliant({"type": "object", "properties": {"a": {"type": "string"}}})
+    assert schema["additionalProperties"] is False
+
+
+def test_nested_enum_inside_items_gets_a_type():
+    schema = _make_strict_compliant({"type": "array", "items": {"enum": ["x", "y"]}})
+    assert schema["items"]["type"] == "string"
+
+
+def test_does_not_mutate_its_input():
+    original = {"type": "object", "required": ["a"], "properties": {"a": {"enum": ["x"]}}}
+    _make_strict_compliant(original)
+    assert original == {"type": "object", "required": ["a"], "properties": {"a": {"enum": ["x"]}}}
+
+
+def test_anthropic_shared_schema_builders_are_unaffected():
+    # The exact design point of this fix: payload_builder.py's own
+    # schema builders (and anything reading response_schema.json
+    # directly, e.g. Anthropic's tool conversion) are never touched --
+    # only the in-memory copy _response_schema_to_json_schema_format()
+    # builds for the OpenAI wire format is tightened.
+    from llm.payload_builder import _attribute_response_schema
+
+    schema = _attribute_response_schema("asymmetry")
+    assert "visual_claim_unverified" not in schema["required"]  # still optional for Anthropic
+    assert "type" not in schema["properties"]["attribute"]  # still bare const
+
+    wire_format = _response_schema_to_json_schema_format(schema)
+    _assert_strict_compliant(wire_format["json_schema"]["schema"])
+    assert "visual_claim_unverified" not in schema["required"]  # original still untouched after conversion
+
+
+def test_real_attribute_schema_is_strict_compliant():
+    from llm.payload_builder import _attribute_response_schema
+
+    wire_format = _response_schema_to_json_schema_format(_attribute_response_schema("covertness"))
+    _assert_strict_compliant(wire_format["json_schema"]["schema"])
+
+
+def test_real_coordinator_schema_is_strict_compliant():
+    from llm.payload_builder import _coordinator_response_schema
+
+    wire_format = _response_schema_to_json_schema_format(_coordinator_response_schema())
+    _assert_strict_compliant(wire_format["json_schema"]["schema"])
+
+
+def test_real_pets_family_schema_is_strict_compliant():
+    from llm.payload_builder import _pets_family_response_schema
+
+    wire_format = _response_schema_to_json_schema_format(
+        _pets_family_response_schema("sneaking", ["Conflicting Information", "Information Without Context"])
+    )
+    _assert_strict_compliant(wire_format["json_schema"]["schema"])
+
+
+def test_real_triage_schema_is_strict_compliant():
+    from llm.payload_builder import _triage_response_schema
+
+    wire_format = _response_schema_to_json_schema_format(_triage_response_schema())
+    _assert_strict_compliant(wire_format["json_schema"]["schema"])
