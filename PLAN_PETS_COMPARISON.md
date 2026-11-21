@@ -1789,3 +1789,99 @@ on what makes a defensible research-paper claim: shared-taxonomy P/R/F1
 (existing `pets_scorer.py`, unchanged) plus a separately-annotated
 novelty breakdown (new), never a raw unvalidated count. Nothing else in
 this plan is still open.
+
+---
+
+## 12. Two replay capture-gap fixes — implemented 2026-11-21 (zs.com, vrtcal.com, tunnldata.com)
+
+Found while preparing to replay three new sites their tool has finished
+(gpt-5-2025-08-07 and gpt-5.6-luna): replay mode had two real capture
+gaps neither fix-1-through-11 ever exercised.
+
+**PDF capture** (`recorder/pdf_capture.py`, new) — vrtcal.com's policy
+PDFs (`PrivacyPolicy-Advertising.pdf`, `PrivacyPolicy-Corporate.pdf`,
+`subject-access-request-policy.pdf`). A replayed URL serving
+`application/pdf` previously had nothing meaningful captured for it —
+`extract_dom`/`capture_screenshot` are both Playwright-page-based and
+have no real document to read once Chromium turns a direct PDF
+navigation into a download (confirmed empirically: `page.goto()` itself
+raises `"Download is starting"` and never returns a `Response` at all;
+real HTTP PDFs behave the same as a local `file://` one). `pypdf` for
+per-page text + clickable link annotations; PyMuPDF (`fitz`, already
+installed, now declared in `requirements.txt` alongside `pypdf`) only
+for page-image rasterization — pypdf itself cannot render.
+
+Extracted text is wrapped into a small synthetic HTML document (one
+`<div class="pdf-page" data-page="N">` per page) — stored as the
+step's `dom_snapshot_masked_path`, the SAME field every HTML step uses,
+so every existing BeautifulSoup-based consumer (`signals/forms.py`,
+`dom_text.py`, `claims.py`, `link_affordance.py`, `dom_masker.py`) reads
+PDF content with zero changes on their own end. A clickable link
+annotation becomes a real `<a href>` tag; a bare URL found via regex in
+the page's own text is wrapped only in a
+`<span data-pdf-plaintext-url="true">` marker, deliberately never an
+`<a>` — the absence of a real link IS the Hidden-Information evidence a
+non-clickable "link" represents.
+
+Masking runs on that synthetic HTML exactly like any other stored DOM
+(same text-node PII-pattern pass, agnostic to PDF-vs-HTML origin). Page
+images are masked at PAGE granularity, not sub-region: there is no live
+DOM to compute a bounding box from for PDF content, so a page whose own
+text needed ANY redaction gets its entire rendered image blacked out —
+safety-first, deliberately coarser than regular screenshot masking,
+disclosed rather than silently assumed safe. Schema additions
+(additive): `Step.pdf_page_screenshot_paths` (page 1 stays the
+`screenshot_masked_path` for any consumer reading that field
+generically); `action.type == "open_pdf"`.
+
+A real perf bug found and avoided while building this: wrapping every
+`page.goto()` in `page.expect_download()` preemptively (the "obvious"
+way to catch a download) blocks for that call's own timeout on EVERY
+normal, non-PDF navigation too — confirmed empirically (2s added per
+step at a 2s timeout, for literally every step). Fixed by only calling
+`page.wait_for_event("download", ...)` AFTER `page.goto()` itself raises
+`"Download is starting"` — the download has, confirmed empirically,
+already fired by that point, so this resolves near-instantly and costs
+nothing for the common case.
+
+**Shadow DOM** (`recorder/dom.py::extract_dom()`,
+`recorder/evidence_probe.py`) — zs.com's zs.bigidprivacy.cloud/consumer
+form, nested in an open shadow root. `page.content()` never includes
+shadow-root content at all (a genuinely separate tree); a custom,
+non-mutating recursive serializer now inlines each open shadow root's
+own children as a `<template data-dpa-shadow-root="true">` — real
+"declarative shadow DOM" syntax, so `forms.py`/every other
+BeautifulSoup-based signal sees shadow content as normal descendant
+nodes, zero changes needed on their end. Confirmed field-count,
+before/after, in `tests/test_dom_shadow.py`:
+`compute_form_fields(1, page.content())` → 0 fields;
+`compute_form_fields(1, extract_dom(page))` → 1 (the real shadow-nested
+email field). `evidence_probe.py`'s interactive-element traversal got
+the same shadow-piercing walk (`queryAllDeep`), for
+`visual_asymmetry.py`-type consumers; its own `cssSelector()` marks a
+shadow-crossing selector with `" >>> "` for traceability (a real
+own-logic bug caught by a failing test here: the pre-existing
+`"el.id -> '#'+id"` shortcut fired before the walk ever got a chance to
+notice the STARTING element itself was shadow-nested, producing a
+selector `document.querySelector` could never actually resolve).
+
+**Scoped out, disclosed rather than silently handled:**
+`recorder/masking/browser_probe.py`'s form-field-metadata and
+bounding-box live-page probes stay shadow-blind — `document.querySelector`
+can never pierce a real shadow boundary with ANY selector string
+(including one naming a fake "template" segment that doesn't exist in
+the live DOM at all, only in this fix's own synthetic serialization),
+so a live re-resolution would need its own custom `>>>`-aware resolver
+on BOTH the live-JS side and the BeautifulSoup side. Not built: replay
+mode never types into a form, so there is no user-entered VALUE to leak
+via the type-based masking path this would protect (the same reasoning
+already applies, unchanged, to every non-shadow form field replay
+encounters); a masked-but-unboxed PII region on a PDF-adjacent
+screenshot is the same class of risk as any selector that fails to
+resolve today for an unrelated reason (e.g. a dynamic layout shift).
+
+Tests: `tests/test_pdf_capture.py` (15), `tests/test_replay.py` (+3,
+real end-to-end PDF replay including the full-page-blackout
+verification), `tests/test_dom_shadow.py` (7, new file), 4 new in
+`tests/test_evidence_probe.py`. Full suite (1178 tests) passes; ruff
+clean on every touched file.

@@ -49,9 +49,12 @@ from recorder.interactive_v2 import (
     _read_steps_jsonl,
     _write_final_episode,
 )
-from recorder.masking.masker import mask_dom_for_step, mask_screenshot_for_step
+from recorder.masking.dom_masker import mask_dom_html
+from recorder.masking.masker import mask_dom_for_step, mask_screenshot_for_step, residual_pii_found
 from recorder.masking.placeholders import tally_redactions
+from recorder.masking.screenshot_masker import black_box_regions
 from recorder.network_capture import NetworkCapture
+from recorder.pdf_capture import PdfCapture, build_pdf_pseudo_html, extract_pdf, is_pdf_content_type
 from recorder.redaction import redact_url
 from recorder.screenshot import capture_screenshot
 
@@ -76,6 +79,27 @@ def _append_step_jsonl(path: str, step: Dict) -> None:
         f.write("\n")
         f.flush()
         os.fsync(f.fileno())
+
+
+def _read_download_bytes(page, errors: List[str]) -> Optional[bytes]:
+    """Called only after page.goto() itself raised "Download is
+    starting" -- the download event has, confirmed empirically, already
+    fired by that point, so this resolves near-instantly (no risk of
+    paying page.goto()'s own full timeout a second time)."""
+    try:
+        download = page.wait_for_event("download", timeout=5_000)
+        download_path = download.path()
+    except Exception as exc:
+        errors.append(f"pdf_download: {exc}")
+        return None
+    if not download_path:
+        return None
+    try:
+        with open(download_path, "rb") as f:
+            return f.read()
+    except Exception as exc:
+        errors.append(f"pdf_download_read: {exc}")
+        return None
 
 
 def _write_episode_meta(path: str, meta: _EpisodeMeta) -> None:
@@ -158,7 +182,13 @@ def replay_pets_trajectory(
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=headless)
         context = browser.new_context(
-            viewport=REPLAY_VIEWPORT, locale=REPLAY_LOCALE, user_agent=REPLAY_USER_AGENT
+            viewport=REPLAY_VIEWPORT, locale=REPLAY_LOCALE, user_agent=REPLAY_USER_AGENT,
+            # Chromium sometimes treats a direct PDF navigation as a
+            # download rather than rendering it -- accept_downloads=True
+            # is required for page.on("download") to ever fire instead
+            # of silently failing the navigation. See _capture_replay_step's
+            # own PDF-detection path below.
+            accept_downloads=True,
         )
         page = context.new_page()
         network = None
@@ -291,6 +321,7 @@ def _capture_replay_step(
         "computed_styles_path": None,
         "capture_excluded": False,
         "exclusion_reason": None,
+        "pdf_page_screenshot_paths": None,
     }
 
     excluded, matched_pattern = is_excluded(url, exclusion_patterns)
@@ -304,10 +335,76 @@ def _capture_replay_step(
         return step
 
     errors: List[str] = []
+    # Chromium (as launched by Playwright, PDF viewer disabled) treats a
+    # DIRECT PDF navigation as a download, not a render -- page.goto()
+    # itself raises "Download is starting" and never returns a Response
+    # at all (confirmed empirically; see PLAN_PETS_COMPARISON.md section
+    # 11's follow-up, vrtcal.com's own policy PDFs). Deliberately NOT
+    # wrapped in page.expect_download() preemptively -- that blocks for
+    # its own timeout on EVERY normal (non-PDF) navigation with nothing
+    # to catch, confirmed empirically to add real, unacceptable delay
+    # per step. Checking the goto() exception message first, and only
+    # THEN waiting for the already-fired "download" event, costs
+    # nothing extra for the common (non-PDF) case and resolves near-
+    # instantly for the PDF case (the event has already fired by the
+    # time goto()'s own exception propagates).
+    goto_error: Optional[str] = None
+    response = None
+    pdf_bytes: Optional[bytes] = None
     try:
-        page.goto(url, wait_until="networkidle", timeout=DEFAULT_GOTO_TIMEOUT_MS)
+        response = page.goto(url, wait_until="networkidle", timeout=DEFAULT_GOTO_TIMEOUT_MS)
     except Exception as exc:
-        errors.append(f"goto: {exc}")
+        goto_error = f"goto: {exc}"
+        if "Download is starting" in str(exc):
+            pdf_bytes = _read_download_bytes(page, errors)
+
+    if pdf_bytes is None and response is not None:
+        try:
+            content_type = response.headers.get("content-type")
+        except Exception:
+            content_type = None
+        if is_pdf_content_type(content_type):
+            try:
+                pdf_bytes = response.body()
+            except Exception as exc:
+                errors.append(f"pdf_body: {exc}")
+
+    if pdf_bytes is not None:
+        # The goto() itself may have "failed" (net::ERR_ABORTED) purely
+        # because the navigation turned into a download -- that's not a
+        # real error once we have the bytes anyway, so goto_error is
+        # deliberately NOT added to errors in this branch.
+        try:
+            actual_url = page.url if page.url and page.url != "about:blank" else url
+        except Exception:
+            actual_url = url
+        pdf_step = _capture_pdf_step(
+            pdf_bytes=pdf_bytes,
+            step_id=step_id,
+            source_label=source_label,
+            raw_tmp_dir=raw_tmp_dir,
+            screenshots_dir=screenshots_dir,
+            dom_dir=dom_dir,
+            field_denylist=field_denylist,
+            query_param_denylist=query_param_denylist,
+            masking_salt=masking_salt,
+            actual_url=actual_url,
+            strict=strict,
+        )
+        if errors:
+            existing = pdf_step.get("capture_error")
+            pdf_step["capture_error"] = "; ".join(errors + ([existing] if existing else []))
+        if network is not None:
+            try:
+                pdf_step["network_events"] = network.drain()
+            except Exception as exc:
+                existing = pdf_step.get("capture_error")
+                note = f"network: {exc}"
+                pdf_step["capture_error"] = "; ".join([existing, note]) if existing else note
+        return pdf_step
+
+    if goto_error:
+        errors.append(goto_error)
 
     try:
         page.wait_for_timeout(settle_seconds * 1000)
@@ -388,6 +485,131 @@ def _capture_replay_step(
             step["network_events"] = network.drain()
         except Exception as exc:
             errors.append(f"network: {exc}")
+
+    if errors:
+        step["capture_error"] = "; ".join(errors)
+
+    step["_masking_issue_found"] = masking_issue_found
+    step["_redaction_kinds"] = redaction_kinds
+    step["_strict_abort"] = strict_abort
+    return step
+
+
+# A box large enough to cover any real page render, clipped to the
+# actual image bounds by black_box_regions() itself -- simpler than
+# reading the image's own dimensions first just to build an exact box.
+_FULL_PAGE_BLACKOUT_BOX = [{"x": 0, "y": 0, "width": 1_000_000, "height": 1_000_000}]
+
+
+def _capture_pdf_step(
+    *,
+    pdf_bytes: bytes,
+    step_id: int,
+    source_label: Optional[str],
+    raw_tmp_dir: str,
+    screenshots_dir: str,
+    dom_dir: str,
+    field_denylist: Optional[List[str]],
+    query_param_denylist: Optional[List[str]],
+    masking_salt: str,
+    actual_url: str,
+    strict: bool,
+) -> Dict:
+    """The PDF-specific capture path (recorder/pdf_capture.py) --
+    extracted text/links become the step's DOM-equivalent artifact
+    (same dom_snapshot_masked_path field every HTML step uses, so
+    forms.py/dom_text.py/claims.py/link_affordance.py read it with zero
+    changes on their end), masked exactly like any other stored DOM.
+
+    Page images are masked at PAGE granularity, not sub-region: there is
+    no live DOM to compute a bounding box from for PDF content, so a
+    page whose own text needed ANY redaction gets its ENTIRE rendered
+    image blacked out rather than left showing what was just redacted
+    in the text artifact -- safety-first, deliberately coarser than
+    regular screenshot masking (disclosed, not silently assumed safe)."""
+    step: Dict = {
+        "step_id": step_id,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "action": {
+            "type": "open_pdf",
+            "selector": None,
+            "bounding_box": None,
+            "input_redacted": False,
+            "source_label": source_label,
+        },
+        "screenshot_path": None,
+        "screenshot_masked_path": None,
+        "dom_snapshot_path": None,
+        "dom_snapshot_masked_path": None,
+        "network_events": [],
+        "page_url_redacted": "",
+        "viewport": REPLAY_VIEWPORT,
+        "capture_error": None,
+        "tab_id": "main",
+        "computed_styles_path": None,
+        "capture_excluded": False,
+        "exclusion_reason": None,
+        "pdf_page_screenshot_paths": None,
+    }
+
+    errors: List[str] = []
+    redaction_kinds: List[str] = []
+    masking_issue_found = False
+    strict_abort = False
+
+    capture = extract_pdf(pdf_bytes)
+    if capture.error:
+        errors.append(f"pdf_extract: {capture.error}")
+
+    full_pseudo_html = build_pdf_pseudo_html(capture)
+    mask_result = mask_dom_html(full_pseudo_html, form_fields=[], field_denylist=field_denylist, salt=masking_salt)
+    if residual_pii_found(mask_result.masked_html):
+        masking_issue_found = True
+        errors.append("dom_masking: residual PII found in masked output -- artifact withheld")
+        strict_abort = strict
+    else:
+        dom_filename = f"step_{step_id:03d}.html"
+        dom_path = os.path.join(dom_dir, dom_filename)
+        with open(dom_path, "w", encoding="utf-8") as f:
+            f.write(mask_result.masked_html)
+        step["dom_snapshot_masked_path"] = f"dom/{dom_filename}"
+        redaction_kinds.extend(mask_result.redaction_kinds)
+
+    page_screenshot_paths: List[str] = []
+    for i, image_png in enumerate(capture.page_images_png):
+        if image_png is None:
+            continue
+        page_capture = PdfCapture(
+            page_texts=[capture.page_texts[i]],
+            page_links=[capture.page_links[i] if i < len(capture.page_links) else []],
+        )
+        page_mask_result = mask_dom_html(
+            build_pdf_pseudo_html(page_capture), form_fields=[], field_denylist=field_denylist, salt=masking_salt
+        )
+        page_needs_blackout = bool(page_mask_result.redaction_kinds) or residual_pii_found(page_mask_result.masked_html)
+
+        raw_page_path = os.path.join(raw_tmp_dir, f"step_{step_id:03d}_pdf_page_{i + 1}_raw.png")
+        try:
+            with open(raw_page_path, "wb") as f:
+                f.write(image_png)
+            masked_filename = f"step_{step_id:03d}_pdf_page_{i + 1}_masked.png"
+            masked_path = os.path.join(screenshots_dir, masked_filename)
+            if page_needs_blackout:
+                black_box_regions(raw_page_path, masked_path, _FULL_PAGE_BLACKOUT_BOX)
+            else:
+                shutil.copyfile(raw_page_path, masked_path)
+            page_screenshot_paths.append(f"screenshots/{masked_filename}")
+        except Exception as exc:
+            errors.append(f"pdf_page_image[{i + 1}]: {exc}")
+
+    if page_screenshot_paths:
+        step["pdf_page_screenshot_paths"] = page_screenshot_paths
+        step["screenshot_masked_path"] = page_screenshot_paths[0]  # page 1 -- the canonical representative
+
+    try:
+        step["page_url_redacted"] = redact_url(actual_url, query_param_denylist)
+    except Exception as exc:
+        errors.append(f"url: {exc}")
 
     if errors:
         step["capture_error"] = "; ".join(errors)

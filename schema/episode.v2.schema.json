@@ -237,6 +237,11 @@
         "exclusion_reason": {
           "type": ["string", "null"],
           "description": "The matched exclusion pattern (e.g. \"/payment\") when capture_excluded is true, else null."
+        },
+        "pdf_page_screenshot_paths": {
+          "type": ["array", "null"],
+          "items": { "type": "string" },
+          "description": "One masked page-image path per page, only when this step's URL served application/pdf (action.type == \"open_pdf\") -- recorder/pdf_capture.py. screenshot_masked_path still holds page 1 (the canonical representative) for any consumer that only ever reads that one field generically. Null for every non-PDF step. Added after v2's initial release -- additive, same schema_version:2."
         }
       }
     },

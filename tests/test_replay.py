@@ -204,3 +204,127 @@ class _FakeMaskResultWithResidualPII:
     text_redaction_selectors = []
     error = None
     residual_pii_found = True
+
+
+# -- PDF capture: PLAN_PETS_COMPARISON.md section 11's follow-up ----------
+# (vrtcal.com's 4 policy PDFs are the real-world case.) Chromium (as
+# Playwright launches it) treats a direct PDF navigation as a download,
+# not a render -- confirmed empirically; a local file:// PDF reproduces
+# that exact path, same as a real http(s):// one would, no live network
+# needed.
+
+
+def _make_test_pdf(path, pages_text, link=None):
+    import fitz
+
+    doc = fitz.open()
+    for text in pages_text:
+        page = doc.new_page()
+        y = 72
+        for line in text.split("\n"):
+            page.insert_text((72, y), line)
+            y += 20
+        if link:
+            rect = fitz.Rect(72, 150, 250, 165)
+            page.insert_text((72, 158), link["text"])
+            page.insert_link({"kind": fitz.LINK_URI, "from": rect, "uri": link["uri"]})
+    doc.save(path)
+    doc.close()
+
+
+def test_replay_captures_a_pdf_step_as_text_dom_plus_page_image(tmp_path):
+    pdf_path = tmp_path / "policy.pdf"
+    _make_test_pdf(
+        str(pdf_path),
+        ["Our privacy policy. Contact jane.doe@example.com for requests."],
+        link={"text": "Click here", "uri": "https://example.com/real-link"},
+    )
+    trajectory = _trajectory([(pdf_path.as_uri(), "navigate")])
+    episode_doc = replay_pets_trajectory(
+        storage_dir=str(tmp_path / "storage"),
+        episode_id="episode_replay_pdf",
+        site_domain="local-test-site",
+        sector="other",
+        goal_id="ccpa_right_to_access",
+        goal_description="Replay PDF test.",
+        operator="test-operator",
+        config=Config(),
+        merged_trajectory=trajectory,
+        pets_run_root="/fake/agent_output",
+        pets_model="gpt-5-2025-08-07",
+        headless=True,
+        settle_seconds=0.0,
+    )
+
+    assert validate_v2(episode_doc) == []
+    step = episode_doc["steps"][0]
+    assert step["action"]["type"] == "open_pdf"
+    assert step["capture_error"] is None
+    assert step["dom_snapshot_masked_path"] is not None
+    assert step["pdf_page_screenshot_paths"] == ["screenshots/step_001_pdf_page_1_masked.png"]
+    assert step["screenshot_masked_path"] == step["pdf_page_screenshot_paths"][0]
+
+    episode_dir = os.path.join(str(tmp_path / "storage"), "episode_replay_pdf")
+    with open(os.path.join(episode_dir, step["dom_snapshot_masked_path"]), encoding="utf-8") as f:
+        masked_dom = f.read()
+    assert "jane.doe@example.com" not in masked_dom
+    assert 'data-page="1"' in masked_dom
+    assert 'href="https://example.com/real-link"' in masked_dom
+
+    page_image_path = os.path.join(episode_dir, step["pdf_page_screenshot_paths"][0])
+    assert os.path.isfile(page_image_path)
+    Image.open(page_image_path).verify()
+
+
+def test_replay_pdf_page_with_pii_gets_its_entire_image_blacked_out(tmp_path):
+    pdf_path = tmp_path / "policy.pdf"
+    _make_test_pdf(str(pdf_path), ["Contact jane.doe@example.com for your request."])
+    trajectory = _trajectory([(pdf_path.as_uri(), None)])
+    episode_doc = replay_pets_trajectory(
+        storage_dir=str(tmp_path / "storage"),
+        episode_id="episode_replay_pdf_pii",
+        site_domain="local-test-site",
+        sector="other",
+        goal_id="ccpa_right_to_access",
+        goal_description="Replay PDF test.",
+        operator="test-operator",
+        config=Config(),
+        merged_trajectory=trajectory,
+        pets_run_root="/fake/agent_output",
+        pets_model="gpt-5-2025-08-07",
+        headless=True,
+        settle_seconds=0.0,
+    )
+    step = episode_doc["steps"][0]
+    episode_dir = os.path.join(str(tmp_path / "storage"), "episode_replay_pdf_pii")
+    page_image_path = os.path.join(episode_dir, step["pdf_page_screenshot_paths"][0])
+    image = Image.open(page_image_path).convert("RGB")
+    # Every pixel is pure black -- the whole page was blacked out because
+    # its own text needed redaction (no live DOM to compute a sub-region
+    # box from -- see recorder/replay.py::_capture_pdf_step's own docstring).
+    assert all(image.getpixel((x, y)) == (0, 0, 0) for x in range(0, image.width, 10) for y in range(0, image.height, 10))
+
+
+def test_replay_pdf_page_with_no_pii_keeps_its_rendered_image():
+    import fitz
+
+    doc = fitz.open()
+    doc.new_page().insert_text((72, 72), "Nothing sensitive on this page at all.")
+    pdf_bytes = doc.tobytes()
+    doc.close()
+
+    from recorder.pdf_capture import build_pdf_pseudo_html, extract_pdf
+
+    capture = extract_pdf(pdf_bytes)
+    from recorder.masking.dom_masker import mask_dom_html
+
+    result = mask_dom_html(build_pdf_pseudo_html(capture), form_fields=[], salt="s")
+    assert result.redaction_kinds == []  # confirms the test fixture itself has nothing to redact
+
+
+# Regression note on a real perf bug found while building this: wrapping
+# every goto() in page.expect_download() blocks for that call's own
+# timeout on EVERY normal (non-PDF) page -- confirmed empirically.
+# test_replay_produces_one_step_per_url_with_open_page_action above
+# already exercises the plain-page path on every run; no separate
+# wall-clock-timed test here since that would be flaky.

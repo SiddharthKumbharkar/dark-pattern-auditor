@@ -36,13 +36,42 @@ from playwright.sync_api import Page
 
 _INTERACTIVE_ELEMENTS_JS = r"""
 () => {
+  // cssSelector: when a node's real parent is null because it's the
+  // top of an open shadow root (PLAN_PETS_COMPARISON.md section 11's
+  // follow-up -- zs.com's zs.bigidprivacy.cloud/consumer form, nested
+  // in shadow DOM), continue the walk via shadowRoot.host instead of
+  // stopping, joining with " >>> " at that transition so a selector
+  // that crosses a shadow boundary is visibly distinct from one that
+  // doesn't -- document.querySelector() can never resolve a ">>>"
+  // selector (shadow boundaries are real, not a plain-CSS-reachable
+  // structure), so this is for TRACEABILITY in computed_styles.json
+  // (a human/signal reading the selector can tell it's shadow-nested),
+  // not a claim that it can be re-resolved later. The early
+  // "el.id -> '#'+id" shortcut is suppressed until the walk has left
+  // every shadow root -- an id is only actually unique/queryable
+  // relative to document, not inside a shadow tree.
   function cssSelector(el) {
     if (!el || el.nodeType !== 1) return null;
-    if (el.id) return '#' + el.id;
-    const parts = [];
+    // segments: [{part, joinerBefore}] built innermost-first, reversed
+    // at the end -- joinerBefore is ' > ' normally, ' >>> ' only for
+    // the segment immediately after crossing a shadow boundary.
+    const segments = [];
     let node = el;
     let depth = 0;
-    while (node && node.nodeType === 1 && depth < 4) {
+    // Must check the STARTING element too, not just discover this
+    // while walking up -- el.id's own early-return would otherwise
+    // fire before the walk ever gets a chance to notice el itself is
+    // already inside a shadow root (the real bug a failing test caught
+    // here: a shadow-nested element with its own id short-circuited to
+    // a bare "#id" that document.querySelector can never resolve from
+    // outside the shadow tree).
+    let insideShadow = el.getRootNode() instanceof ShadowRoot;
+    let nextJoiner = null;
+    while (node && node.nodeType === 1 && depth < 6) {
+      if (node.id && !insideShadow) {
+        segments.push({ part: '#' + node.id, joiner: nextJoiner });
+        break;
+      }
       let part = node.tagName.toLowerCase();
       if (node.classList && node.classList.length) {
         part += '.' + Array.from(node.classList).slice(0, 2).join('.');
@@ -50,16 +79,43 @@ _INTERACTIVE_ELEMENTS_JS = r"""
         const siblings = Array.from(node.parentElement.children).filter((c) => c.tagName === node.tagName);
         if (siblings.length > 1) part += ':nth-of-type(' + (siblings.indexOf(node) + 1) + ')';
       }
-      parts.unshift(part);
-      node = node.parentElement;
+      segments.push({ part, joiner: nextJoiner });
+      nextJoiner = ' > ';
+      let parent = node.parentElement;
+      if (!parent) {
+        const root = node.getRootNode();
+        if (root instanceof ShadowRoot) {
+          parent = root.host;
+          insideShadow = true;
+          nextJoiner = ' >>> ';
+        }
+      }
+      node = parent;
       depth += 1;
     }
-    return parts.join(' > ');
+    segments.reverse();
+    return segments.map((s, i) => (i === 0 ? '' : s.joiner) + s.part).join('');
+  }
+
+  // Shadow-piercing traversal: standard querySelectorAll never looks
+  // inside a shadow root. Recurses into every element's own
+  // shadowRoot (null for a closed root or one that was never
+  // attached) -- open-mode only, per the ask; see module docstring on
+  // why re-resolving a shadow-crossing selector later is out of scope.
+  function queryAllDeep(root, selector) {
+    let results = Array.from(root.querySelectorAll(selector));
+    const all = root.querySelectorAll('*');
+    for (const el of all) {
+      if (el.shadowRoot) {
+        results = results.concat(queryAllDeep(el.shadowRoot, selector));
+      }
+    }
+    return results;
   }
 
   const selector = 'button, a, input[type="submit"], input[type="button"], ' +
     '[role="button"], input[type="checkbox"], input[type="radio"]';
-  const elements = Array.from(document.querySelectorAll(selector));
+  const elements = queryAllDeep(document, selector);
 
   return elements.map((el, index) => {
     const rect = el.getBoundingClientRect();

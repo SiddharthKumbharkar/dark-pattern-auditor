@@ -89,3 +89,56 @@ def test_button_without_explicit_decoration_still_reports_a_value(page):
     elements = capture_interactive_elements(page)
     el = _by_selector(elements, "#text-btn")
     assert el["text_decoration_line"] == "none"
+
+
+# -- shadow DOM piercing: PLAN_PETS_COMPARISON.md section 11's follow-up --
+# (zs.com's zs.bigidprivacy.cloud/consumer form is the real-world case.)
+# document.querySelectorAll never looks inside a shadow root on its own;
+# capture_interactive_elements() must still find a button/link nested in
+# one, or signals/visual_asymmetry.py-type consumers would simply never
+# see it.
+
+
+@pytest.fixture
+def shadow_page():
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        pg = browser.new_page()
+        pg.set_content("<!DOCTYPE html><html><body><div id='app'></div></body></html>")
+        pg.evaluate("""
+            () => {
+                const host = document.createElement('div');
+                host.id = 'shadow-host';
+                const root = host.attachShadow({ mode: 'open' });
+                root.innerHTML = '<button id="shadow-btn">Opt out</button>';
+                document.getElementById('app').appendChild(host);
+            }
+        """)
+        yield pg
+        browser.close()
+
+
+def test_plain_queryselectorall_cannot_see_into_an_open_shadow_root(shadow_page):
+    found = shadow_page.evaluate("() => document.querySelectorAll('button').length")
+    assert found == 0  # documents the real gap this fix closes
+
+
+def test_capture_interactive_elements_finds_a_shadow_nested_button(shadow_page):
+    elements = capture_interactive_elements(shadow_page)
+    texts = [el["text"] for el in elements]
+    assert "Opt out" in texts
+
+
+def test_shadow_nested_element_selector_marks_the_shadow_boundary(shadow_page):
+    elements = capture_interactive_elements(shadow_page)
+    el = next(e for e in elements if e["text"] == "Opt out")
+    assert ">>>" in el["selector"]
+
+
+def test_non_shadow_elements_are_unaffected_by_the_shadow_piercing_walk(page):
+    # Regression check against the OTHER fixture in this file (no shadow
+    # DOM at all) -- the rewritten cssSelector()/queryAllDeep() must not
+    # change behavior for the common, non-shadow case.
+    elements = capture_interactive_elements(page)
+    el = _by_selector(elements, "#text-btn")
+    assert ">>>" not in el["selector"]
