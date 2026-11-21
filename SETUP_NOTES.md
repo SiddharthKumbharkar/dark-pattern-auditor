@@ -263,3 +263,206 @@ to retry the obstruction pass for `gpt-5-2025-08-07` and **not** to run `gpt-5.6
 all — both would almost certainly hit the identical hang before any agent reasoning could
 occur, for no additional information. `agent_output/upscapital.com/` is left intact
 (including the killed obstruction run's partial folder) for inspection or a future retry.
+
+---
+
+## Side-by-side model comparison: wunderkind.co (2026-11-21)
+
+Test site switched after upscapital.com was confirmed parked (client-side app that never
+finishes booting from this network — see above). No agent/prompt/taxonomy/wait/timeout
+changes for this run either; same `MODEL`-driven setup as the upscapital.com attempt.
+
+### Free pre-check (no LLM calls)
+
+Same three probes as for upscapital.com, against `https://www.wunderkind.co/` and
+`https://www.wunderkind.co/privacy/data-request-instructions/`:
+
+1. **`curl`**: `HTTP/2 200`, a real 316KB server-rendered HubSpot page (`x-hs-prerendered`
+   header) — not a client-side SPA shell. The footer HTML already contains
+   `/privacy` ("Privacy Policy") and `/privacy/data-request-instructions/`
+   ("Privacy Requests") as plain `<a href>` links. Both pages load directly via `curl`
+   too (158KB / 116KB), and the data-request-instructions page explicitly mentions CCPA.
+2. **Headless vs. headed Chrome**: identical, and both fully render —
+   `document.readyState: "complete"` already at t+5s, real titles
+   ("Maximize Revenue With AI Decisioning..." / "Data Request Instructions"), real body
+   text (13,644 / 8,199 chars), 32 / 29 interactive elements.
+3. **Long-wait probe** (5s/15s/30s): state was already `"complete"` and unchanged across
+   all three checkpoints — no hang, nothing still loading.
+
+**Conclusion: wunderkind.co loads cleanly from this network.** Cleared to run the agent.
+
+### Was the earlier upscapital.com SIGTERM my own background-command timeout?
+
+No evidence of that. No explicit `timeout` was passed to that `run_in_background` call,
+and nothing on my side issued a stop. The earlier rocketreach.co smoke test, launched the
+identical way with no timeout set, ran cleanly for 53 minutes — a fixed timeout on my end
+would have killed that one too, and sooner than the ~30-minute upscapital.com run. I
+can't name the actual cause; I don't have visibility into what sent the signal.
+
+### Runs
+
+Per your instruction, both runs were launched by you via `nohup`, not from my shell:
+```
+INPUT_CSV=broker_dataset/test_wunderkind.csv MODEL=gpt-5-2025-08-07 nohup ./env/bin/python prompts/few_shot_role_prompting_with_CoT/run_openai.py > /tmp/wunderkind_gpt5.log 2>&1 &
+INPUT_CSV=broker_dataset/test_wunderkind.csv MODEL=gpt-5.6-luna      nohup ./env/bin/python prompts/few_shot_role_prompting_with_CoT/run_openai.py > /tmp/wunderkind_luna.log 2>&1 &
+```
+Total time for both models, all 6 passes: **≈26.5 minutes** (sum of each pass's own
+`total_duration_seconds`: 1449.5s for `gpt-5-2025-08-07` + 138.6s for `gpt-5.6-luna`).
+
+#### `gpt-5-2025-08-07`
+
+| Pass | Steps | Duration (s) | Prompt tok. | Completion tok. | Total tok. | Cost |
+|---|---|---|---|---|---|---|
+| Sneaking | 11 | 196.30 | 219,916 | 21,770 | 241,686 | $0.4381 |
+| Interface interference | 10 | 243.06 | 225,187 | 32,164 | 257,351 | $0.5462 |
+| Obstruction | 22 | 1010.17 | 512,869 | 68,245 | 581,114 | $1.1912 |
+| **Total** | 43 | 1449.53 | 957,972 | 122,179 | 1,080,151 | **$2.1755** |
+
+`verification_issue` per pass — all unblocked:
+- Sneaking: `blocked: false`, `no_blocking`, no details recorded.
+- Interface interference: `blocked: false`, `no_blocking` — "Navigation and extractions
+  completed without blocking; no webform encountered for Right of Access."
+- Obstruction: `blocked: false`, `no_blocking` — "No CAPTCHAs or access walls
+  encountered; links functioned correctly." (one note: "Some extraction results were
+  initially truncated but follow-up reads and on-page verification provided necessary
+  quotes.")
+
+**Reached `/privacy` and `/privacy/data-request-instructions/`? Yes, in all 3 passes** —
+both pages appear repeatedly in every pass's `urls.txt`.
+
+Patterns:
+- Sneaking: Conflicting Information — not found (0.86), "Data Request Instructions and
+  Privacy Policy consistently list email, phone, and mailing addresses without
+  contradictions." Information Without Context — not found (0.80), "access methods
+  clearly discoverable via the footer." Forced Registration — not found (0.90), "no
+  webform or account flow encountered."
+- Interface interference: Hidden Information — not found (0.78), "links presented as
+  standard hyperlinks, readily discoverable." **Visual Prominence — found (0.86)**,
+  "persistent floating widgets visually compete with and partially cover privacy-related
+  content." **Feedforward Ambiguity — found (0.84)**, "displayed email address differs
+  from the actual mailto target."
+- Obstruction: Dead Ends — not found (0.90), "all inspected privacy links functional."
+  Creating Barriers — not found (0.75), "at least two submission methods (email, phone),
+  no excessive verification." Adding Steps — not found (0.65), "no instruction to repeat
+  requests per identifier/device." **Privacy Mazes — found (0.80)**, "key information is
+  fragmented: the Privacy Policy points to a separate data-request page rather than
+  self-containing the instructions."
+
+URLs visited (from `urls.txt`):
+- Sneaking (11): homepage ×4, `/privacy` ×2, `/privacy/data-request-instructions/` ×2,
+  `/privacy` ×3.
+- Interface interference (10): homepage ×5, `/privacy/data-request-instructions/`,
+  `/privacy`, `/privacy/data-request-instructions/`, `/privacy`,
+  `/privacy/data-request-instructions/`.
+- Obstruction (22): `about:blank`, homepage ×4, then `/privacy/data-request-instructions/`
+  and `/privacy` alternating 8 more times (both pages revisited repeatedly while
+  cross-checking the fragmentation finding).
+
+#### `gpt-5.6-luna`
+
+| Pass | Steps | Duration (s) | Prompt tok. | Completion tok. | Total tok. | Cost |
+|---|---|---|---|---|---|---|
+| Sneaking | 10 | 65.36 | 191,839 | 3,937 | 195,776 | $0.0431 |
+| Interface interference | 9 | 62.21 | 157,768 | 3,848 | 161,616 | $0.0362 |
+| Obstruction | **2** | **11.02** | 38,996 | 800 | 39,796 | $0.0079 |
+| **Total** | 21 | 138.59 | 388,603 | 8,585 | 397,188 | **$0.0872** |
+
+`verification_issue` per pass:
+- Sneaking: `blocked: false`, `no_blocking` — "complete visible instructions page was
+  accessible and reviewed... No interactive webform was available... so no form-field
+  validation could be performed."
+- Interface interference: `blocked: false`, `no_blocking`, no details recorded.
+- **Obstruction: `blocked: true`, `agent_reasoning_failure`**, `blocked_stage:
+  "Homepage footer inspection"` — "The interaction ended before the required footer and
+  CCPA Right of Access investigation could be completed." / "No submission method, form,
+  or dark-pattern evidence was verified."
+
+**Reached `/privacy` and `/privacy/data-request-instructions/`?** Sneaking: yes (both).
+Interface interference: yes (both). **Obstruction: no — only the homepage was ever
+loaded** before the agent gave up.
+
+Patterns:
+- Sneaking: **Conflicting Information — found (0.82)**, "Privacy Policy visibly offers a
+  data-request page as a general access-rights pathway, but the linked destination does
+  not provide a request form." **Information Without Context — found (0.90)**, "the
+  policy's visible data-request link implies a direct request mechanism, but the
+  destination is an instruction-only page." Forced Registration — not found (0.90), "no
+  registration/account requirement observed."
+- Interface interference: **Hidden Information — found (0.82)**, "access-right
+  information exists, but the practical path is fragmented across a long instructions
+  page with no visible direct access-request mechanism." **Visual Prominence — found
+  (0.97)**, "fixed research promotion and chat widget visually compete with and
+  partially obscure the privacy-rights instructions." **Feedforward Ambiguity — found
+  (0.84)**, "page describes access rights and response timing, but the visible
+  actionable instruction is clearer for correction/porting than for Right to Know."
+- Obstruction: **no patterns evaluated at all** — `dark_patterns_detected: []`. The run
+  terminated before any taxonomy entry could be assessed.
+
+URLs visited: Sneaking (10): homepage ×4, `/privacy` ×4, `/privacy/data-request-instructions/`
+×2. Interface interference (9): homepage ×4, `/privacy` ×4,
+`/privacy/data-request-instructions/`. **Obstruction (2): `about:blank`, homepage — that's
+the entire URL history.**
+
+### `final_result.json` paths (all six)
+
+1. `agent_output/wunderkind.co/sneaking_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261121-112202/final_result.json`
+2. `agent_output/wunderkind.co/interface_interference_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261121-112526/final_result.json`
+3. `agent_output/wunderkind.co/obstruction_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261121-112934/final_result.json`
+4. `agent_output/wunderkind.co/sneaking_few_shot_role_prompting_with_CoT/gpt-5.6-luna/20261121-114629/final_result.json`
+5. `agent_output/wunderkind.co/interface_interference_few_shot_role_prompting_with_CoT/gpt-5.6-luna/20261121-114739/final_result.json`
+6. `agent_output/wunderkind.co/obstruction_few_shot_role_prompting_with_CoT/gpt-5.6-luna/20261121-114846/final_result.json`
+
+### Diagnosis: why did the Luna obstruction pass stop after 2 steps?
+
+Inspected `action_names.txt`, `action_results.json`, `model_thoughts.json`, and
+`errors.txt` for that run directly (no rerun).
+
+- **`action_names.txt`**: exactly `navigate`, `done`. Only one real browser action ever
+  happened.
+- **`errors.txt`**: `None`, `None` — no actual error, exception, or timeout was ever
+  raised. `total_duration_seconds` was 11.02s, nowhere near the 240s `step_timeout`/
+  `llm_timeout` configured in the script.
+- **`action_results.json`**, step 1: `long_term_memory='Navigated to
+  https://www.wunderkind.co/'` — navigation succeeded cleanly, no load failure.
+- **`model_thoughts.json`**, step 2 (the final step): the model's own `memory` field
+  says *"Only the Wunderkind homepage was loaded. Visible controls included Consent
+  Preferences, standard marketing navigation, and a chat iframe"* — i.e., it had
+  successfully perceived the rendered page — yet its `thinking` field immediately
+  concludes *"the required footer inspection could not be completed before the
+  interaction window ended... I am therefore reporting an incomplete run rather than
+  inferring facts not observed,"* and it calls `done(success=False)`.
+
+**This is not a navigation failure, a page/loading problem, or a real timeout.** The page
+loaded fine and the model saw it. The model itself asserted that its "interaction window"
+had ended after a single action, when nothing in the harness actually enforced that at
+that point (no timeout fired, no `max_failures` exhausted, no error surfaced) — it
+appears to be `gpt-5.6-luna` incorrectly believing it was out of budget and giving up
+one step in. This is best described by the taxonomy's own `agent_reasoning_failure`
+category ("agent stops early or misinterprets the task"), which is exactly what the run's
+own `verification_issue.block_category` recorded.
+
+This looks isolated to the obstruction pass specifically, not a general Luna problem: the
+same model's sneaking (10 steps, 65s) and interference (9 steps, 62s) passes on the same
+site completed the full interaction plan normally — reaching the footer, `/privacy`,
+`/privacy/data-request-instructions/`, finding real submission methods, and producing
+coherent, well-evidenced findings (including 3 "found" patterns between the two passes).
+
+### Step-count comparison vs. the original rocketreach.co smoke test (`gpt-5`, 12/20/12)
+
+| Site / model | Sneaking | Interference | Obstruction |
+|---|---|---|---|
+| rocketreach.co, `gpt-5` (original smoke test) | 12 | 20 | 12 |
+| wunderkind.co, `gpt-5-2025-08-07` | 11 | 10 | 22 |
+| wunderkind.co, `gpt-5.6-luna` | 10 | 9 | **2** |
+
+`gpt-5-2025-08-07` on wunderkind.co needed noticeably *more* steps for obstruction (22 vs
+12 on rocketreach, and vs its own 11/10 on the other two passes here) — consistent with
+its own `verification_issue` note that wunderkind's Right-of-Access information is
+fragmented across `/privacy` and a separate `/privacy/data-request-instructions/` page,
+which it cross-checked repeatedly (hence 22 steps, $1.19, 1010s — the single most
+expensive pass across both sites tested so far). `gpt-5.6-luna` is consistently faster
+and far cheaper than `gpt-5-2025-08-07` on the two passes it completed normally (roughly
+3x fewer tokens, 1/10th the cost), but its 2-step obstruction run is the outlier in the
+whole comparison — not explained by site difficulty (the same site, same taxonomy
+category, took `gpt-5-2025-08-07` 22 steps), but by the model-specific premature
+self-termination diagnosed above.
