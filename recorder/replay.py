@@ -87,7 +87,7 @@ def _read_download_bytes(page, errors: List[str]) -> Optional[bytes]:
     fired by that point, so this resolves near-instantly (no risk of
     paying page.goto()'s own full timeout a second time)."""
     try:
-        download = page.wait_for_event("download", timeout=5_000)
+        download = page.wait_for_event("download", timeout=15_000)
         download_path = download.path()
     except Exception as exc:
         errors.append(f"pdf_download: {exc}")
@@ -351,12 +351,23 @@ def _capture_replay_step(
     goto_error: Optional[str] = None
     response = None
     pdf_bytes: Optional[bytes] = None
+    # True only for the download-triggered path -- page.url is PROVABLY
+    # stale in that case (confirmed empirically against vrtcal.com's
+    # real PDFs: a download-aborted navigation never actually commits,
+    # so page.url stays at whatever page preceded it -- a real bug this
+    # flag exists to avoid repeating). For the content-type-detected
+    # path, goto() succeeded normally, so page.url correctly reflects
+    # the final URL (including after a real redirect) and should be
+    # preferred, same as the non-PDF path below already does.
+    pdf_via_download = False
     try:
         response = page.goto(url, wait_until="networkidle", timeout=DEFAULT_GOTO_TIMEOUT_MS)
     except Exception as exc:
         goto_error = f"goto: {exc}"
         if "Download is starting" in str(exc):
             pdf_bytes = _read_download_bytes(page, errors)
+            if pdf_bytes is not None:
+                pdf_via_download = True
 
     if pdf_bytes is None and response is not None:
         try:
@@ -374,10 +385,13 @@ def _capture_replay_step(
         # because the navigation turned into a download -- that's not a
         # real error once we have the bytes anyway, so goto_error is
         # deliberately NOT added to errors in this branch.
-        try:
-            actual_url = page.url if page.url and page.url != "about:blank" else url
-        except Exception:
+        if pdf_via_download:
             actual_url = url
+        else:
+            try:
+                actual_url = page.url if page.url and page.url != "about:blank" else url
+            except Exception:
+                actual_url = url
         pdf_step = _capture_pdf_step(
             pdf_bytes=pdf_bytes,
             step_id=step_id,

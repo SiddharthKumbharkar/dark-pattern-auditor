@@ -15,6 +15,7 @@ from PIL import Image
 
 from config.settings import Config, PrivacyConfig
 from journey.schema_migration import validate_v2
+from recorder.redaction import redact_url
 from recorder.replay import replay_pets_trajectory
 
 PAGE1_HTML = """<!DOCTYPE html>
@@ -320,6 +321,81 @@ def test_replay_pdf_page_with_no_pii_keeps_its_rendered_image():
 
     result = mask_dom_html(build_pdf_pseudo_html(capture), form_fields=[], salt="s")
     assert result.redaction_kinds == []  # confirms the test fixture itself has nothing to redact
+
+
+class _FakeDownload:
+    def __init__(self, path):
+        self._path = path
+
+    def path(self):
+        return self._path
+
+
+class _FakePageForPdfDownload:
+    """Simulates the exact sequence that triggered the real stale-page.url
+    bug on vrtcal.com, without any real wait -- goto() raises immediately
+    (as Chromium's download-abort does), and the download event is
+    already "fired" by the time wait_for_event is called (same as
+    production: _read_download_bytes's own docstring). `url` is set to a
+    PREVIOUS, unrelated page on purpose -- the whole point of this test
+    is to prove the PDF step's own url is never read from page.url."""
+
+    def __init__(self, pdf_path, stale_url):
+        self._pdf_path = pdf_path
+        self.url = stale_url
+
+    def goto(self, url, wait_until=None, timeout=None):
+        raise Exception("Page.goto: Download is starting")
+
+    def wait_for_event(self, event, timeout=None):
+        assert event == "download"
+        return _FakeDownload(self._pdf_path)
+
+
+def test_pdf_step_url_is_not_the_stale_previous_page_url(tmp_path):
+    # Real bug found live-testing vrtcal.com: after a download-aborted
+    # navigation, page.url stays at whatever page preceded it (it does
+    # NOT become "about:blank") -- so a PDF step must take its URL from
+    # the requested url itself, never from page.url. Uses a fake page
+    # (rather than a real browser) so the assertion is deterministic --
+    # the real download-wait is already covered, with real timing, by
+    # test_replay_captures_a_pdf_step_as_text_dom_plus_page_image above;
+    # this test only needs to pin down the actual_url logic itself.
+    import recorder.replay as replay_module
+
+    pdf_path = tmp_path / "policy.pdf"
+    _make_test_pdf(str(pdf_path), ["Nothing sensitive on this page at all."])
+    stale_url = "file:///some/previous/page1.html"
+    fake_page = _FakePageForPdfDownload(str(pdf_path), stale_url)
+
+    raw_dir, screenshots_dir, dom_dir, styles_dir = (
+        str(tmp_path / "raw"), str(tmp_path / "screenshots"),
+        str(tmp_path / "dom"), str(tmp_path / "styles"),
+    )
+    for d in (raw_dir, screenshots_dir, dom_dir, styles_dir):
+        os.makedirs(d)
+
+    step = replay_module._capture_replay_step(
+        page=fake_page,
+        step_id=1,
+        url=pdf_path.as_uri(),
+        source_label="click: policy.pdf",
+        raw_tmp_dir=raw_dir,
+        screenshots_dir=screenshots_dir,
+        dom_dir=dom_dir,
+        computed_styles_dir=styles_dir,
+        field_denylist=[],
+        query_param_denylist=[],
+        masking_salt="test-salt",
+        network=None,
+        exclusion_patterns=[],
+        settle_seconds=0.0,
+        strict=False,
+    )
+
+    assert step["action"]["type"] == "open_pdf"
+    assert step["page_url_redacted"] == redact_url(pdf_path.as_uri(), [])
+    assert step["page_url_redacted"] != redact_url(stale_url, [])
 
 
 # Regression note on a real perf bug found while building this: wrapping
