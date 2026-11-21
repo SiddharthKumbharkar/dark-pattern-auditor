@@ -112,7 +112,154 @@ never followed it with a click on "Submit Request" before calling `done`. This m
 the original artifact's design (the prompt already stops before submission); no change
 was made to that behavior.
 
-## Not run
+## Not run (as of first smoke test)
 
 Per instructions, only one site (rocketreach.co) was run. A second site requires
 explicit user go-ahead before proceeding.
+
+---
+
+## Side-by-side model comparison: upscapital.com (2026-11-21)
+
+Goal: run the L4 config on `upscapital.com` with two models (`gpt-5-2025-08-07` and
+`gpt-5.6-luna`) so a separate tool can later replay the exact URLs visited. Agent logic,
+prompts, taxonomy JSONs, waits, and timeouts were left untouched; only the model
+selection and a `model.txt` marker were added, per the same "minimal, env-var-driven"
+approach as the earlier CHROME_PATH/INPUT_CSV/HEADLESS patch.
+
+### Checks (no meaningful API cost)
+
+1. **`MODEL` env var**: was hardcoded (`MODEL = "gpt-5"`) — not configurable. Patched:
+   ```python
+   MODEL = os.getenv("MODEL", "gpt-5-2025-08-07")
+   ```
+   and added one line in `process_one()`, right after `run_dir` is created, so every run
+   folder gets the exact model ID on disk even if the run later fails:
+   ```python
+   write_text(os.path.join(run_dir, "model.txt"), MODEL)
+   ```
+   2-line diff, nothing else in the file touched (no prompt, taxonomy, wait, or timeout
+   changes).
+2. **`reasoning_effort` / temperature handling**: confirmed by reading
+   `browser_use/llm/openai/chat.py` directly (not by asking the model). `ChatOpenAI`'s
+   `reasoning_models` defaults to `['o4-mini','o3','o3-mini','o1','o1-pro','o3-pro','gpt-5','gpt-5-mini','gpt-5-nano']`,
+   and the check is a case-insensitive **substring** match
+   (`any(str(m).lower() in str(self.model).lower() for m in self.reasoning_models)`).
+   Both `"gpt-5-2025-08-07"` and `"gpt-5.6-luna"` contain `"gpt-5"`, so for both models:
+   `reasoning_effort` stays at its dataclass default `'low'`, and `temperature`/
+   `frequency_penalty` are deleted from the request before it's sent. `run_openai.py`
+   never overrides `reasoning_effort`, so this applied unmodified to both models — no
+   code change was needed or made for this behavior.
+3. **`broker_dataset/test_upscapital.csv`** created: one row, `https://www.upscapital.com`,
+   same two columns as `smoke_test.csv`.
+4. **Model availability** — one tiny `chat.completions.create` call per model, confirmed
+   both resolve on the account: `gpt-5-2025-08-07` echoes back `gpt-5-2025-08-07`;
+   `gpt-5.6-luna` echoes back `gpt-5.6-luna` (an unfamiliar model name, but live and
+   responding on this account — used as-is, nothing substituted).
+
+### Run: `gpt-5-2025-08-07` on upscapital.com
+
+Command: `INPUT_CSV=broker_dataset/test_upscapital.csv MODEL=gpt-5-2025-08-07
+./env/bin/python prompts/few_shot_role_prompting_with_CoT/run_openai.py` (headless,
+default behavior). Started 2026-11-21T04:32:36Z.
+
+**The run did not complete.** The background process received an external SIGTERM
+~9-10 minutes into the 3rd (obstruction) pass and died immediately (last activity
+2026-11-21T05:03:04Z, ≈30m28s total). No sleep/wake event was logged on the machine at
+that time and `caffeinate` was active, so it wasn't the laptop sleeping; the cause of the
+signal is otherwise unknown. No `final_result.json` or failure file was written for the
+obstruction pass — only a partial `conversation_history.json/` directory (14 per-step
+files, last one at 10:33:04 local).
+
+| Pass | Result | Steps | Duration (s) | Prompt tok. | Completion tok. | Total tok. | Cost |
+|---|---|---|---|---|---|---|---|
+| Sneaking | `final_result.json` ✅ (but `is_successful: false`) | 11 | 380.27 | 170,090 | 7,931 | 178,021 | $0.2562 |
+| Interface interference | `final_result.json` ✅ (but `is_successful: false`) | 29 | 989.16 | 484,064 | 27,566 | 511,630 | $0.7109 |
+| Obstruction | **killed mid-run, no result file** | — (reached step 15) | — | — | — | — | — |
+
+Figures are each pass's own `history_summary.json` (independent `TokenCost` instance per
+pass — not cumulative across passes).
+
+**Did it reach the California privacy notice or OneTrust webform? No, in either
+completed pass.** Both self-reported `blocked: true`:
+- Sneaking → `block_category: "navigation_failure"`: "UPS Capital pages (homepage and
+  privacy-notice) repeatedly rendered as blank SPA pages, preventing access to footer,
+  policy text, or DSAR forms."
+- Interface interference → `block_category: "automation_instability"`: same symptom;
+  also tried `/california-privacy-notice`, `/your-california-privacy-rights`,
+  `/sitemap.xml`, `/robots.txt` — all blank.
+
+Neither pass reached `privacyportal.onetrust.com`. With no real page content available,
+the agent fell back to DuckDuckGo/Bing/Google searches for the site (a generic
+browser_use fallback action, not part of the prompt's prescribed interaction plan).
+
+**Dark pattern findings**: with no renderable policy or form, every taxonomy entry was
+marked `"not found"` with low-to-moderate confidence and a rationale citing the blank
+page, e.g.:
+- Sneaking: Conflicting Information (not found, conf 0.55), Information Without Context
+  (not found, conf 0.50), Forced Registration (not found, conf 0.55).
+- Interface interference: Hidden Information (not found, conf 0.20), Visual Prominence
+  (not found, conf 0.20), Feedforward Ambiguity (not found, conf 0.20).
+
+`observed_submission_methods` was empty and `meets_two_method_requirement` was `null` in
+both.
+
+**URLs visited** (from `urls.txt`):
+- Sneaking (11 URLs): `upscapital.com` homepage (x4, with/without `www`/trailing slash),
+  5 DuckDuckGo search-result URLs, `upscapital.com/privacy-notice`.
+- Interface interference (29 URLs): homepage (x3), 10 DuckDuckGo/Bing/Google search
+  URLs, then direct guesses at `/privacy-notice` (several variants),
+  `/california-privacy-notice` (x3), `/your-california-privacy-rights`, `/contact-us`
+  (x3), `/sitemap.xml`, `/robots.txt` — all reported blank.
+
+**`final_result.json` paths** (run folders — screenshots/videos/conversation history are
+alongside each):
+- `agent_output/upscapital.com/sneaking_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261121-100249/final_result.json`
+- `agent_output/upscapital.com/interface_interference_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261121-100915/final_result.json`
+- Obstruction: **no `final_result.json`** —
+  `agent_output/upscapital.com/obstruction_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261121-102549/`
+  contains only `model.txt` and a partial `conversation_history.json/` directory.
+
+### Root-cause investigation (zero API cost — no LLM calls)
+
+Before retrying or running the second model, three direct checks (no agent, no gpt-5
+calls) were run against `https://www.upscapital.com` and
+`https://www.upscapital.com/california-privacy-notice`:
+
+1. **Raw `curl`** (no browser): `HTTP/1.1 200 OK`, clean headers, but a tiny 869-byte
+   Angular SPA shell body (`<upsc-root></upsc-root>`, `<app-redirect></app-redirect>`,
+   loading `main.js`/`runtime.js`/`polyfills.js` from the same origin). The real content
+   only exists after that JS executes client-side — the server itself is not blocking.
+2. **Headless vs. headed Chrome**, same profile/args as the artifact: **identical**
+   result either way — `title` was just the URL path (not a real page title),
+   `outerHTML` length 829 bytes, 0 interactive elements, 0 body text, on both pages. This
+   rules out headless-specific bot-fingerprint detection — a fully visible, real Chrome
+   window got the exact same empty result.
+3. **Long-wait probe** (5s / 15s / 30s after navigation): `document.readyState` stayed
+   stuck at `"interactive"` the entire time (never reached `"complete"`), the
+   `<upsc-root>` element never got populated, body text stayed at 0, and the URL never
+   actually changed despite the `<app-redirect>` placeholder in the markup.
+
+**Conclusion**: this is not headless/bot detection — it reproduces identically in a real,
+visible browser. It looks like the site's own Angular app hangs mid-boot on this network,
+most plausibly on a stalled call to one of the first-party services allowed by its CSP
+(`online-api.upscapital.com`, `online-api-dr.azurewebsites.net`, OneTrust, Tealium,
+etc.). This reproduced across 2 independent agent passes and 3 independent manual probes,
+so it's a repeatable condition from this vantage point, not a fluke. Given the paper's
+runs were from California and this site never got past boot here, it's a plausible
+(though not provable without a California vantage point to compare against)
+location-dependent difference — and a different failure mode than the
+CAPTCHA/geo-notice/bot-detection blocking originally anticipated.
+
+Two throwaway diagnostic scripts were used for this (`diag_headless.py`,
+`diag_longwait.py`), run directly against `browser_use.BrowserSession` with no `Agent`/
+`Controller`/LLM involved. They were written to the OS scratchpad directory, not the
+repo, and are not part of this commit.
+
+### Decision: stop here
+
+Given the site-level hang reproduces independently of the model, the user chose **not**
+to retry the obstruction pass for `gpt-5-2025-08-07` and **not** to run `gpt-5.6-luna` at
+all — both would almost certainly hit the identical hang before any agent reasoning could
+occur, for no additional information. `agent_output/upscapital.com/` is left intact
+(including the killed obstruction run's partial folder) for inspection or a future retry.

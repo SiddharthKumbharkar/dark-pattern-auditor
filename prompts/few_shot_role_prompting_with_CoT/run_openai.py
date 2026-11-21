@@ -29,7 +29,7 @@ HEADLESS = os.getenv("HEADLESS", "true").strip().lower() in ("1", "true", "yes")
 df = pd.read_csv(INPUT_CSV)
 URLS = df["url"].dropna().tolist()
 ROOT_OUT_DIR = "agent_output"
-MODEL = "gpt-5" 
+MODEL = os.getenv("MODEL", "gpt-5-2025-08-07")
 TEMPERATURE = 0
                      
 DP_PROMPT_USER_PATH = "prompts/few_shot_role_prompting_with_CoT/prompt_regulator_role.txt"
@@ -108,6 +108,7 @@ async def process_one(url: str, browser_session: BrowserSession, type: str, mode
     run_dir = ensure_dir(os.path.join(ROOT_OUT_DIR, url_domain, type, model, stamp))
     shots_dir = ensure_dir(os.path.join(run_dir, "screenshots"))
     video_run_dir = ensure_dir(os.path.join(run_dir, "videos"))
+    write_text(os.path.join(run_dir, "model.txt"), MODEL)
 
 
     print("Loading dark pattern task...")
