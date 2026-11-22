@@ -473,6 +473,59 @@ def test_site_episode_dir_disambiguates_by_label_with_two_base_episodes(tmp_path
     assert (domain, "Conflicting Information") not in luna_results
 
 
+def test_replay_episode_dir_disambiguates_by_label_with_a_redone_replay(tmp_path):
+    # Real bug, found running against vrtcal.com (same capture-gap fix
+    # session): re-running `replay-pets` more than once for the SAME
+    # (site_domain, model) -- e.g. redoing a replay after fixing a
+    # capture bug -- legitimately leaves more than one base episode
+    # matching on disk. replay_episode_dir() (unlike _site_episode_dir,
+    # which already took a label param) always returned the first one
+    # by name -- here, the OLDER, buggier attempt -- regardless of
+    # which labelled copy the caller actually built. compare_site.py's
+    # own URL diff silently read the stale episode as a result.
+    from journey.episode_copy import copy_episode_for_label
+    from journey.pets_scorer import replay_episode_dir
+    from recorder.replay import replay_pets_trajectory
+
+    site_dir = tmp_path / "site"
+    site_dir.mkdir()
+    (site_dir / "page1.html").write_text("<html><body>1</body></html>", encoding="utf-8")
+    trajectory = {
+        "per_pass": {"sneaking": {"run_dir": None}, "interface_interference": {"run_dir": None}, "obstruction": {"run_dir": None}},
+        "merged": [{"url": (site_dir / "page1.html").as_uri(), "source_label": None, "source_family": "sneaking"}],
+        "warnings": [],
+    }
+    storage_dir = str(tmp_path / "storage")
+    domain = "redone-site.local"
+
+    first_attempt = replay_pets_trajectory(
+        storage_dir=storage_dir, episode_id="episode_first_attempt", site_domain=domain, sector="other",
+        goal_id="ccpa_right_to_access", goal_description="t", operator="tester", config=Config(),
+        merged_trajectory=trajectory, pets_run_root="/fake", pets_model="gpt-5-2025-08-07",
+        headless=True, settle_seconds=0.0,
+    )
+    second_attempt = replay_pets_trajectory(
+        storage_dir=storage_dir, episode_id="episode_second_attempt", site_domain=domain, sector="other",
+        goal_id="ccpa_right_to_access", goal_description="t", operator="tester", config=Config(),
+        merged_trajectory=trajectory, pets_run_root="/fake", pets_model="gpt-5-2025-08-07",
+        headless=True, settle_seconds=0.0,
+    )
+    assert first_attempt["episode"]["episode_id"] == "episode_first_attempt"
+    assert second_attempt["episode"]["episode_id"] == "episode_second_attempt"
+
+    # Only the SECOND (fixed) attempt ever got judged/labelled -- same as
+    # the real vrtcal.com case.
+    copy_episode_for_label(storage_dir, "episode_second_attempt", "gpt5")
+
+    found = replay_episode_dir(storage_dir, domain, "gpt-5-2025-08-07", label="gpt5")
+    assert os.path.basename(found) == "episode_second_attempt"
+
+    # Without the label, the old (undisambiguated) behavior still
+    # applies -- first match by name wins, documented not fixed.
+    found_without_label = replay_episode_dir(storage_dir, domain, "gpt-5-2025-08-07")
+    assert os.path.basename(found_without_label) == "episode_first_attempt"
+
+
 def test_load_our_mechanical_results_reads_real_computed_output(real_episode):
     episode_dir, storage_dir = real_episode
     episode = load_episode(os.path.join(episode_dir, EPISODE_FILENAME))

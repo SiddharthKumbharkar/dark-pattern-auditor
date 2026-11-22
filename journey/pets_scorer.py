@@ -196,7 +196,7 @@ def _site_episode_dir(
 
 
 def replay_episode_dir(
-    storage_dir: str, site_domain: str, model: str, goal: str = "ccpa_right_to_access"
+    storage_dir: str, site_domain: str, model: str, goal: str = "ccpa_right_to_access", label: Optional[str] = None
 ) -> Optional[str]:
     """The BASE episode directory produced by `replay_pets.py` for
     (site_domain, model) -- compare_site.py's own "ours" URL/pattern
@@ -205,9 +205,20 @@ def replay_episode_dir(
     pilot's convention), more than one replay episode can legitimately
     exist per site -- one per model -- so this also filters on
     episode.replay_source.pets_model, not just site_domain/goal. Skips
-    judge.py's own "__<label>" copies, same reason as _site_episode_dir."""
+    judge.py's own "__<label>" copies, same reason as _site_episode_dir.
+
+    `label`: same disambiguation `_site_episode_dir` already has, for
+    the same reason -- re-running `replay-pets` more than once for the
+    same (site_domain, model) (e.g. while debugging a capture bug, as
+    happened for vrtcal.com) legitimately leaves more than one matching
+    base episode on disk; without this, the first one by name (often
+    the oldest, buggiest attempt) silently wins. Prefers the candidate
+    whose own "__<label>" copy actually exists on disk; falls back to
+    the first match when no candidate has one, or when label is None --
+    unchanged behavior for the already-unambiguous case."""
     if not os.path.isdir(storage_dir):
         return None
+    candidates = []
     for name in sorted(os.listdir(storage_dir)):
         if "__" in name:
             continue
@@ -226,8 +237,15 @@ def replay_episode_dir(
             and meta.get("collection_mode") == "replay"
             and replay_source.get("pets_model") == model
         ):
-            return os.path.join(storage_dir, name)
-    return None
+            candidates.append(name)
+
+    if not candidates:
+        return None
+    if label is not None:
+        for name in candidates:
+            if os.path.isdir(os.path.join(storage_dir, labelled_episode_id(name, label))):
+                return os.path.join(storage_dir, name)
+    return os.path.join(storage_dir, candidates[0])
 
 
 def _iter_our_result_files(storage_dir: str, label: Optional[str], sites: List[str], dirname: str):

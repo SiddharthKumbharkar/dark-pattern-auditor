@@ -170,7 +170,7 @@ def main(argv=None) -> int:
     trajectory = build_merged_trajectory(args.pets_run_root, args.domain, args.model)
     theirs_urls = [entry["url"] for entry in trajectory["merged"]]
 
-    episode_dir = replay_episode_dir(storage_dir, args.domain, args.model)
+    episode_dir = replay_episode_dir(storage_dir, args.domain, args.model, label=args.label)
     if episode_dir is None:
         print(
             f"FAIL: no replay episode found for domain={args.domain!r} model={args.model!r} under {storage_dir} "
