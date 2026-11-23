@@ -330,11 +330,12 @@ def compute_our_coverage(storage_dir: str, label: str, sites: List[str]) -> Dict
     return _coverage_from_result_files(_iter_our_result_files(storage_dir, label, sites, "pets_comparison"), sites)
 
 
-def compute_our_mechanical_coverage(storage_dir: str, sites: List[str]) -> Dict:
+def compute_our_mechanical_coverage(storage_dir: str, sites: List[str], label: Optional[str] = None) -> Dict:
     """Same as compute_our_coverage() but for the mechanical-OR ablation
-    (see load_our_mechanical_results())."""
+    (see load_our_mechanical_results() for why `label` is needed in
+    practice despite the ablation being conceptually model-independent)."""
     return _coverage_from_result_files(
-        _iter_our_result_files(storage_dir, None, sites, "pets_comparison_mechanical"), sites
+        _iter_our_result_files(storage_dir, label, sites, "pets_comparison_mechanical"), sites
     )
 
 
@@ -348,11 +349,25 @@ def load_our_results(storage_dir: str, label: str, sites: List[str]) -> Dict[Tup
     return _load_our(storage_dir, label, sites, "pets_comparison")
 
 
-def load_our_mechanical_results(storage_dir: str, sites: List[str]) -> Dict[Tuple[str, str], Dict]:
-    """The mechanical-OR ablation baseline -- storage/<episode_id>/
-    pets_comparison_mechanical/<family>.json, computed directly from the
-    BASE episode (no model, no --label copy; see build_pets_output.py)."""
-    return _load_our(storage_dir, None, sites, "pets_comparison_mechanical")
+def load_our_mechanical_results(storage_dir: str, sites: List[str], label: Optional[str] = None) -> Dict[Tuple[str, str], Dict]:
+    """The mechanical-OR ablation baseline. Conceptually model-independent
+    (it's computed straight from the base episode's own signals/attribute
+    code-agent results, no LLM call) -- `build_pets_output.py` does write
+    it to storage/<episode_id>/pets_comparison_mechanical/<family>.json
+    with no label, exactly as this function's `label=None` default reads.
+
+    In practice, though, `judge.py` (the path actually used in this
+    project's runbook) computes and writes the SAME mechanical-OR output
+    into the LABELLED copy's own directory --
+    storage/<episode_id>__<label>/pets_comparison_mechanical/<family>.json
+    -- as a side effect of a real `judge` run (see judge.py's own
+    `_write_mechanical_pets_outputs`/`target` var, called on the labelled
+    copy, not the base episode). Calling this with `label=None` after a
+    `judge` run silently finds nothing (a real bug: looked like "the
+    ablation found zero patterns everywhere," which is not what happened
+    -- the file was just never at the path being read). Pass the same
+    `label` used for the `judge` run to find it."""
+    return _load_our(storage_dir, label, sites, "pets_comparison_mechanical")
 
 
 def _iter_their_result_files(agent_output_dir: str, model: str, sites: List[str]):

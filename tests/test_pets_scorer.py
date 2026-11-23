@@ -576,6 +576,39 @@ def test_compute_our_mechanical_coverage_reads_the_base_episode_no_label(real_ep
     assert coverage["sites_with_output"] == 1
 
 
+def test_load_our_mechanical_results_finds_judge_pys_real_write_location(tmp_path, real_episode):
+    # Real bug, found in DIAGNOSIS_4SITES.md: judge.py's own
+    # _write_mechanical_pets_outputs() writes into the LABELLED copy's
+    # directory (storage/<id>__<label>/pets_comparison_mechanical/), not
+    # the base episode -- confirmed by reading judge.py's own `target`
+    # var, which is the labelled copy for the whole judge run. Calling
+    # load_our_mechanical_results()/compute_our_mechanical_coverage() with
+    # label=None (the old default/only option) after a real `judge` run
+    # silently found nothing, at every site, looking exactly like "the
+    # mechanical ablation found zero patterns" when the file was simply
+    # never read from the right place.
+    episode_dir, storage_dir = real_episode
+    episode = load_episode(os.path.join(episode_dir, EPISODE_FILENAME))
+    mechanical = compute_mechanical_pattern_result(episode, "sneaking")
+    labelled_dir = copy_episode_for_label(storage_dir, "episode_scorer_test", "gpt5")
+    out_dir = os.path.join(labelled_dir, "pets_comparison_mechanical")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "sneaking.json"), "w", encoding="utf-8") as f:
+        json.dump(mechanical, f)
+
+    # Without the label: still finds nothing (old, pre-fix behavior --
+    # unchanged on purpose, since build_pets_output.py's own base-episode
+    # path is real too and must keep working with label=None).
+    assert load_our_mechanical_results(storage_dir, ["scorer-test.local"]) == {}
+    assert compute_our_mechanical_coverage(storage_dir, ["scorer-test.local"])["sites_with_output"] == 0
+
+    # With the label: finds it.
+    results = load_our_mechanical_results(storage_dir, ["scorer-test.local"], label="gpt5")
+    assert ("scorer-test.local", "Conflicting Information") in results
+    coverage = compute_our_mechanical_coverage(storage_dir, ["scorer-test.local"], label="gpt5")
+    assert coverage["sites_with_output"] == 1
+
+
 # -- pets_scorer.py CLI, end to end ---------------------------------------
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
