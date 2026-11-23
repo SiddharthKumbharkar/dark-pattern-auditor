@@ -83,10 +83,78 @@ DEFAULT_QUERY_PARAM_DENYLIST = [
 
 PLACEHOLDER_TOKEN = "[TOKEN]"
 
-# A path segment that looks like an opaque, machine-generated identifier
-# (session id, upload token, etc.) rather than meaningful, human-authored
-# URL structure. Heuristic, not a guarantee -- see redact_url's docstring.
-_OPAQUE_PATH_SEGMENT = re.compile(r"^[A-Za-z0-9_-]{20,}$")
+# A single '-'/'_'-delimited part that looks like an ordinary,
+# human-authored English word (2-15 letters, no digits) -- used by
+# _looks_like_readable_slug below to tell a real URL slug apart from an
+# opaque identifier of similar length.
+_WORD_SEGMENT = re.compile(r"^[A-Za-z]{2,15}$")
+
+# A path segment or fragment that's at least 20 chars of
+# letters/digits/-/_ -- the length floor alone used to over-match real,
+# readable slugs (e.g. "data-request-instructions",
+# "california-privacy-notice") as opaque tokens; see
+# _looks_like_opaque_token below, which is what actually decides.
+_LONG_ALNUM_SEGMENT = re.compile(r"^[A-Za-z0-9_-]{20,}$")
+
+# Query-string-style param names inside a URL FRAGMENT that indicate an
+# OAuth-implicit-flow-style credential leak (e.g. "#access_token=...,
+# #id_token=...") -- these are redacted regardless of length/shape,
+# since the whole point is the VALUE is a secret, not that it merely
+# looks opaque.
+_FRAGMENT_TOKEN_PARAM_NAMES = {"access_token", "id_token", "code", "token"}
+
+
+def _looks_like_readable_slug(segment: str) -> bool:
+    """True if `segment` is two or more '-'/'_'-delimited parts and
+    EVERY part looks like an ordinary word (_WORD_SEGMENT) -- e.g.
+    "data-request-instructions" or "california-privacy-notice". A
+    segment with no separator at all is never a "slug" by this
+    definition (that's indistinguishable from a bare opaque identifier
+    using only this check) -- it must actually look like hyphenated/
+    underscored human-authored text to be exempted from redaction."""
+    parts = re.split(r"[-_]", segment)
+    return len(parts) >= 2 and all(_WORD_SEGMENT.match(p) for p in parts)
+
+
+def _looks_like_opaque_token(segment: str) -> bool:
+    """A long (20+ char), identifier-shaped run -- a session id, upload
+    token, base64/hex blob, etc. -- that is NOT a readable,
+    hyphen/underscore-separated slug (see _looks_like_readable_slug).
+
+    Real bug this replaced: the old length-only heuristic
+    (`^[A-Za-z0-9_-]{20,}$`, no slug check at all) redacted real,
+    readable URL slugs like "data-request-instructions" (26 chars) and
+    "california-privacy-notice" (25 chars) to "[TOKEN]" purely for being
+    long, producing spurious mismatches against the PETs artifact's own
+    (never-redacted) URLs in compare_site.py's diff. Heuristic, not a
+    guarantee -- still just a length+shape check, not a dictionary
+    lookup; see redact_url's own docstring."""
+    return bool(_LONG_ALNUM_SEGMENT.match(segment)) and not _looks_like_readable_slug(segment)
+
+
+def _looks_like_token_fragment(fragment: str) -> bool:
+    """True for a URL fragment that should be redacted when STORING a
+    URL (never when navigating to it -- see
+    journey/pets_trajectory.py::normalize_url()'s own docstring for that
+    split): an OAuth-implicit-flow-style "#access_token=..."/"#id_token=
+    ..."/"#code=..." credential leak, or a bare (no "/" structure, so
+    not a hash-route like "#/consumer/123") opaque-looking token. A
+    real, human-readable in-page anchor (e.g.
+    "#Notice-To-California-Residents") or a genuine SPA hash-route
+    (e.g. "#/yP0Jyi4zet/10002") is deliberately left alone -- both are
+    real, useful routing/navigation information, not a secret."""
+    if not fragment:
+        return False
+    if "=" in fragment:
+        try:
+            parsed = parse_qsl(fragment, keep_blank_values=True)
+        except ValueError:
+            parsed = []
+        if any(key.lower() in _FRAGMENT_TOKEN_PARAM_NAMES for key, _ in parsed):
+            return True
+    if "/" not in fragment and _looks_like_opaque_token(fragment):
+        return True
+    return False
 
 
 def should_redact(
@@ -113,11 +181,22 @@ def redact_form_value(
 
 def redact_url(url: str, query_param_denylist: Optional[List[str]] = None) -> str:
     """Redacts a URL before persistence: denylisted query param VALUES are
-    replaced with PLACEHOLDER_TOKEN (the key is kept), path segments that
-    look like opaque/machine-generated identifiers are replaced the same
-    way, and the fragment is always dropped (a common OAuth-implicit-flow
-    token leak vector, e.g. "#access_token=..."). Everything else --
-    non-denylisted query params, ordinary path segments -- is left as-is.
+    replaced with PLACEHOLDER_TOKEN (the key is kept), path segments and
+    the fragment that look like opaque/machine-generated identifiers are
+    replaced the same way. Everything else -- non-denylisted query
+    params, ordinary/readable path segments, a real in-page anchor or
+    SPA hash-route in the fragment -- is left as-is.
+
+    The fragment is no longer *unconditionally* dropped (changed from
+    this function's own prior behavior): only a fragment that looks like
+    an OAuth-implicit-flow credential leak (e.g. "#access_token=...") or
+    a bare opaque token is redacted -- see _looks_like_token_fragment().
+    A real SPA hash-route (e.g. "#/yP0Jyi4zet/10002", zs.com's own BigID
+    consumer-request portal) or a plain in-page anchor (e.g.
+    "#Notice-To-California-Residents") is real, useful navigation
+    information, not a secret, and dropping it unconditionally made
+    page_url_redacted silently point at the wrong (bare, unrouted) page
+    for any hash-routed SPA.
 
     This is a scoped, disclosed heuristic: it does NOT attempt to detect
     sensitive information embedded in ordinary-looking path segments (e.g.
@@ -140,8 +219,10 @@ def redact_url(url: str, query_param_denylist: Optional[List[str]] = None) -> st
     )
 
     redacted_path = "/".join(
-        PLACEHOLDER_TOKEN if _OPAQUE_PATH_SEGMENT.match(segment) else segment
+        PLACEHOLDER_TOKEN if _looks_like_opaque_token(segment) else segment
         for segment in parts.path.split("/")
     )
 
-    return urlunsplit((parts.scheme, parts.netloc, redacted_path, redacted_query, ""))
+    redacted_fragment = PLACEHOLDER_TOKEN if _looks_like_token_fragment(parts.fragment) else parts.fragment
+
+    return urlunsplit((parts.scheme, parts.netloc, redacted_path, redacted_query, redacted_fragment))

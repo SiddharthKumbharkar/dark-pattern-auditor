@@ -72,6 +72,38 @@ REPLAY_USER_AGENT = (
 DEFAULT_SETTLE_SECONDS = 10.0
 DEFAULT_GOTO_TIMEOUT_MS = 30_000
 
+# Phrases a real app-level error boundary / "please enable JavaScript"
+# fallback / 4xx error page tends to contain -- used by
+# _looks_like_error_or_empty_page below. Found on zs.com's own BigID
+# consumer-request portal (real text: "Error ... You need to enable
+# JavaScript to run this app. Where Are You Unexpected error reCAPTCHA").
+# Heuristic, not a guarantee -- see that function's own docstring.
+_ERROR_PAGE_MARKERS = (
+    "enable javascript",
+    "unexpected error",
+    "something went wrong",
+    "page not found",
+    "404 not found",
+    "403 forbidden",
+    "access denied",
+    "you need to enable javascript",
+)
+_MIN_SUBSTANTIVE_PAGE_TEXT_LEN = 40
+
+
+def _looks_like_error_or_empty_page(visible_text: str) -> bool:
+    """True for a near-empty page body, OR one whose text contains a
+    recognizable error-boundary/4xx phrase. Heuristic, not a guarantee
+    -- a real, legitimately short/plain page (e.g. a bare "thank you"
+    confirmation) could in principle trip the length check; this is
+    only ever used to flag a step for human review (replay_mismatch),
+    never to silently drop or alter captured data."""
+    text = (visible_text or "").strip()
+    if len(text) < _MIN_SUBSTANTIVE_PAGE_TEXT_LEN:
+        return True
+    lowered = text.lower()
+    return any(marker in lowered for marker in _ERROR_PAGE_MARKERS)
+
 
 def _append_step_jsonl(path: str, step: Dict) -> None:
     with open(path, "a", encoding="utf-8") as f:
@@ -160,6 +192,23 @@ def replay_pets_trajectory(
     raw_tmp_dir = tempfile.mkdtemp(prefix=f"dpa_replay_raw_{episode_id}_")
 
     merged = merged_trajectory.get("merged") or []
+
+    # Pre-read every pass's own extracted_content.txt once, for the
+    # replay_mismatch check below (see journey/pets_trajectory.py's own
+    # read_extracted_content()/pets_agent_saw_substantive_content()) --
+    # a per-step re-read would just re-read the same handful of files
+    # once per step for no benefit.
+    from journey.pets_trajectory import read_extracted_content
+
+    pets_extracted_content = "\n".join(
+        content
+        for content in (
+            read_extracted_content(pass_data.get("run_dir"))
+            for pass_data in (merged_trajectory.get("per_pass") or {}).values()
+        )
+        if content
+    )
+
     started_at = datetime.now(timezone.utc).isoformat()
     masking_salt = secrets.token_hex(8)
     meta = _EpisodeMeta(
@@ -220,6 +269,7 @@ def replay_pets_trajectory(
                     settle_seconds=settle_seconds,
                     strict=config.privacy.strict,
                     screenshot_full_page=config.capture.screenshot_full_page,
+                    pets_extracted_content=pets_extracted_content,
                 )
                 if step.pop("_masking_issue_found", False):
                     meta.masking_issue_found = True
@@ -292,6 +342,7 @@ def _capture_replay_step(
     settle_seconds: float,
     strict: bool,
     screenshot_full_page: bool = True,
+    pets_extracted_content: str = "",
 ) -> Dict:
     """One step for one URL. Returns a Step-shaped dict plus three
     caller-only bookkeeping keys stripped before writing
@@ -322,6 +373,8 @@ def _capture_replay_step(
         "capture_excluded": False,
         "exclusion_reason": None,
         "pdf_page_screenshot_paths": None,
+        "replay_mismatch": False,
+        "replay_mismatch_reason": None,
     }
 
     excluded, matched_pattern = is_excluded(url, exclusion_patterns)
@@ -449,6 +502,20 @@ def _capture_replay_step(
     except Exception as exc:
         errors.append(f"dom: {exc}")
 
+    if dom_html is not None and pets_extracted_content:
+        from journey.pets_trajectory import pets_agent_saw_substantive_content
+        from signals.dom_text import full_text
+
+        visible_text = full_text(dom_html)
+        if _looks_like_error_or_empty_page(visible_text) and pets_agent_saw_substantive_content(
+            pets_extracted_content, url
+        ):
+            step["replay_mismatch"] = True
+            step["replay_mismatch_reason"] = (
+                "our replay rendered an error/empty page at this URL, but the PETs agent's own "
+                "extracted content for this URL looked substantive"
+            )
+
     redaction_kinds: List[str] = []
     masking_issue_found = False
     strict_abort = False
@@ -564,6 +631,8 @@ def _capture_pdf_step(
         "capture_excluded": False,
         "exclusion_reason": None,
         "pdf_page_screenshot_paths": None,
+        "replay_mismatch": False,
+        "replay_mismatch_reason": None,
     }
 
     errors: List[str] = []

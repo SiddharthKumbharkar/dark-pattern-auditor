@@ -115,10 +115,16 @@ def main(argv=None) -> int:
     excluded = sum(1 for s in episode_doc["steps"] if s["capture_excluded"])
     failed = sum(1 for s in episode_doc["steps"] if s["capture_error"])
     mismatched = sum(1 for s in episode_doc["steps"] if s["capture_error"] and "redirect_mismatch" in s["capture_error"])
+    replay_mismatched = sum(1 for s in episode_doc["steps"] if s.get("replay_mismatch"))
     print(
         f"Done. {len(episode_doc['steps'])}/{len(trajectory['merged'])} captured, "
         f"{excluded} excluded, {failed} with a capture error ({mismatched} redirect mismatch(es))."
     )
+    if replay_mismatched:
+        print(f"  {replay_mismatched} step(s) flagged replay_mismatch -- see each step's own replay_mismatch_reason:")
+        for s in episode_doc["steps"]:
+            if s.get("replay_mismatch"):
+                print(f"    step {s['step_id']}: {s['page_url_redacted']}")
     print(f"episode_id: {episode_id}")
     return 0
 

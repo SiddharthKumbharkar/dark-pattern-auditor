@@ -123,10 +123,35 @@ def test_redact_url_replaces_denylisted_query_param_values_only():
     assert urlsplit(result).path == "/cart"
 
 
-def test_redact_url_strips_fragment():
+def test_redact_url_redacts_a_token_like_fragment():
+    # Changed from this function's own prior behavior (unconditionally
+    # dropping the whole fragment) -- see redact_url's own docstring: an
+    # OAuth-implicit-flow-style "#access_token=..." is still redacted,
+    # but a real SPA hash-route or in-page anchor is no longer collateral
+    # damage (see test_redact_url_keeps_a_real_hash_route_fragment and
+    # test_redact_url_keeps_a_readable_anchor_fragment below).
     result = redact_url("https://api.example.com/track/beacon?uid=42#access_token=abc")
-    assert "#" not in result
+    assert result == "https://api.example.com/track/beacon?uid=42#[TOKEN]"
     assert _query_dict(result)["uid"] == "42"
+
+
+def test_redact_url_keeps_a_real_hash_route_fragment():
+    # Real case: zs.com's own BigID consumer-request portal. Stripping
+    # this made replay navigate to the bare, unrouted app root instead
+    # of the real form.
+    result = redact_url("https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002")
+    assert result == "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002"
+
+
+def test_redact_url_keeps_a_readable_anchor_fragment():
+    # Real case: tunnldata.com's own privacy-policy page anchor.
+    result = redact_url("https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents")
+    assert result == "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents"
+
+
+def test_redact_url_redacts_a_bare_opaque_fragment():
+    result = redact_url("https://example.com/page#aZ9kQ2mN7pX4wR8tL1vC")
+    assert result == "https://example.com/page#[TOKEN]"
 
 
 def test_redact_url_leaves_clean_url_unchanged():
@@ -143,6 +168,31 @@ def test_redact_url_redacts_opaque_looking_path_segments():
     segments = urlsplit(result).path.split("/")
     assert segments[-1] == PLACEHOLDER_TOKEN
     assert segments[1] == "reset-password"
+
+
+def test_redact_url_keeps_a_readable_hyphenated_slug_wunderkind():
+    # Real bug: the old length-only heuristic redacted this real,
+    # readable page slug (26 chars) purely for being long, causing a
+    # spurious compare_site.py mismatch against the PETs artifact's own
+    # (never-redacted) URL for the exact same page.
+    result = redact_url("https://www.wunderkind.co/privacy/data-request-instructions/")
+    assert result == "https://www.wunderkind.co/privacy/data-request-instructions/"
+
+
+def test_redact_url_keeps_a_readable_hyphenated_slug_zs_com():
+    result = redact_url("https://www.zs.com/compliance/california-privacy-notice")
+    assert result == "https://www.zs.com/compliance/california-privacy-notice"
+
+
+def test_redact_url_still_redacts_a_real_base64_looking_id_tunnldata():
+    # Real case: tunnldata.com's own base64-looking request id -- no
+    # hyphens/underscores at all, so it's never mistaken for a readable
+    # slug by _looks_like_readable_slug's own "must have a separator"
+    # rule.
+    result = redact_url("https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k")
+    segments = urlsplit(result).path.split("/")
+    assert segments[-1] == PLACEHOLDER_TOKEN
+    assert "privacy-request" in segments
 
 
 def test_redact_url_custom_denylist_overrides_default():

@@ -19,16 +19,27 @@ strings for the same model (`judge <id> --model gpt-5-2025-08-07 --label
 gpt5`); compare_site.py does not invent a new convention, it just needs
 both of the existing ones.
 
-Known limitation: "ours" URLs come from a step's page_url_redacted,
-which has been through recorder/redaction.py::redact_url() (a 20+-char
-opaque-looking path segment -- a session id, upload token, etc. -- is
-replaced with "[TOKEN]"); "theirs" URLs (journey/pets_trajectory.py)
-are read verbatim from urls.txt, never redacted. A real site whose URL
-legitimately contains such a segment would show a spurious mismatch
-here for a masking reason, not a real "didn't see the same page"
-difference. Not worked around -- redacting "theirs" too would blur the
-distinction between what the PETs artifact actually saw (raw) and what
-we recorded (through our own masking pipeline).
+Known limitation (narrowed): "ours" URLs come from a step's
+page_url_redacted, which has been through recorder/redaction.py::
+redact_url() (a 20+-char opaque-LOOKING path segment or fragment -- a
+session id, upload token, etc. -- is replaced with "[TOKEN]"; a real,
+readable hyphenated slug like "data-request-instructions" is no longer
+caught by this, see redact_url's own docstring); "theirs" URLs
+(journey/pets_trajectory.py) are read verbatim from urls.txt, never
+redacted. A real site whose URL legitimately contains a genuinely
+opaque-looking segment (e.g. tunnldata.com's base64 request id) can
+still show a spurious mismatch here for a masking reason, not a real
+"didn't see the same page" difference -- just a much narrower set of
+URLs than before. Not worked around further -- redacting "theirs" too
+would blur the distinction between what the PETs artifact actually saw
+(raw) and what we recorded (through our own masking pipeline).
+
+The URL diff below also now preserves each URL's own fragment (see
+journey/pets_trajectory.py::normalize_url()'s own docstring) -- a
+hash-routed SPA page our tool and theirs visited with DIFFERENT
+fragments will correctly show up as two distinct URLs here, not one
+"both saw this page" false match (the exact class of bug that hid
+zs.com's own BigID consumer-request mismatch from this report before).
 """
 
 import argparse
@@ -109,6 +120,22 @@ def _print_pattern_table(domain: str, domain_rows: List[Dict], ours: Dict, their
         print(f"{pattern:<32}{theirs_status:<16}{ours_status:<16}{row['label']:<16}")
 
 
+def _print_replay_mismatches(episode: Dict) -> None:
+    """Steps recorder/replay.py flagged as replay_mismatch (our replay
+    rendered an error/empty page at a URL where the PETs agent's own
+    extracted content looked substantive) -- see
+    journey/pets_trajectory.py::pets_agent_saw_substantive_content()'s
+    own docstring on why this is a best-effort flag for human review,
+    not a guarantee."""
+    flagged = [s for s in episode.get("steps") or [] if s.get("replay_mismatch")]
+    if not flagged:
+        return
+    print(f"\n{len(flagged)} step(s) flagged replay_mismatch (see each step's own replay_mismatch_reason):")
+    for step in flagged:
+        print(f"  step {step['step_id']}: {step['page_url_redacted']}")
+        print(f"    {step.get('replay_mismatch_reason')}")
+
+
 def _print_novel_findings_section(episode: Dict, domain: str, model: str, novel_findings_report: Optional[str]) -> None:
     """Section 11.6a's third compare-site section. Without
     --novel-findings-report, prints the grounded candidate list as-is
@@ -182,6 +209,7 @@ def main(argv=None) -> int:
     ours = _ours_url_list(episode)
 
     _print_url_diff(theirs_urls, ours)
+    _print_replay_mismatches(episode)
 
     if args.ground_truth:
         try:

@@ -242,6 +242,14 @@
           "type": ["array", "null"],
           "items": { "type": "string" },
           "description": "One masked page-image path per page, only when this step's URL served application/pdf (action.type == \"open_pdf\") -- recorder/pdf_capture.py. screenshot_masked_path still holds page 1 (the canonical representative) for any consumer that only ever reads that one field generically. Null for every non-PDF step. Added after v2's initial release -- additive, same schema_version:2."
+        },
+        "replay_mismatch": {
+          "type": "boolean",
+          "description": "True when recorder/replay.py's own best-effort check found our replay rendered an error/empty page at this URL while the PETs agent's own extracted_content.txt for this URL looked substantive (see journey/pets_trajectory.py::pets_agent_saw_substantive_content()). A flag for human review, never a guarantee either way. Added after v2's initial release -- additive, same schema_version:2; absent on an episode recorded before this field existed, never implying false for a step that genuinely needs re-checking."
+        },
+        "replay_mismatch_reason": {
+          "type": ["string", "null"],
+          "description": "Human-readable reason when replay_mismatch is true, else null. Added alongside replay_mismatch, same reasoning."
         }
       }
     },

@@ -35,6 +35,7 @@ from journey.pets_scorer import THEIRS_RUN_TYPE_SUFFIX, latest_timestamped_run_d
 
 URLS_FILENAME = "urls.txt"
 MODEL_ACTIONS_FILENAME = "model_actions.json"
+EXTRACTED_CONTENT_FILENAME = "extracted_content.txt"
 
 # Matches a Python repr's own `'href': '...'` fragment inside
 # model_actions.json's string-typed `interacted_element` field -- see
@@ -65,15 +66,17 @@ def read_model_actions(run_dir: str) -> List[Dict]:
         return json.load(f)
 
 
-def normalize_url(url: str) -> Optional[str]:
-    """Strips the #fragment; returns None for about:blank and any
-    chrome:// URL (case-insensitive) -- exactly the two literal rules
-    PLAN_PETS_COMPARISON.md section 11 asks for. Deliberately does NOT
-    normalize www. vs bare domain or a trailing slash (rocketreach.co's
-    own urls.txt opens with "https://www.rocketreach.co" then
-    "https://rocketreach.co/" as its very next line -- collapsing those
-    would be guessing at a redirect relationship the raw data doesn't
-    actually assert)."""
+def _dedupe_key(url: str) -> Optional[str]:
+    """Fragment-STRIPPED key used ONLY to decide whether two URLs are
+    "the same page" for de-duplication and action-label correlation --
+    never returned as a URL to navigate to or display. Returns None for
+    about:blank and any chrome:// URL (case-insensitive) -- the two
+    literal null rules PLAN_PETS_COMPARISON.md section 11 asks for.
+
+    This is deliberately a NARROWER, private concern than
+    normalize_url()'s own public, fragment-PRESERVING meaning below --
+    see that function's docstring for why the two diverged (a real bug
+    found on zs.com's own hash-routed BigID consumer-request portal)."""
     url = (url or "").strip()
     if not url:
         return None
@@ -82,6 +85,95 @@ def normalize_url(url: str) -> Optional[str]:
         return None
     parts = urlsplit(url)
     return urlunsplit((parts.scheme, parts.netloc, parts.path, parts.query, ""))
+
+
+def normalize_url(url: str) -> Optional[str]:
+    """Returns `url` unchanged (modulo a whitespace trim and a
+    urlsplit/urlunsplit round-trip) except for the two literal null
+    rules PLAN_PETS_COMPARISON.md section 11 asks for (about:blank, any
+    chrome:// URL). Deliberately does NOT normalize www. vs bare domain
+    or a trailing slash (rocketreach.co's own urls.txt opens with
+    "https://www.rocketreach.co" then "https://rocketreach.co/" as its
+    very next line -- collapsing those would be guessing at a redirect
+    relationship the raw data doesn't actually assert).
+
+    **No longer strips the #fragment** (changed from this function's
+    own prior behavior -- a real, confirmed bug): a hash-routed SPA's
+    real content lives behind its fragment. zs.com's own BigID
+    consumer-request portal is the case that caught this --
+    `https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002` is the
+    URL the PETs agent actually visited and saw a working request form
+    at; stripping the fragment made our own replay navigate to the bare
+    `.../consumer/` app root with no route at all, which rendered an
+    "Error" page instead. This function's return value is what
+    `recorder/replay.py` navigates to directly AND what
+    `compare_site.py`'s own URL diff compares -- both need the real
+    fragment, the first for correctness, the second so this exact class
+    of mismatch is actually visible in the diff instead of two
+    fragment-different URLs silently collapsing to "the same page."
+
+    Token-like fragments (an OAuth-implicit-flow leak, e.g.
+    "#access_token=...") are deliberately NOT redacted here -- this
+    function's job is producing the real URL to navigate to/compare,
+    never a stored artifact. Redaction only happens at the point a URL
+    is actually written to persistent storage -- see
+    `recorder/redaction.py::redact_url()`, which now applies the same
+    narrowed, slug-aware heuristic to the fragment that it already
+    applies to path segments.
+
+    See `_dedupe_key()` above for the fragment-stripped key this
+    module uses internally for de-duplication/action-label correlation
+    -- a different, narrower concern from this function's own public
+    meaning."""
+    url = (url or "").strip()
+    if not url:
+        return None
+    lowered = url.lower()
+    if lowered == "about:blank" or lowered.startswith("chrome://"):
+        return None
+    parts = urlsplit(url)
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, parts.query, parts.fragment))
+
+
+def read_extracted_content(run_dir: str) -> str:
+    """Raw read of the PETs artifact's own extracted_content.txt for one
+    pass -- used by replay_mismatch detection (recorder/replay.py) to
+    check whether the agent saw substantive content at a URL our own
+    replay rendered as an error/empty page. Empty string (not an
+    exception) when the file doesn't exist -- same "disclosed, not a
+    hard failure" convention _family_run_dir()'s own caller uses."""
+    if not run_dir:
+        return ""
+    path = os.path.join(run_dir, EXTRACTED_CONTENT_FILENAME)
+    if not os.path.isfile(path):
+        return ""
+    with open(path, "r", encoding="utf-8", errors="replace") as f:
+        return f.read()
+
+
+def pets_agent_saw_substantive_content(extracted_content: str, url: str, window: int = 400, min_len: int = 80) -> bool:
+    """True if `url` (or its fragment-stripped form, in case the agent's
+    own commentary quoted it without the fragment) appears verbatim in
+    `extracted_content`, with at least `min_len` non-whitespace
+    characters of text in a `window`-character radius around it.
+    Heuristic, not a guarantee -- extracted_content.txt is unstructured
+    agent commentary, not sectioned per URL, so this is a best-effort
+    "was there SOMETHING here" check, not a precise per-page content
+    diff. Used only to decide whether OUR OWN replay rendering an
+    error/empty page at this URL is worth flagging as a possible
+    capture mismatch (recorder/replay.py), never as ground truth about
+    what the page actually contained."""
+    if not extracted_content or not url:
+        return False
+    idx = extracted_content.find(url)
+    if idx == -1:
+        key = _dedupe_key(url)
+        if key and key != url:
+            idx = extracted_content.find(key)
+    if idx == -1:
+        return False
+    window_text = extracted_content[max(0, idx - window) : idx + window]
+    return len(window_text.strip()) >= min_len
 
 
 def _action_kind(action: Dict) -> Optional[str]:
@@ -117,9 +209,12 @@ def _action_target_url(action: Dict, kind: Optional[str], base_url: Optional[str
 
 def label_urls_for_pass(raw_urls: List[str], model_actions: List[Dict]) -> Dict[str, Optional[str]]:
     """Best-effort action-label correlation for ONE pass -- see module
-    docstring on why this can never be exact. Returns {normalized_url:
-    label_or_None}, one entry per DISTINCT normalized URL in raw_urls
-    (in first-occurrence order). Walks model_actions with a cursor that
+    docstring on why this can never be exact. Returns {dedupe_key:
+    label_or_None} (see _dedupe_key(), fragment-stripped -- a labelled
+    URL's own real fragment, if any, lives in build_merged_trajectory()'s
+    "merged" entries, not in this dict's keys), one entry per DISTINCT
+    dedupe key in raw_urls (in first-occurrence order). Walks model_actions
+    with a cursor that
     only ever moves forward: for each new URL, scans from the cursor for
     the first action whose own target resolves to that URL; if found,
     the cursor advances past it (an action is never matched twice); if
@@ -132,11 +227,11 @@ def label_urls_for_pass(raw_urls: List[str], model_actions: List[Dict]) -> Dict[
     cursor = 0
     base_url: Optional[str] = None
     for raw_url in raw_urls:
-        normalized = normalize_url(raw_url)
-        if normalized is None:
+        dedupe_key = _dedupe_key(raw_url)
+        if dedupe_key is None:
             continue
-        if normalized in labels:
-            base_url = normalized
+        if dedupe_key in labels:
+            base_url = dedupe_key
             continue
 
         label: Optional[str] = None
@@ -145,14 +240,14 @@ def label_urls_for_pass(raw_urls: List[str], model_actions: List[Dict]) -> Dict[
             action = model_actions[scan]
             kind = _action_kind(action)
             target = _action_target_url(action, kind, base_url)
-            if target is not None and normalize_url(target) == normalized:
+            if target is not None and _dedupe_key(target) == dedupe_key:
                 label = "navigate" if kind == "navigate" else f"{kind}: {target}"
                 cursor = scan + 1
                 break
             scan += 1
 
-        labels[normalized] = label
-        base_url = normalized
+        labels[dedupe_key] = label
+        base_url = dedupe_key
     return labels
 
 
@@ -172,9 +267,13 @@ def build_merged_trajectory(pets_run_root: str, domain: str, model: str) -> Dict
     actually gets replayed. `merged` concatenates the 3 passes in
     ASCENDING RUN-DIRECTORY-TIMESTAMP order (the chronological order the
     three independent agent runs actually happened in, not a fixed
-    family order), normalizes each URL, and globally de-duplicates
-    keeping the FIRST occurrence -- the literal "ordered, de-duplicated"
-    list PLAN_PETS_COMPARISON.md section 11 asks for. A family with no
+    family order), de-duplicates globally on each URL's fragment-stripped
+    `_dedupe_key()` (keeping the FIRST occurrence) -- the literal
+    "ordered, de-duplicated" list PLAN_PETS_COMPARISON.md section 11 asks
+    for -- but each surviving entry's own `"url"` is `normalize_url()`'s
+    fragment-PRESERVING form of the real URL it was built from, not the
+    dedupe key itself (see normalize_url()'s own docstring for why this
+    split matters for hash-routed SPAs). A family with no
     resolvable run directory for this (domain, model) gets a `warnings`
     entry and is simply skipped, not a hard failure -- a run that was
     never made for one family shouldn't block replaying the other two."""
@@ -209,13 +308,13 @@ def build_merged_trajectory(pets_run_root: str, domain: str, model: str) -> Dict
     for family in sorted(run_dirs, key=lambda f: os.path.basename(run_dirs[f])):
         pass_data = per_pass[family]
         for raw_url in pass_data["raw_urls"]:
-            normalized = normalize_url(raw_url)
-            if normalized is None or normalized in seen:
+            dedupe_key = _dedupe_key(raw_url)
+            if dedupe_key is None or dedupe_key in seen:
                 continue
-            seen[normalized] = len(merged)
+            seen[dedupe_key] = len(merged)
             merged.append({
-                "url": normalized,
-                "source_label": pass_data["labelled_urls"].get(normalized),
+                "url": normalize_url(raw_url),
+                "source_label": pass_data["labelled_urls"].get(dedupe_key),
                 "source_family": family,
             })
 

@@ -398,6 +398,113 @@ def test_pdf_step_url_is_not_the_stale_previous_page_url(tmp_path):
     assert step["page_url_redacted"] != redact_url(stale_url, [])
 
 
+def test_replay_mismatch_flagged_when_our_page_is_an_error_but_theirs_was_substantive(tmp_path, site_dir):
+    # Real case: zs.com's own BigID consumer-request portal rendered as
+    # an "Error ... You need to enable JavaScript to run this app." page
+    # on our replay, while the PETs agent's own extracted_content.txt for
+    # the exact same URL described a working request form. This
+    # reproduces that shape: a real run_dir with a real
+    # extracted_content.txt mentioning the URL substantively, and a page
+    # fixture whose own text looks like an error boundary.
+    error_html = (
+        "<!DOCTYPE html><html><body>"
+        "Error <script>var x=1;</script> You need to enable JavaScript to run this app."
+        "</body></html>"
+    )
+    error_path = tmp_path / "error_page.html"
+    error_path.write_text(error_html, encoding="utf-8")
+
+    run_dir = tmp_path / "sneaking_run"
+    run_dir.mkdir()
+    (run_dir / "extracted_content.txt").write_text(
+        "Opened the consumer portal at " + error_path.as_uri() + " and found a full access-request "
+        "form with First name, Last name, and Email fields; submitted a test request successfully.",
+        encoding="utf-8",
+    )
+
+    trajectory = {
+        "per_pass": {
+            "sneaking": {"run_dir": str(run_dir), "raw_urls": [], "labelled_urls": {}},
+            "interface_interference": {"run_dir": None, "raw_urls": [], "labelled_urls": {}},
+            "obstruction": {"run_dir": None, "raw_urls": [], "labelled_urls": {}},
+        },
+        "merged": [{"url": error_path.as_uri(), "source_label": None, "source_family": "sneaking"}],
+        "warnings": [],
+    }
+    episode_doc = replay_pets_trajectory(
+        storage_dir=str(tmp_path / "storage"),
+        episode_id="episode_replay_mismatch_test",
+        site_domain="local-test-site",
+        sector="other",
+        goal_id="ccpa_right_to_access",
+        goal_description="Replay test.",
+        operator="test-operator",
+        config=Config(),
+        merged_trajectory=trajectory,
+        pets_run_root="/fake/agent_output",
+        pets_model="gpt-5-2025-08-07",
+        headless=True,
+        settle_seconds=0.0,
+    )
+    step = episode_doc["steps"][0]
+    assert step["replay_mismatch"] is True
+    assert "error/empty page" in step["replay_mismatch_reason"]
+
+
+def test_replay_mismatch_not_flagged_when_pets_agent_saw_nothing_substantive_either(tmp_path, site_dir):
+    # Same error page, but no extracted_content.txt mentions it at all --
+    # must NOT be flagged (nothing to compare against; could just be a
+    # genuinely broken page both tools would see).
+    error_html = (
+        "<!DOCTYPE html><html><body>"
+        "Error <script>var x=1;</script> You need to enable JavaScript to run this app."
+        "</body></html>"
+    )
+    error_path = tmp_path / "error_page.html"
+    error_path.write_text(error_html, encoding="utf-8")
+
+    trajectory = _trajectory([(error_path.as_uri(), None)])  # per_pass run_dirs are the usual fake paths
+    episode_doc = replay_pets_trajectory(
+        storage_dir=str(tmp_path / "storage"),
+        episode_id="episode_replay_mismatch_test_2",
+        site_domain="local-test-site",
+        sector="other",
+        goal_id="ccpa_right_to_access",
+        goal_description="Replay test.",
+        operator="test-operator",
+        config=Config(),
+        merged_trajectory=trajectory,
+        pets_run_root="/fake/agent_output",
+        pets_model="gpt-5-2025-08-07",
+        headless=True,
+        settle_seconds=0.0,
+    )
+    step = episode_doc["steps"][0]
+    assert step["replay_mismatch"] is False
+    assert step["replay_mismatch_reason"] is None
+
+
+def test_replay_mismatch_not_flagged_for_a_normal_page(tmp_path, site_dir):
+    trajectory = _trajectory([((site_dir / "page1.html").as_uri(), None)])
+    episode_doc = replay_pets_trajectory(
+        storage_dir=str(tmp_path / "storage"),
+        episode_id="episode_replay_mismatch_test_3",
+        site_domain="local-test-site",
+        sector="other",
+        goal_id="ccpa_right_to_access",
+        goal_description="Replay test.",
+        operator="test-operator",
+        config=Config(),
+        merged_trajectory=trajectory,
+        pets_run_root="/fake/agent_output",
+        pets_model="gpt-5-2025-08-07",
+        headless=True,
+        settle_seconds=0.0,
+    )
+    step = episode_doc["steps"][0]
+    assert step["replay_mismatch"] is False
+
+
 # Regression note on a real perf bug found while building this: wrapping
 # every goto() in page.expect_download() blocks for that call's own
 # timeout on EVERY normal (non-PDF) page -- confirmed empirically.

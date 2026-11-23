@@ -13,6 +13,8 @@ from journey.pets_trajectory import (
     build_merged_trajectory,
     label_urls_for_pass,
     normalize_url,
+    pets_agent_saw_substantive_content,
+    read_extracted_content,
     read_model_actions,
     read_urls_txt,
 )
@@ -25,8 +27,22 @@ FIXTURE_ROOT = os.path.join(
 # -- normalize_url ------------------------------------------------------
 
 
-def test_strips_fragment():
-    assert normalize_url("https://example.com/privacy#section-2") == "https://example.com/privacy"
+def test_preserves_fragment():
+    # Changed, deliberately, from this function's own prior behavior --
+    # see normalize_url()'s docstring: a hash-routed SPA's real content
+    # lives behind its fragment (zs.com's own BigID consumer-request
+    # portal is the real case that caught this). normalize_url() is what
+    # recorder/replay.py navigates to directly, so it must keep the
+    # fragment; see test_dedupe_key_still_strips_fragment below for the
+    # narrower, private function that still strips it for de-duplication.
+    assert normalize_url("https://example.com/privacy#section-2") == "https://example.com/privacy#section-2"
+
+
+def test_dedupe_key_still_strips_fragment():
+    from journey.pets_trajectory import _dedupe_key
+
+    assert _dedupe_key("https://example.com/privacy#section-2") == "https://example.com/privacy"
+    assert _dedupe_key("about:blank") is None
 
 
 def test_about_blank_is_dropped():
@@ -188,3 +204,92 @@ def test_per_pass_raw_urls_preserve_duplicates_for_transparency():
     sneaking_raw = result["per_pass"]["sneaking"]["raw_urls"]
     assert len(sneaking_raw) == 12  # unfiltered, exactly what's on disk
     assert sneaking_raw.count("https://rocketreach.co/privacy") > 1
+
+
+def test_merged_dedupes_on_fragment_stripped_key_but_keeps_the_real_fragment(tmp_path):
+    # Real bug, found on zs.com's own BigID consumer-request portal
+    # (https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002, visited
+    # repeatedly across all 3 passes, always with this same fragment) --
+    # the merged trajectory must collapse repeated visits to ONE entry
+    # (same as before) but that entry's own "url" must keep the real,
+    # first-seen fragment, not strip it to the bare app root.
+    domain = "fragment-site.example"
+    model = "gpt-5"
+    for family, stamp, urls in [
+        ("sneaking", "20261121-100000", [
+            "https://fragment-site.example/",
+            "https://fragment-site.example/consumer/#/route-a/1",
+            "https://fragment-site.example/consumer/#/route-a/1",
+        ]),
+        ("interface_interference", "20261121-110000", [
+            "https://fragment-site.example/consumer/#/route-a/1",
+        ]),
+        ("obstruction", "20261121-120000", [
+            "https://fragment-site.example/consumer/#/route-b/2",
+        ]),
+    ]:
+        run_dir = tmp_path / domain / f"{family}_few_shot_role_prompting_with_CoT" / model / stamp
+        run_dir.mkdir(parents=True)
+        (run_dir / "urls.txt").write_text("\n".join(urls) + "\n", encoding="utf-8")
+        (run_dir / "model_actions.json").write_text("[]", encoding="utf-8")
+
+    result = build_merged_trajectory(str(tmp_path), domain, model)
+    merged_urls = [entry["url"] for entry in result["merged"]]
+    assert merged_urls == [
+        "https://fragment-site.example/",
+        # First-seen fragment kept, repeated visits (same dedupe key)
+        # collapsed to this one entry -- the later obstruction pass's
+        # different fragment (#/route-b/2) never appears at all, exactly
+        # like a real duplicate-page visit would be dropped pre-fix.
+        "https://fragment-site.example/consumer/#/route-a/1",
+    ]
+
+
+# -- read_extracted_content / pets_agent_saw_substantive_content ----------
+
+
+def test_read_extracted_content_reads_the_file(tmp_path):
+    (tmp_path / "extracted_content.txt").write_text("hello world", encoding="utf-8")
+    assert read_extracted_content(str(tmp_path)) == "hello world"
+
+
+def test_read_extracted_content_missing_file_returns_empty_string(tmp_path):
+    assert read_extracted_content(str(tmp_path)) == ""
+
+
+def test_read_extracted_content_none_run_dir_returns_empty_string():
+    assert read_extracted_content(None) == ""
+
+
+def test_pets_agent_saw_substantive_content_true_for_real_zs_com_shape():
+    # Real shape, lightly trimmed, from zs.com's own
+    # interface_interference pass extracted_content.txt -- confirms the
+    # real BigID URL (with its real fragment) is found and judged
+    # substantive.
+    content = (
+        "- Portal/Tool link text and URL: \"ZS Privacy Request Tool\" — "
+        "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002\n"
+        "- Quote: \"To exercise the rights described above, please submit "
+        "a verifiable consumer request to us by e-mailing us at "
+        "dataprivacy@zs.com.\"\n"
+        "Welcome to the ZS Privacy Center ... Submit"
+    )
+    url = "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002"
+    assert pets_agent_saw_substantive_content(content, url) is True
+
+
+def test_pets_agent_saw_substantive_content_false_when_url_never_mentioned():
+    assert pets_agent_saw_substantive_content("some unrelated commentary here", "https://example.com/x") is False
+
+
+def test_pets_agent_saw_substantive_content_false_for_bare_url_with_no_surrounding_text():
+    content = "https://example.com/x"
+    assert pets_agent_saw_substantive_content(content, "https://example.com/x") is False
+
+
+def test_pets_agent_saw_substantive_content_matches_fragment_stripped_form_too():
+    # The agent's own commentary sometimes quotes a URL without the
+    # fragment it was actually visited with -- still a real match.
+    content = "Opened https://example.com/consumer/ and filled out the full access-request form with name, email, address, and submitted it successfully after review."
+    url = "https://example.com/consumer/#/some-real-route/42"
+    assert pets_agent_saw_substantive_content(content, url) is True
