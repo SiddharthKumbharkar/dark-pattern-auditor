@@ -89,18 +89,35 @@ _ERROR_PAGE_MARKERS = (
     "you need to enable javascript",
 )
 _MIN_SUBSTANTIVE_PAGE_TEXT_LEN = 40
+# The marker-phrase check below is only applied to a page whose text is
+# still this short overall. Real bug, found live-testing zs.com's own
+# BigID portal after the fragment fix (see journey/pets_trajectory.py::
+# normalize_url()'s own docstring): its REAL, fully-rendered form page
+# (5600+ chars, "step 1 of 3", "Welcome to the ZS...") still contains a
+# leftover <noscript>-style "You need to enable JavaScript to run this
+# app." fallback string in its raw HTML -- common SPA boilerplate,
+# present whether or not the app actually mounted. Matching that phrase
+# anywhere, regardless of how much real content surrounds it, flagged
+# a genuinely fixed, working page as replay_mismatch. A real error-
+# boundary page (the pre-fix case this exists to catch) is, in
+# practice, short -- its own text was ~190 chars total.
+_MAX_PAGE_TEXT_LEN_FOR_MARKER_CHECK = 500
 
 
 def _looks_like_error_or_empty_page(visible_text: str) -> bool:
-    """True for a near-empty page body, OR one whose text contains a
-    recognizable error-boundary/4xx phrase. Heuristic, not a guarantee
-    -- a real, legitimately short/plain page (e.g. a bare "thank you"
-    confirmation) could in principle trip the length check; this is
-    only ever used to flag a step for human review (replay_mismatch),
-    never to silently drop or alter captured data."""
+    """True for a near-empty page body, OR a SHORT page whose text
+    contains a recognizable error-boundary/4xx phrase (see
+    _MAX_PAGE_TEXT_LEN_FOR_MARKER_CHECK's own comment on why length-
+    gating the marker check matters). Heuristic, not a guarantee -- a
+    real, legitimately short/plain page (e.g. a bare "thank you"
+    confirmation) could in principle still trip this; this is only
+    ever used to flag a step for human review (replay_mismatch), never
+    to silently drop or alter captured data."""
     text = (visible_text or "").strip()
     if len(text) < _MIN_SUBSTANTIVE_PAGE_TEXT_LEN:
         return True
+    if len(text) > _MAX_PAGE_TEXT_LEN_FOR_MARKER_CHECK:
+        return False
     lowered = text.lower()
     return any(marker in lowered for marker in _ERROR_PAGE_MARKERS)
 

@@ -505,6 +505,57 @@ def test_replay_mismatch_not_flagged_for_a_normal_page(tmp_path, site_dir):
     assert step["replay_mismatch"] is False
 
 
+def test_replay_mismatch_not_flagged_for_a_long_real_page_with_noscript_boilerplate(tmp_path, site_dir):
+    # Real false positive, found live-testing zs.com's own BigID portal
+    # AFTER the fragment fix: the real, fully-rendered form page still
+    # contains a leftover "You need to enable JavaScript to run this
+    # app." <noscript>-style fallback string somewhere in its raw HTML --
+    # common SPA boilerplate, present whether or not the app actually
+    # mounted. A long, substantive page containing it must NOT be
+    # flagged (see _MAX_PAGE_TEXT_LEN_FOR_MARKER_CHECK's own comment).
+    real_page_html = (
+        "<!DOCTYPE html><html><body>"
+        "You need to enable JavaScript to run this app. "
+        + ("Welcome to the real request form. Please fill in your details below. " * 20)
+        + "</body></html>"
+    )
+    real_page_path = tmp_path / "real_page.html"
+    real_page_path.write_text(real_page_html, encoding="utf-8")
+
+    run_dir = tmp_path / "sneaking_run"
+    run_dir.mkdir()
+    (run_dir / "extracted_content.txt").write_text(
+        "Opened " + real_page_path.as_uri() + " and found a full access-request form; submitted a test request.",
+        encoding="utf-8",
+    )
+    trajectory = {
+        "per_pass": {
+            "sneaking": {"run_dir": str(run_dir), "raw_urls": [], "labelled_urls": {}},
+            "interface_interference": {"run_dir": None, "raw_urls": [], "labelled_urls": {}},
+            "obstruction": {"run_dir": None, "raw_urls": [], "labelled_urls": {}},
+        },
+        "merged": [{"url": real_page_path.as_uri(), "source_label": None, "source_family": "sneaking"}],
+        "warnings": [],
+    }
+    episode_doc = replay_pets_trajectory(
+        storage_dir=str(tmp_path / "storage"),
+        episode_id="episode_replay_mismatch_test_4",
+        site_domain="local-test-site",
+        sector="other",
+        goal_id="ccpa_right_to_access",
+        goal_description="Replay test.",
+        operator="test-operator",
+        config=Config(),
+        merged_trajectory=trajectory,
+        pets_run_root="/fake/agent_output",
+        pets_model="gpt-5-2025-08-07",
+        headless=True,
+        settle_seconds=0.0,
+    )
+    step = episode_doc["steps"][0]
+    assert step["replay_mismatch"] is False
+
+
 # Regression note on a real perf bug found while building this: wrapping
 # every goto() in page.expect_download() blocks for that call's own
 # timeout on EVERY normal (non-PDF) page -- confirmed empirically.
