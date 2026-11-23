@@ -6,6 +6,7 @@ path_deviation, friction) build on.
 from signals.dom_text import (
     extract_text_candidates,
     full_text,
+    full_text_excluding_landmarks,
     has_interstitial,
     has_no_interactive_elements,
     has_retention_offer,
@@ -79,6 +80,76 @@ def test_full_text_empty_html_returns_empty_string():
     assert full_text(None) == ""
 
 
+# -- full_text_excluding_landmarks -------------------------------------------
+
+
+def test_full_text_excluding_landmarks_drops_nav_header_footer_tags():
+    html = (
+        "<header>Site Header</header>"
+        "<nav>Home About Contact</nav>"
+        "<main><p>The real article body text.</p></main>"
+        "<footer>Copyright 2026</footer>"
+    )
+    text = full_text_excluding_landmarks(html)
+    assert "The real article body text." in text
+    assert "Site Header" not in text
+    assert "Home About Contact" not in text
+    assert "Copyright 2026" not in text
+
+
+def test_full_text_excluding_landmarks_drops_role_navigation_and_menu():
+    html = (
+        '<div role="navigation">Solutions Technology Resources Company</div>'
+        '<div role="menu">Publisher Monetization Programmatic Demand</div>'
+        "<main><p>The real article body text.</p></main>"
+    )
+    text = full_text_excluding_landmarks(html)
+    assert "The real article body text." in text
+    assert "Solutions Technology Resources Company" not in text
+    assert "Publisher Monetization Programmatic Demand" not in text
+
+
+def test_full_text_excluding_landmarks_keeps_full_text_unchanged():
+    # full_text() itself must NOT be affected -- other callers (e.g.
+    # has_retention_offer, a footer cookie-settings link) may
+    # legitimately need nav/footer content.
+    html = "<nav>Cookie Settings</nav><main><p>Body</p></main>"
+    assert "Cookie Settings" in full_text(html)
+    assert "Cookie Settings" not in full_text_excluding_landmarks(html)
+
+
+def test_full_text_excluding_landmarks_real_vrtcal_contact_us_shape():
+    # Real case: vrtcal.com's own contact-us.php scored a 23.4 reading
+    # grade almost entirely driven by its own nav menu's punctuation-free
+    # labels. This reproduces that shape closely enough to confirm the
+    # fix actually lowers the grade, without needing the live page.
+    import sys
+
+    sys.path.insert(0, ".")
+    from signals.complexity import flesch_kincaid_grade
+
+    nav_html = (
+        "<nav>"
+        "Solutions Publisher Monetization 0-hop maximum net yield for Apps, Web & CTV "
+        "Programmatic Demand DSPs 100% direct clean supply & QPS curation "
+        "Performance Marketing Fully Managed CPA, CPI, CPC, CPM & ROAS "
+        "Technology Decisionr Machine Learning Performance & Direct Ad Server "
+        "Resources Technical Documentation Publisher Reporting API, Prebid & SDK guides "
+        "Company About VRTCAL Santa Barbara HQ & 100% direct mission"
+        "</nav>"
+    )
+    real_sentence = (
+        "Have questions about monetizing Apps, Sites, or CTV Channels, "
+        "or launching a DSP or Performance integration? Our team is ready to help."
+    )
+    html = f"<html><body>{nav_html}<main><p>{real_sentence}</p></main></body></html>"
+
+    grade_with_nav = flesch_kincaid_grade(full_text(html))
+    grade_without_nav = flesch_kincaid_grade(full_text_excluding_landmarks(html))
+    assert grade_with_nav is not None and grade_without_nav is not None
+    assert grade_without_nav < grade_with_nav
+
+
 # -- required_field_count --------------------------------------------------
 
 
@@ -94,6 +165,51 @@ def test_required_field_count_zero_when_no_required_fields():
 
 def test_required_field_count_empty_html():
     assert required_field_count("") == 0
+
+
+def test_required_field_count_recognizes_aria_required():
+    # Real detection gap: tunnldata.com's own real request form marks
+    # requirements via aria-required="true" only, never the literal
+    # `required` attribute -- used to read as 0 required fields.
+    html = '<form><input aria-required="true" name="first_name"><input name="middle_name"></form>'
+    assert required_field_count(html) == 1
+
+
+def test_required_field_count_excludes_anti_spam_fields():
+    html = '<form><input required name="recaptcha-token"><input required name="hs_context"></form>'
+    assert required_field_count(html) == 0
+
+
+def test_required_field_count_excludes_a_marketing_form_real_tunnldata_shape():
+    # Real case: tunnldata.com's own homepage footer newsletter CTA --
+    # required name/email/company fields that are otherwise
+    # indistinguishable from a real request form's own fields, scoped
+    # out ONLY because the form also contains a "subscribe" field.
+    html = """
+    <form id="hs_form_target_footer_cta_">
+      <input required name="firstname">
+      <input required name="lastname">
+      <input required name="email">
+      <input required name="company">
+      <input type="checkbox" name="subscribe_to_tunnl_product_updates_2">
+    </form>
+    """
+    assert required_field_count(html) == 0
+
+
+def test_required_field_count_counts_the_real_request_form_alongside_an_excluded_marketing_form():
+    html = """
+    <form id="hs_form_target_footer_cta_">
+      <input required name="firstname">
+      <input type="checkbox" name="subscribe_to_newsletter">
+    </form>
+    <form id="dsar-request-form">
+      <input aria-required="true" name="first_name">
+      <input aria-required="true" name="last_name">
+      <input aria-required="true" name="email">
+    </form>
+    """
+    assert required_field_count(html) == 3
 
 
 # -- has_interstitial -------------------------------------------------------

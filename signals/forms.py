@@ -38,7 +38,7 @@ from typing import Dict, List, Optional
 
 from bs4 import Tag
 
-from signals.dom_text import css_selector, parse_masked_dom
+from signals.dom_text import css_selector, is_privacy_request_flow_field, parse_masked_dom
 
 # input[type=...] -> PETs FieldType vocabulary. Anything not listed here
 # (an unrecognized/custom input type) falls back to "other", never
@@ -101,6 +101,43 @@ _VERIFICATION_DEMAND_PHRASES = [
     "facial verification",
 ]
 
+# Real false positives found on zs.com and tunnldata.com (PLAN_PETS_
+# COMPARISON.md's forms.py fix writeup): "biometric"/"social security"
+# matched inside a CCPA "categories of personal information we collect"
+# disclosure list (no actual demand being made of the request-submitter
+# at all), and `account_required` matched a NEGATED sentence ("We do
+# NOT ... create a profile about you") and a CONDITIONAL one ("IF you
+# sign up for a Tunnl account..."), neither of which demands anything
+# of anyone. Both _VERIFICATION_DEMAND_PHRASES and
+# _ACCOUNT_REQUIRED_PHRASES are now only matched inside a sentence that
+# (a) also contains demand-context language -- the page is actually
+# asking the reader to DO something to make/verify a request, not just
+# disclosing a data category -- and (b) is not negated or conditionally
+# framed. A bare data-category list structurally lacks (a) already (it
+# never says "submit"/"request"/"verify" at all), so this one rule
+# covers both real cases without a separate category-list detector.
+_SENTENCE_SPLIT_PATTERN = re.compile(r"[.!?]+")
+_DEMAND_CONTEXT_PATTERN = re.compile(r"\b(?:request|submit|verify|verification)\b|in order to process", re.IGNORECASE)
+_NEGATION_PATTERN = re.compile(r"\b(?:not|never|cannot|no|none|nothing|without)\b|n't\b", re.IGNORECASE)
+_CONDITIONAL_PATTERN = re.compile(r"\bif\s+you\b", re.IGNORECASE)
+
+
+def _demand_context_text(full_text: str) -> str:
+    """The subset of `full_text`, re-joined, made up of sentences that
+    plausibly describe an actual demand on the request-submitter: they
+    mention demand-context language (request/submit/verify/"in order to
+    process") and are neither negated nor conditionally framed ("if
+    you..."). See the module-level comment above
+    _VERIFICATION_DEMAND_PHRASES for the real false positives this
+    exists to exclude. Phrase/regex matching against THIS text, instead
+    of the page's raw full_text, is what makes verification_demand_phrases
+    and account_required demand-context-aware."""
+    sentences = _SENTENCE_SPLIT_PATTERN.split(full_text)
+    return " ".join(
+        s for s in sentences
+        if _DEMAND_CONTEXT_PATTERN.search(s) and not _NEGATION_PATTERN.search(s) and not _CONDITIONAL_PATTERN.search(s)
+    )
+
 
 def is_data_entry_field(tag: Tag) -> bool:
     """True if `tag` is itself a real data-entry field (not a submit/
@@ -154,7 +191,7 @@ def _associated_label_text(tag: Tag, soup) -> str:
 
 
 def _requirement_status(tag: Tag, label_text: str) -> str:
-    if tag.has_attr("required"):
+    if tag.has_attr("required") or (tag.get("aria-required") or "").strip().lower() == "true":
         return "required"
     if _REQUIRED_MARK_PATTERN.search(label_text):
         return "required"
@@ -180,6 +217,8 @@ def compute_form_fields(step_id: int, dom_html: str) -> Dict:
         field_type = _field_type(tag)
         if field_type is None:
             continue
+        if not is_privacy_request_flow_field(tag):
+            continue
         label_text = _associated_label_text(tag, soup)
         fields.append({
             "selector": css_selector(tag) or "",
@@ -189,11 +228,13 @@ def compute_form_fields(step_id: int, dom_html: str) -> Dict:
         })
 
     full_text = soup.get_text(" ")
-    account_required = any(p.search(full_text) for p in _ACCOUNT_REQUIRED_PHRASES) or any(
-        (tag.get("type") or "").lower() == "password" for tag in soup.find_all("input")
+    demand_text = _demand_context_text(full_text)
+    account_required = any(p.search(demand_text) for p in _ACCOUNT_REQUIRED_PHRASES) or any(
+        (tag.get("type") or "").lower() == "password" and is_privacy_request_flow_field(tag)
+        for tag in soup.find_all("input")
     )
     verification_demand_phrases = sorted(
-        {phrase for phrase in _VERIFICATION_DEMAND_PHRASES if phrase in full_text.lower()}
+        {phrase for phrase in _VERIFICATION_DEMAND_PHRASES if phrase in demand_text.lower()}
     )
 
     return {

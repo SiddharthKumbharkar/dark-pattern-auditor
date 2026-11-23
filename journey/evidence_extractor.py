@@ -22,7 +22,7 @@ from journey.schema_migration import load_episode, validate_v2
 from signals.claims import extract_claims
 from signals.complexity import compute_complexity_metrics
 from signals.dead_links import compute_dead_links
-from signals.dom_text import extract_text_candidates, full_text
+from signals.dom_text import extract_text_candidates, full_text, full_text_excluding_landmarks
 from signals.forms import compute_form_fields
 from signals.friction import compute_friction_metrics
 from signals.link_affordance import compute_link_affordance
@@ -103,6 +103,7 @@ def extract_evidence(episode_path: str, storage_dir: Optional[str] = None) -> Di
         _read_json_file(_step_artifact_path(episode_dir, step, "computed_styles_path")) for step in steps
     ]
     page_texts = [full_text(html) if html else None for html in dom_htmls]
+    reading_grade_texts = [full_text_excluding_landmarks(html) if html else None for html in dom_htmls]
     computed_styles_by_step_id = {
         step["step_id"]: elements for step, elements in zip(steps, computed_styles) if elements is not None
     }
@@ -128,7 +129,7 @@ def extract_evidence(episode_path: str, storage_dir: Optional[str] = None) -> Di
     path_deviation = compute_path_deviation(steps, dom_htmls)
 
     interactive_counts = [len(elements) if elements is not None else None for elements in computed_styles]
-    complexity_metrics = compute_complexity_metrics(steps, page_texts, interactive_counts)
+    complexity_metrics = compute_complexity_metrics(steps, page_texts, interactive_counts, reading_grade_texts)
 
     stated_vs_actual = find_stated_vs_actual(steps, computed_styles_by_step_id)
 

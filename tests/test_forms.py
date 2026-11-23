@@ -11,6 +11,11 @@ def test_html_required_attribute_detected():
     assert result[0]["field_type"] == "email"
 
 
+def test_aria_required_true_detected_as_required():
+    result = _fields('<input id="email" name="email" type="email" aria-required="true">')
+    assert result[0]["requirement_status"] == "required"
+
+
 def test_asterisk_in_label_for_detected_as_required():
     html = '<label for="name-field">Full name *</label><input id="name-field" name="name" type="text">'
     result = _fields(html)
@@ -83,12 +88,109 @@ def test_recorder_overlay_note_input_is_never_counted_as_a_form_field():
     assert result[0]["field_name"] == "real_field"
 
 
+# -- flow scoping: marketing forms / anti-spam fields excluded --------------
+
+
+def test_anti_spam_fields_excluded_from_fields_list():
+    html = '<input name="g-recaptcha-response" type="textarea"><input name="hs_context" type="hidden"><input name="real" type="text">'
+    result = _fields(html)
+    assert [f["field_name"] for f in result] == ["real"]
+
+
+def test_marketing_form_fields_excluded_real_tunnldata_shape():
+    html = """
+    <form id="hs_form_target_footer_cta_">
+      <input name="firstname" required>
+      <input name="lastname" required>
+      <input name="email" required>
+      <input name="company" required>
+      <input type="checkbox" name="subscribe_to_tunnl_product_updates_2">
+    </form>
+    """
+    assert _fields(html) == []
+
+
+def test_real_request_form_fields_kept_even_with_an_excluded_marketing_form_on_the_same_page():
+    # End-to-end shape of the real tunnldata.com fix: the homepage's
+    # marketing form is excluded, the real DSAR request form's own 7
+    # required fields are kept in full.
+    html = """
+    <form id="hs_form_target_footer_cta_">
+      <input name="firstname" required>
+      <input type="checkbox" name="subscribe_to_newsletter">
+    </form>
+    <form id="dsar-request-form">
+      <input aria-required="true" name="email" type="email">
+      <input aria-required="true" name="first_name" type="text">
+      <input aria-required="true" name="last_name" type="text">
+      <input aria-required="true" name="addr1" type="text">
+      <input aria-required="true" name="city" type="text">
+      <input aria-required="true" name="state" type="text">
+      <input aria-required="true" name="zip" type="text">
+      <input name="addr2" type="text">
+      <input name="phone_num" type="text">
+    </form>
+    """
+    result = _fields(html)
+    required_names = {f["field_name"] for f in result if f["requirement_status"] == "required"}
+    assert required_names == {"email", "first_name", "last_name", "addr1", "city", "state", "zip"}
+    assert len(required_names) == 7
+
+
 # -- account_required -------------------------------------------------------
 
 
 def test_account_required_detected_from_phrase():
-    result = compute_form_fields(1, "<p>Create your account to continue</p>")
+    # Demand-context word ("submit") now required in the same sentence
+    # -- see the module-level false-positive writeup above
+    # _VERIFICATION_DEMAND_PHRASES. A bare "create your account to
+    # continue" with no request/submission context at all is no longer
+    # enough on its own (see
+    # test_account_required_not_detected_without_demand_context below).
+    result = compute_form_fields(1, "<p>Create your account to submit your request.</p>")
     assert result["account_required"] is True
+
+
+def test_account_required_not_detected_without_demand_context():
+    result = compute_form_fields(1, "<p>Create your account to continue.</p>")
+    assert result["account_required"] is False
+
+
+def test_account_required_not_detected_when_negated_real_zs_com_sentence():
+    # Real false positive from zs.com's own privacy notice: "create a
+    # profile" matched inside a sentence that explicitly NEGATES it.
+    html = (
+        "<p>We use technologies that collect data about the use of our Web site "
+        "which do not identify you directly. We do not use IP addresses to identify "
+        "you or to create a profile about you.</p>"
+    )
+    result = compute_form_fields(1, html)
+    assert result["account_required"] is False
+
+
+def test_account_required_not_detected_when_conditional_real_tunnldata_sentence():
+    # Real false positive from tunnldata.com's own privacy policy: a
+    # CONDITIONAL "if you sign up..." describing an optional marketing
+    # account, not a requirement of the request flow.
+    html = (
+        "<p>If you sign up for a Tunnl account, you will provide us with your "
+        "email address, name, company name, and you will create a password.</p>"
+    )
+    result = compute_form_fields(1, html)
+    assert result["account_required"] is False
+
+
+def test_account_required_not_detected_in_a_data_category_list_real_tunnldata_sentence():
+    # Real false positive from tunnldata.com's own CCPA "purposes of
+    # collection" disclosure list -- "Create an Account" as one bullet
+    # among several, not an instruction to the reader.
+    html = (
+        "<p>We will collect the following personal data that you voluntarily "
+        "provide to us for the following purposes: Create an Account. Respond to "
+        "customer service requests.</p>"
+    )
+    result = compute_form_fields(1, html)
+    assert result["account_required"] is False
 
 
 def test_account_required_detected_from_password_field():
@@ -105,13 +207,60 @@ def test_account_required_false_when_absent():
 
 
 def test_verification_demand_phrase_detected():
-    result = compute_form_fields(1, "<p>Please upload a picture of your driver's license.</p>")
+    # Demand-context word ("verify") now required in the same sentence
+    # -- see test_verification_demand_phrase_not_detected_without_demand_context
+    # below for the bare-mention case this is meant to exclude.
+    result = compute_form_fields(1, "<p>To verify your request, please upload a picture of your driver's license.</p>")
     assert "driver's license" in result["verification_demand_phrases"]
 
 
 def test_no_verification_demand_phrases_is_empty_list():
     result = compute_form_fields(1, "<p>Enter your name and email.</p>")
     assert result["verification_demand_phrases"] == []
+
+
+def test_verification_demand_phrase_not_detected_without_demand_context():
+    result = compute_form_fields(1, "<p>Please upload a picture of your driver's license.</p>")
+    assert result["verification_demand_phrases"] == []
+
+
+def test_verification_demand_phrase_not_detected_in_a_data_category_list_real_zs_com_sentence_1():
+    # Real false positive from zs.com's own privacy notice: a GDPR-style
+    # sensitive-data-category disclosure, explicitly asking the reader
+    # NOT to submit this data -- not a verification demand at all.
+    html = (
+        "<p>We generally do not collect personal data relating to ethnic origin or race, "
+        "marital status, political opinions or affiliations, ideological views or activities, "
+        "trade union membership, religious beliefs, physical or mental health, genetic or "
+        "biometric information, sexual orientation, information on social security measures, "
+        "or administrative or criminal proceedings or records. We therefore suggest that you do "
+        "not provide sensitive personal data of this type to us through our Web site.</p>"
+    )
+    result = compute_form_fields(1, html)
+    assert result["verification_demand_phrases"] == []
+
+
+def test_verification_demand_phrase_not_detected_in_a_data_category_list_real_zs_com_sentence_2():
+    # Real false positive from zs.com's own California privacy notice:
+    # a standard CCPA "categories of personal information we collect"
+    # disclosure list.
+    html = (
+        "<p>Protected classification characteristics under California or federal law. "
+        "Commercial information, including records of products or services purchased. "
+        "Biometric information. Internet or other similar network activity, including "
+        "interaction with an Internet Website, application, or advertisement.</p>"
+    )
+    result = compute_form_fields(1, html)
+    assert result["verification_demand_phrases"] == []
+
+
+def test_verification_demand_phrase_still_detected_when_genuinely_demanded():
+    html = (
+        "<p>In order to process your request, we require you to submit a government-issued ID "
+        "to verify your identity.</p>"
+    )
+    result = compute_form_fields(1, html)
+    assert "government-issued id" in result["verification_demand_phrases"]
 
 
 def test_empty_dom_produces_empty_fields_not_an_error():

@@ -79,6 +79,28 @@ def test_compute_complexity_metrics_includes_cancellation_copy_readability():
     assert entry["double_negative_count"] >= 1
 
 
+def test_reading_grade_texts_param_overrides_only_the_flesch_kincaid_input():
+    # negation_count/double_negative_count still come from page_texts
+    # (the gate for which steps get a copy_readability entry at all is
+    # also still page_texts) -- only flesch_kincaid_grade()'s own input
+    # is swapped for reading_grade_texts, per the fix's own scoping.
+    steps = [{"step_id": 1, "action": {"type": "click"}, "timestamp": "2026-01-01T00:00:00+00:00"}]
+    page_texts = ["Are you sure you do not want to not cancel your plan?"]
+    reading_grade_texts = ["Cancel now."]
+    result = compute_complexity_metrics(steps, page_texts, [2], reading_grade_texts)
+    entry = result["copy_readability"][0]
+    assert entry["negation_count"] >= 2  # still from page_texts, unaffected
+    assert entry["flesch_kincaid_grade"] == flesch_kincaid_grade("Cancel now.")
+
+
+def test_reading_grade_texts_omitted_falls_back_to_page_texts():
+    steps = [{"step_id": 1, "action": {"type": "click"}, "timestamp": "2026-01-01T00:00:00+00:00"}]
+    page_texts = ["Are you sure you do not want to not cancel your plan?"]
+    result = compute_complexity_metrics(steps, page_texts, [2])
+    entry = result["copy_readability"][0]
+    assert entry["flesch_kincaid_grade"] == flesch_kincaid_grade(page_texts[0])
+
+
 def test_time_on_step_computed_from_timestamps():
     steps = [
         {"step_id": 1, "action": {"type": "navigate"}, "timestamp": "2026-01-01T00:00:00+00:00"},

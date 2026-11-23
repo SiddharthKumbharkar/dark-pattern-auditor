@@ -79,23 +79,44 @@ def is_consent_or_cancellation_copy(text: str) -> bool:
     return any(kw in lowered for kw in _CONSENT_OR_CANCELLATION_KEYWORDS)
 
 
-def compute_complexity_metrics(steps: List[Dict], page_texts: List[Optional[str]], interactive_counts: List[Optional[int]]) -> Dict:
+def compute_complexity_metrics(
+    steps: List[Dict],
+    page_texts: List[Optional[str]],
+    interactive_counts: List[Optional[int]],
+    reading_grade_texts: Optional[List[Optional[str]]] = None,
+) -> Dict:
     """page_texts and interactive_counts must be the same length as
-    steps, aligned by index."""
+    steps, aligned by index.
+
+    `reading_grade_texts`, when given, must be the same length too, and
+    is used ONLY as the input to flesch_kincaid_grade() itself --
+    `page_texts` still drives the is_consent_or_cancellation_copy() gate
+    and negation_count/double_negative_count unchanged. This is meant to
+    be signals/dom_text.py::full_text_excluding_landmarks()'s output: a
+    page's <nav>/<header>/<footer>/role="navigation"/role="menu" text is
+    punctuation-free UI chrome that distorts words-per-sentence for
+    whatever real prose shares the page -- confirmed on vrtcal.com's own
+    contact-us.php (scored 23.4, almost entirely nav-menu-driven, not a
+    site-specific fluke; see flesch_kincaid_grade()'s own docstring for
+    the narrower, zero-punctuation case it already guarded against).
+    Falls back to `page_texts` when omitted -- a general fix, not a
+    threshold/calibration change, so this stays fully backward
+    compatible for any caller that hasn't adopted it yet."""
     option_counts = [
         {"step_id": step["step_id"], "option_count": count}
         for step, count in zip(steps, interactive_counts)
         if count is not None
     ]
 
+    reading_texts = reading_grade_texts if reading_grade_texts is not None else page_texts
     copy_readability = []
-    for step, text in zip(steps, page_texts):
+    for step, text, reading_text in zip(steps, page_texts, reading_texts):
         if not text or not is_consent_or_cancellation_copy(text):
             continue
         copy_readability.append(
             {
                 "step_id": step["step_id"],
-                "flesch_kincaid_grade": flesch_kincaid_grade(text),
+                "flesch_kincaid_grade": flesch_kincaid_grade(reading_text or text),
                 "negation_count": count_negations(text),
                 "double_negative_count": count_double_negatives(text),
             }

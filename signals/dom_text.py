@@ -46,6 +46,56 @@ _INTERSTITIAL_KEYWORDS = ["modal", "dialog", "popup", "confirm", "overlay"]
 _INTERACTIVE_SELECTOR = 'button, a, input, select, textarea, [role="button"]'
 _RECORDER_OVERLAY_ID = "__dpa_overlay__"
 
+# A field whose own name/id/placeholder marks it as part of a DIFFERENT
+# flow than the privacy-request one -- a marketing/newsletter signup
+# form sharing a page with the real request flow (tunnldata.com's own
+# homepage footer "Subscribe to Tunnl emails..." CTA is the real case:
+# its required fields were otherwise indistinguishable from a real
+# request form's name/email/company fields, and were inflating
+# forms.py's own field list and friction.py's required_field_count).
+_MARKETING_FORM_KEYWORDS = ("subscribe", "newsletter", "product_updates")
+# A hidden anti-spam/bot-detection field -- never a field a real person
+# actually fills in, so it should never count as part of either a
+# marketing form OR the real request flow's own field burden.
+_ANTI_SPAM_FIELD_KEYWORDS = ("recaptcha", "honeypot", "hs_context")
+
+
+def _field_identifier_text(tag) -> str:
+    return " ".join(str(tag.get(attr) or "") for attr in ("name", "id", "placeholder")).lower()
+
+
+def is_anti_spam_field(tag) -> bool:
+    """True for a hidden reCAPTCHA/honeypot/HubSpot-context field --
+    never a real user-facing field, see _ANTI_SPAM_FIELD_KEYWORDS."""
+    return any(kw in _field_identifier_text(tag) for kw in _ANTI_SPAM_FIELD_KEYWORDS)
+
+
+def is_in_marketing_form(tag) -> bool:
+    """True if `tag` shares its nearest enclosing <form> with ANY field
+    (including possibly itself) whose name/id/placeholder matches
+    _MARKETING_FORM_KEYWORDS -- excludes the WHOLE form, not just the
+    one field that happened to match, since a marketing form's other
+    fields (name/email/company) are otherwise indistinguishable from a
+    real request form's own fields. A field with no enclosing <form> at
+    all is never considered "in" a marketing form (nothing to scope it
+    to) -- unchanged, unscoped behavior for that case."""
+    form = tag.find_parent("form")
+    if form is None:
+        return False
+    return any(
+        any(kw in _field_identifier_text(field) for kw in _MARKETING_FORM_KEYWORDS)
+        for field in form.find_all(["input", "select", "textarea"])
+    )
+
+
+def is_privacy_request_flow_field(tag) -> bool:
+    """False for an anti-spam field or any field inside a marketing/
+    newsletter form -- see is_anti_spam_field()/is_in_marketing_form().
+    Used by signals/forms.py::compute_form_fields() and
+    required_field_count() below so both agree on what "a field" means
+    for this goal, instead of one counting content the other excludes."""
+    return not is_anti_spam_field(tag) and not is_in_marketing_form(tag)
+
 
 def _parse_dom(dom_html: str) -> BeautifulSoup:
     """The one parse point every function in this module uses -- see
@@ -119,6 +169,39 @@ def full_text(dom_html: str) -> str:
     return _parse_dom(dom_html).get_text(" ")
 
 
+# Landmark elements that are structurally navigation/menu UI chrome,
+# not article prose -- see full_text_excluding_landmarks() below. Both
+# the tag name and the ARIA role are checked, since a real site marks
+# this either way (a semantic <nav>/<header>/<footer> tag, or a <div
+# role="navigation">/<div role="menu">).
+_LANDMARK_TAGS = ("nav", "header", "footer")
+_LANDMARK_ROLES = ("navigation", "menu")
+
+
+def full_text_excluding_landmarks(dom_html: str) -> str:
+    """Same as full_text(), but with every <nav>/<header>/<footer> (or
+    role="navigation"/role="menu") subtree removed first. A general
+    fix, not site-specific: nav-menu/header/footer text is typically a
+    long run of short, punctuation-free labels ("Home About Contact
+    Privacy & Compliance") that, once mixed into the SAME get_text()
+    string as a page's real prose, massively inflates words-per-sentence
+    for whatever real, period-terminated sentences happen to exist --
+    confirmed on vrtcal.com's own contact-us.php, where this alone
+    dropped flesch_kincaid_grade() from 23.4 to a far more ordinary
+    reading level (see signals/complexity.py::compute_complexity_metrics()'s
+    own `reading_grade_texts` param, which is the only thing this feeds).
+    Intentionally does NOT touch full_text() itself -- other callers
+    (has_retention_offer, is_consent_or_cancellation_copy, the stored
+    "page_text" evidence list) may legitimately need nav/footer content
+    (e.g. a cookie-settings link often lives in the footer)."""
+    soup = _parse_dom(dom_html)
+    for tag in soup.find_all(_LANDMARK_TAGS):
+        tag.decompose()
+    for tag in soup.find_all(attrs={"role": _LANDMARK_ROLES}):
+        tag.decompose()
+    return soup.get_text(" ")
+
+
 def page_title(dom_html: str) -> str:
     """<title> text if present, else the first <h1>'s text, else "" --
     used by llm/payload_builder.py's journey_context block (no Step
@@ -135,8 +218,20 @@ def page_title(dom_html: str) -> str:
 
 
 def required_field_count(dom_html: str) -> int:
+    """Count of required fields that are actually part of the privacy-
+    request flow -- recognizes `aria-required="true"` in addition to
+    the literal HTML `required` attribute (a real detection gap: a real
+    request form marking requirements via aria-required alone used to
+    read as 0 required fields here), and excludes anti-spam fields and
+    any field sharing a <form> with a marketing/newsletter signup (see
+    is_privacy_request_flow_field's own docstring -- tunnldata.com's
+    homepage footer CTA is the real case that caught both of these)."""
     soup = _parse_dom(dom_html)
-    return len(soup.select("input[required], select[required], textarea[required]"))
+    candidates = soup.select(
+        "input[required], select[required], textarea[required], "
+        'input[aria-required="true"], select[aria-required="true"], textarea[aria-required="true"]'
+    )
+    return sum(1 for tag in candidates if is_privacy_request_flow_field(tag))
 
 
 def has_interstitial(dom_html: str) -> bool:
