@@ -64,7 +64,18 @@ _UNSET = object()  # distinct from None -- see generate_from_payload()'s own doc
 class OpenAIBackendError(RuntimeError):
     """The OpenAI API call failed for a reason that isn't a model-side
     refusal -- a non-2xx response after transport retries are exhausted,
-    or malformed JSON surviving the one repair retry."""
+    or malformed JSON surviving the one repair retry.
+
+    `retries` carries the same per-attempt log _post() builds up (see
+    its own docstring) even on total failure, so a caller that catches
+    this can still write a usage.json recording that retries were
+    attempted at all -- without it, a fully-failed call left zero trace
+    anywhere (confirmed: a real vrtcal.com attribute/information_hiding
+    call failed this way with no usage.json at all)."""
+
+    def __init__(self, message: str, retries: Optional[List[Dict]] = None):
+        super().__init__(message)
+        self.retries: List[Dict] = retries or []
 
 
 def _env_float(name: str, default: float) -> float:
@@ -214,34 +225,58 @@ class OpenAIBackend(LLMBackend):
         # .post(url, json=, headers=, timeout=) -> Response. No real
         # network call is made anywhere in this codebase's test suite.
         self._session = session or requests
+        self._last_retries: List[Dict] = []
 
         if not self._api_key:
             raise OpenAIBackendError("OPENAI_API_KEY is not set -- see .env.example.")
 
     def _post(self, body: Dict) -> "requests.Response":
+        """Retries a transient network error or 5xx up to
+        `self._max_retries` TOTAL attempts (default 3 -- i.e. 1 initial
+        try + 2 retries, exponential backoff: 2s then 4s). Every retried
+        attempt (failed, not the eventual success/final failure) is
+        appended to `self._last_retries` as it happens, so a caller can
+        read it off this instance regardless of whether _post() itself
+        ultimately returns a response or raises -- see
+        OpenAIBackendError's own `retries` attribute for the raise path,
+        and generate()'s own use of `self._last_retries` for the success
+        path. Reset at the start of every call, never accumulated across
+        calls."""
         url = f"{self._base_url}/chat/completions"
         headers = {"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json"}
         last_exc: Optional[Exception] = None
+        retries: List[Dict] = []
+        self._last_retries = retries
         for attempt in range(1, self._max_retries + 1):
             try:
                 response = self._session.post(url, json=body, headers=headers, timeout=self._timeout)
             except (requests.ConnectionError, requests.Timeout) as exc:
                 last_exc = exc
                 if attempt < self._max_retries:
-                    time.sleep(DEFAULT_BACKOFF_BASE_SECONDS * (2 ** (attempt - 1)))
+                    wait_seconds = DEFAULT_BACKOFF_BASE_SECONDS * (2 ** (attempt - 1))
+                    retries.append({"attempt": attempt, "error": f"{type(exc).__name__}: {exc}", "waited_seconds": wait_seconds})
+                    time.sleep(wait_seconds)
                     continue
-                raise OpenAIBackendError(f"OpenAI API unreachable after {attempt} attempt(s): {exc}") from exc
+                retries.append({"attempt": attempt, "error": f"{type(exc).__name__}: {exc}", "waited_seconds": None})
+                raise OpenAIBackendError(f"OpenAI API unreachable after {attempt} attempt(s): {exc}", retries=retries) from exc
 
             if response.status_code >= 500:
                 last_exc = OpenAIBackendError(f"OpenAI API returned {response.status_code}")
                 if attempt < self._max_retries:
-                    time.sleep(DEFAULT_BACKOFF_BASE_SECONDS * (2 ** (attempt - 1)))
+                    wait_seconds = DEFAULT_BACKOFF_BASE_SECONDS * (2 ** (attempt - 1))
+                    retries.append({"attempt": attempt, "error": str(last_exc), "waited_seconds": wait_seconds})
+                    time.sleep(wait_seconds)
                     continue
+                retries.append({"attempt": attempt, "error": str(last_exc), "waited_seconds": None})
+                last_exc.retries = retries
                 raise last_exc
 
             return response  # 2xx/4xx: not retried -- caller interprets it (incl. an invalid-key 401)
 
-        raise last_exc or OpenAIBackendError("OpenAI API call failed for an unknown reason")
+        final_exc = last_exc or OpenAIBackendError("OpenAI API call failed for an unknown reason")
+        if isinstance(final_exc, OpenAIBackendError):
+            final_exc.retries = retries
+        raise final_exc
 
     def _parse_response(self, response: "requests.Response") -> Dict:
         try:
@@ -338,6 +373,7 @@ class OpenAIBackend(LLMBackend):
             },
             request_id=parsed.get("id"),
             error=error,
+            retries=self._last_retries,
         )
 
     def generate_from_payload(
@@ -425,17 +461,52 @@ class OpenAIBackend(LLMBackend):
             text += "\n\nImages are attached in this exact order:\n" + "\n".join(listing_lines)
 
         self._model = model
-        result = self.generate(
-            system=_GENERIC_SYSTEM_MESSAGE, text=text, images=images, response_schema=response_schema,
-            max_tokens=max_tokens, reasoning_effort=reasoning_effort, prompt_id=prompt_id,
-        )
+        try:
+            result = self.generate(
+                system=_GENERIC_SYSTEM_MESSAGE, text=text, images=images, response_schema=response_schema,
+                max_tokens=max_tokens, reasoning_effort=reasoning_effort, prompt_id=prompt_id,
+            )
+        except OpenAIBackendError as exc:
+            # Real bug this closes: a call that failed ALL retries never
+            # returned an LLMResult at all, so _write_run_log() below
+            # never ran -- a fully-failed call left ZERO trace in
+            # usage.json, even though retries (see OpenAIBackendError's
+            # own `retries` attribute) genuinely happened. Still re-
+            # raises unchanged -- callers (judge.py's own --max-attempts
+            # retry loop) keep their existing behavior.
+            self._write_run_log(
+                payload_dir, None, max_tokens=max_tokens, reasoning_effort=reasoning_effort,
+                failure_error=str(exc), failure_retries=exc.retries,
+            )
+            raise
         self._write_run_log(payload_dir, result, max_tokens=max_tokens, reasoning_effort=reasoning_effort)
         return result
 
     def _write_run_log(
-        self, payload_dir: str, result: LLMResult, max_tokens: Optional[int], reasoning_effort: Optional[str]
+        self,
+        payload_dir: str,
+        result: Optional[LLMResult],
+        max_tokens: Optional[int],
+        reasoning_effort: Optional[str],
+        failure_error: Optional[str] = None,
+        failure_retries: Optional[List[Dict]] = None,
     ) -> None:
         from llm.api_client import USAGE_LOG_FILENAME  # same filename as every other backend, OpenAI-shaped contents
+
+        if result is None:
+            # The call never produced a response at all (every retry
+            # exhausted) -- usage/tokens are genuinely unknown, but the
+            # retry history itself is real and worth recording.
+            log = {
+                "backend": "openai",
+                "model": self._model,
+                "ok": False,
+                "error": failure_error,
+                "retries": failure_retries or [],
+            }
+            with open(os.path.join(payload_dir, USAGE_LOG_FILENAME), "w", encoding="utf-8") as f:
+                json.dump(log, f, indent=2)
+            return
 
         prompt_tokens = result.usage.get("prompt_tokens", 0)
         completion_tokens = result.usage.get("completion_tokens", 0)
@@ -456,6 +527,7 @@ class OpenAIBackend(LLMBackend):
             "ok": result.ok,
             "error": result.error,
             "estimated_cost_usd": estimated_cost_usd(result.model, prompt_tokens, completion_tokens),
+            "retries": result.retries,
         }
         with open(os.path.join(payload_dir, USAGE_LOG_FILENAME), "w", encoding="utf-8") as f:
             json.dump(log, f, indent=2)

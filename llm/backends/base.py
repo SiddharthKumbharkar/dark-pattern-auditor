@@ -33,6 +33,14 @@ class LLMResult:
     latency_ms: Optional[float] = None
     request_id: Optional[str] = None
     error: Optional[str] = None
+    # [{"attempt": int, "error": str, "waited_seconds": float|None}] for
+    # each transient network/5xx retry the backend made before this
+    # result was produced -- empty when the call succeeded on its first
+    # attempt. Only OpenAIBackend populates this today (see its own
+    # _post()); every other backend leaves it at the default empty list,
+    # which is deliberately harmless (nothing reads this expecting a
+    # guaranteed non-empty value).
+    retries: List[Dict] = field(default_factory=list)
 
 
 class LLMBackend(ABC):

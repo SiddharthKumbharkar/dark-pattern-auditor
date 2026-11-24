@@ -188,6 +188,52 @@ def test_4xx_is_never_retried_and_raises_with_api_error_message():
     assert len(session.calls) == 1
 
 
+def test_default_max_retries_is_one_initial_try_plus_two_retries():
+    from llm.backends.openai_backend import DEFAULT_MAX_RETRIES
+
+    assert DEFAULT_MAX_RETRIES == 3  # 1 initial attempt + 2 retries
+
+
+def test_successful_call_with_no_retries_has_empty_retries_list(monkeypatch):
+    monkeypatch.setattr("llm.backends.openai_backend.DEFAULT_BACKOFF_BASE_SECONDS", 0)
+    session = _FakeSession([_FakeResponse(json_body=_ok_body())])
+    backend = _backend(session, max_retries=3)
+    result = backend.generate(system=None, text="x", images=[], response_schema=None)
+    assert result.retries == []
+
+
+def test_successful_call_after_one_retry_logs_the_retry(monkeypatch):
+    monkeypatch.setattr("llm.backends.openai_backend.DEFAULT_BACKOFF_BASE_SECONDS", 0)
+    session = _FakeSession([requests.Timeout("connection reset"), _FakeResponse(json_body=_ok_body())])
+    backend = _backend(session, max_retries=3)
+    result = backend.generate(system=None, text="x", images=[], response_schema=None)
+    assert len(result.retries) == 1
+    assert result.retries[0]["attempt"] == 1
+    assert "connection reset" in result.retries[0]["error"]
+    assert result.retries[0]["waited_seconds"] is not None
+
+
+def test_total_failure_exception_carries_the_full_retry_log(monkeypatch):
+    monkeypatch.setattr("llm.backends.openai_backend.DEFAULT_BACKOFF_BASE_SECONDS", 0)
+    session = _FakeSession([requests.Timeout("t1"), requests.Timeout("t2"), requests.Timeout("t3")])
+    backend = _backend(session, max_retries=3)
+    with pytest.raises(OpenAIBackendError) as exc_info:
+        backend.generate(system=None, text="x", images=[], response_schema=None)
+    assert len(exc_info.value.retries) == 3
+    assert [r["attempt"] for r in exc_info.value.retries] == [1, 2, 3]
+    assert exc_info.value.retries[0]["waited_seconds"] is not None  # retried, so it waited
+    assert exc_info.value.retries[-1]["waited_seconds"] is None  # final attempt, never retried again
+
+
+def test_5xx_total_failure_also_carries_the_retry_log(monkeypatch):
+    monkeypatch.setattr("llm.backends.openai_backend.DEFAULT_BACKOFF_BASE_SECONDS", 0)
+    session = _FakeSession([_FakeResponse(status_code=502), _FakeResponse(status_code=503, json_body={"error": {"message": "unavailable"}})])
+    backend = _backend(session, max_retries=2)
+    with pytest.raises(OpenAIBackendError) as exc_info:
+        backend.generate(system=None, text="x", images=[], response_schema=None)
+    assert len(exc_info.value.retries) == 2
+
+
 # -- cost estimate ------------------------------------------------------------
 
 
@@ -304,6 +350,38 @@ def test_generate_from_payload_writes_usage_json(payload_dir):
     assert logged["max_completion_tokens"] == 20000
     assert logged["reasoning_effort"] == "low"
     assert logged["estimated_cost_usd"] == pytest.approx(1000 * 0.20 / 1_000_000 + 50 * 1.20 / 1_000_000)
+    assert logged["retries"] == []
+
+
+def test_generate_from_payload_usage_json_includes_retries_on_eventual_success(payload_dir, monkeypatch):
+    monkeypatch.setattr("llm.backends.openai_backend.DEFAULT_BACKOFF_BASE_SECONDS", 0)
+    session = _FakeSession([requests.Timeout("flaky"), _FakeResponse(json_body=_ok_body(output_json={"attribute": "asymmetry", "verdict": "no"}))])
+    backend = _backend(session)
+    backend.generate_from_payload(payload_dir, model="gpt-5.6-luna")
+
+    logged = json.load(open(os.path.join(payload_dir, "usage.json"), encoding="utf-8"))
+    assert len(logged["retries"]) == 1
+    assert "flaky" in logged["retries"][0]["error"]
+
+
+def test_generate_from_payload_writes_usage_json_even_on_total_failure(payload_dir, monkeypatch):
+    # Real bug this closes: before, a call that failed every retry never
+    # produced an LLMResult, so usage.json was never written at all --
+    # confirmed happening live on a real vrtcal.com attribute/
+    # information_hiding call (OpenAI API read-timeout, 3/3 attempts).
+    monkeypatch.setattr("llm.backends.openai_backend.DEFAULT_BACKOFF_BASE_SECONDS", 0)
+    session = _FakeSession([requests.Timeout("t1"), requests.Timeout("t2"), requests.Timeout("t3")])
+    backend = _backend(session, max_retries=3)
+
+    with pytest.raises(OpenAIBackendError):
+        backend.generate_from_payload(payload_dir, model="gpt-5.6-luna")
+
+    usage_path = os.path.join(payload_dir, "usage.json")
+    assert os.path.isfile(usage_path)
+    logged = json.load(open(usage_path, encoding="utf-8"))
+    assert logged["ok"] is False
+    assert "unreachable" in logged["error"]
+    assert len(logged["retries"]) == 3
 
 
 # -- fix 1: reasoning config parity with the PETs artifact's own ChatOpenAI --
