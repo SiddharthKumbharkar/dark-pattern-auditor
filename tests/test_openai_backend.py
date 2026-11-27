@@ -341,6 +341,20 @@ def test_reasoning_effort_included_when_explicitly_passed():
     assert session.calls[0]["json"]["reasoning_effort"] == "minimal"
 
 
+def test_prompt_cache_key_omitted_from_body_by_default():
+    session = _FakeSession([_FakeResponse(json_body=_ok_body())])
+    backend = _backend(session)
+    backend.generate(system=None, text="x", images=[], response_schema=None)
+    assert "prompt_cache_key" not in session.calls[0]["json"]
+
+
+def test_prompt_cache_key_included_when_explicitly_passed():
+    session = _FakeSession([_FakeResponse(json_body=_ok_body())])
+    backend = _backend(session)
+    backend.generate(system=None, text="x", images=[], response_schema=None, prompt_cache_key="episode_123")
+    assert session.calls[0]["json"]["prompt_cache_key"] == "episode_123"
+
+
 # -- generate_from_payload: reads payload_dir, tiles, writes usage.json ------
 
 
@@ -381,6 +395,35 @@ def test_generate_from_payload_labels_tiles_and_overrides_model(payload_dir):
     user_content = call["json"]["messages"][1]["content"]
     image_blocks = [b for b in user_content if b["type"] == "image_url"]
     assert len(image_blocks) >= 3  # 1 untiled + at least 2 tiles for the tall one
+
+
+def test_generate_from_payload_sends_prompt_cache_key_from_manifest_episode_id(payload_dir):
+    # Real finding, running judge_v2 against sharethrough.com/steppingblocks.com:
+    # cached_tokens was 0 on every one of 16 pets_pattern calls despite a
+    # confirmed byte-identical shared prompt.txt prefix, because OpenAI's
+    # automatic caching is load-balanced across replicas and needs this
+    # hint to route repeat calls for the same episode to the same one.
+    session = _FakeSession([_FakeResponse(json_body=_ok_body(output_json={"attribute": "asymmetry", "verdict": "no"}))])
+    backend = _backend(session)
+    backend.generate_from_payload(payload_dir, model="gpt-5.6-luna")
+    assert session.calls[0]["json"]["prompt_cache_key"] == "ep1"  # manifest.json's own episode_id
+
+    usage = json.load(open(os.path.join(payload_dir, "usage.json"), encoding="utf-8"))
+    assert usage["prompt_cache_key"] == "ep1"
+
+
+def test_generate_from_payload_omits_prompt_cache_key_when_manifest_has_no_episode_id(tmp_path):
+    d = tmp_path / "payload" / "ep2" / "coordinator"
+    (d / "screenshots").mkdir(parents=True)
+    (d / "prompt.txt").write_text("Judge.", encoding="utf-8")
+    (d / "evidence_summary.json").write_text("{}", encoding="utf-8")
+    (d / "response_schema.json").write_text(json.dumps({"type": "object"}), encoding="utf-8")
+    (d / "manifest.json").write_text(json.dumps({"role": "coordinator"}), encoding="utf-8")
+
+    session = _FakeSession([_FakeResponse(json_body=_ok_body(output_json={"pattern_combinations": []}))])
+    backend = _backend(session)
+    backend.generate_from_payload(str(d), model="gpt-5.6-luna")
+    assert "prompt_cache_key" not in session.calls[0]["json"]
 
 
 def test_generate_from_payload_reasoning_effort_can_be_overridden_to_none(payload_dir):

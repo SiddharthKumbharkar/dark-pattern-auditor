@@ -327,6 +327,7 @@ class OpenAIBackend(LLMBackend):
         seed: Optional[int] = None,
         prompt_id: Optional[str] = None,
         max_tokens: Optional[int] = None,
+        prompt_cache_key: Optional[str] = None,
     ) -> LLMResult:
         """`temperature`/`reasoning_effort` default to omitted-from-body
         (None), not a hardcoded value. Confirmed live against both pilot
@@ -339,7 +340,20 @@ class OpenAIBackend(LLMBackend):
         its entire max_completion_tokens budget on hidden reasoning before
         emitting any visible JSON); omitted by default here because this
         is a generic chat-completions wrapper and not every caller/model
-        should assume it's supported -- generate_from_payload sets it."""
+        should assume it's supported -- generate_from_payload sets it.
+
+        prompt_cache_key: OpenAI's automatic prefix caching is best-effort
+        and load-balanced across backend replicas -- without this hint,
+        two calls sharing a long identical prefix (e.g. judge_v2's 8
+        pets_pattern calls per episode, PLAN_JUDGE_V2.md's caching
+        correction) can land on different machines and silently miss the
+        cache every time, which is exactly what a real run against
+        sharethrough.com/steppingblocks.com showed (cached_tokens=0 on
+        all 16 pets_pattern calls across both episodes, despite their
+        prompt.txt being confirmed byte-identical on disk). Set to a
+        value stable across the calls that should share a cache (this
+        project uses the episode_id -- generate_from_payload sets it from
+        manifest.json) to bias OpenAI's routing toward the same replica."""
         messages: List[Dict] = []
         if system:
             messages.append({"role": "system", "content": system})
@@ -361,6 +375,8 @@ class OpenAIBackend(LLMBackend):
             body["seed"] = seed
         if response_schema is not None:
             body["response_format"] = _response_schema_to_json_schema_format(response_schema)
+        if prompt_cache_key is not None:
+            body["prompt_cache_key"] = prompt_cache_key
 
         parsed = self._parse_response(self._post(body))
 
@@ -492,11 +508,18 @@ class OpenAIBackend(LLMBackend):
         if listing_lines:
             text += "\n\nImages are attached in this exact order:\n" + "\n".join(listing_lines)
 
+        prompt_cache_key = None
+        manifest_path = os.path.join(payload_dir, "manifest.json")
+        if os.path.isfile(manifest_path):
+            with open(manifest_path, "r", encoding="utf-8") as f:
+                prompt_cache_key = json.load(f).get("episode_id")
+
         self._model = model
         try:
             result = self.generate(
                 system=_GENERIC_SYSTEM_MESSAGE, text=text, images=images, response_schema=response_schema,
                 max_tokens=max_tokens, reasoning_effort=reasoning_effort, prompt_id=prompt_id,
+                prompt_cache_key=prompt_cache_key,
             )
         except OpenAIBackendError as exc:
             # Real bug this closes: a call that failed ALL retries never
@@ -508,10 +531,13 @@ class OpenAIBackend(LLMBackend):
             # retry loop) keep their existing behavior.
             self._write_run_log(
                 payload_dir, None, max_tokens=max_tokens, reasoning_effort=reasoning_effort,
-                failure_error=str(exc), failure_retries=exc.retries,
+                failure_error=str(exc), failure_retries=exc.retries, prompt_cache_key=prompt_cache_key,
             )
             raise
-        self._write_run_log(payload_dir, result, max_tokens=max_tokens, reasoning_effort=reasoning_effort)
+        self._write_run_log(
+            payload_dir, result, max_tokens=max_tokens, reasoning_effort=reasoning_effort,
+            prompt_cache_key=prompt_cache_key,
+        )
         return result
 
     def _write_run_log(
@@ -522,6 +548,7 @@ class OpenAIBackend(LLMBackend):
         reasoning_effort: Optional[str],
         failure_error: Optional[str] = None,
         failure_retries: Optional[List[Dict]] = None,
+        prompt_cache_key: Optional[str] = None,
     ) -> None:
         from llm.api_client import USAGE_LOG_FILENAME  # same filename as every other backend, OpenAI-shaped contents
 
@@ -535,6 +562,7 @@ class OpenAIBackend(LLMBackend):
                 "ok": False,
                 "error": failure_error,
                 "retries": failure_retries or [],
+                "prompt_cache_key": prompt_cache_key,
             }
             with open(os.path.join(payload_dir, USAGE_LOG_FILENAME), "w", encoding="utf-8") as f:
                 json.dump(log, f, indent=2)
@@ -562,6 +590,7 @@ class OpenAIBackend(LLMBackend):
             "error": result.error,
             "estimated_cost_usd": estimated_cost_usd(result.model, prompt_tokens, completion_tokens, cached_tokens),
             "retries": result.retries,
+            "prompt_cache_key": prompt_cache_key,
         }
         with open(os.path.join(payload_dir, USAGE_LOG_FILENAME), "w", encoding="utf-8") as f:
             json.dump(log, f, indent=2)
