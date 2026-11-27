@@ -28,9 +28,11 @@ from journey.pets_scorer import (
     ScorerError,
     compute_our_coverage,
     compute_our_mechanical_coverage,
+    compute_our_pattern_coverage,
     compute_their_coverage,
     ground_truth_sites,
     load_our_mechanical_results,
+    load_our_pattern_results,
     load_our_results,
     load_ground_truth,
     load_their_results,
@@ -393,6 +395,34 @@ def _ingest_fake_pets_response(episode_dir, storage_dir, payload_root, family, s
     )
 
 
+def _ingest_fake_pets_pattern_response(episode_dir, storage_dir, payload_root, pattern, status):
+    from journey.pets_mapping_builder import ingest_pets_pattern_response
+
+    episode = load_episode(os.path.join(episode_dir, EPISODE_FILENAME))
+    real_url = episode["steps"][0]["page_url_redacted"]
+    response = {
+        "dark_patterns_detected": [
+            {
+                "pattern_name": pattern, "status": status,
+                "evidence": [{"page_url": real_url, "evidence_type": "ui_behavior", "raw_snippet": None,
+                              "observed_ui_text": "x", "action_taken": "x", "dynamic_outcome": "x", "example_name": None}],
+                "short_rationale": "x", "matching_confidence": 0.8,
+            }
+        ],
+        "verification_issue": {"blocked": False, "block_category": "no_blocking", "blocker_message": None,
+                                "blocked_stage": None, "static_html_checked": None, "static_html_findings": None, "details": None},
+    }
+    response_path = os.path.join(episode_dir, f"_fake_pets_pattern_response_{pattern}.json")
+    with open(response_path, "w", encoding="utf-8") as f:
+        json.dump(response, f)
+    from llm.payload_builder import build_payload
+    build_payload(episode_dir, role="pets_pattern", pattern=pattern, storage_dir=storage_dir, payload_root=payload_root)
+    ingest_pets_pattern_response(
+        episode_dir, pattern=pattern, response_file=response_path,
+        model_name="test-model", operator="test-operator", storage_dir=storage_dir, payload_root=payload_root,
+    )
+
+
 def test_site_episode_dir_skips_labelled_copies(real_episode):
     from journey.pets_scorer import _site_episode_dir
 
@@ -561,6 +591,30 @@ def test_compute_our_coverage_against_a_real_labelled_copy(tmp_path, real_episod
     assert coverage["sites_with_output"] == 1
     assert coverage["sites_missing_output"] == ["never-recorded.local"]
     assert coverage["verification_issue_blocked_runs"] == 0  # the fake response sets blocked=False
+
+
+def test_load_our_pattern_results_reads_the_labelled_copy_not_the_base(tmp_path, real_episode):
+    episode_dir, storage_dir = real_episode
+    payload_root = str(tmp_path / "payload")
+    copied_dir = copy_episode_for_label(storage_dir, "episode_scorer_test", "gpt5")
+
+    _ingest_fake_pets_pattern_response(copied_dir, storage_dir, payload_root, "Conflicting Information", "found")
+
+    results = load_our_pattern_results(storage_dir, "gpt5", ["scorer-test.local"])
+    assert results[("scorer-test.local", "Conflicting Information")]["status"] == "found"
+
+
+def test_compute_our_pattern_coverage_against_a_real_labelled_copy(tmp_path, real_episode):
+    episode_dir, storage_dir = real_episode
+    payload_root = str(tmp_path / "payload")
+    copied_dir = copy_episode_for_label(storage_dir, "episode_scorer_test", "gpt5")
+    _ingest_fake_pets_pattern_response(copied_dir, storage_dir, payload_root, "Conflicting Information", "found")
+
+    coverage = compute_our_pattern_coverage(storage_dir, "gpt5", ["scorer-test.local", "never-recorded.local"])
+    assert coverage["sites_attempted"] == 2
+    assert coverage["sites_with_output"] == 1
+    assert coverage["sites_missing_output"] == ["never-recorded.local"]
+    assert coverage["verification_issue_blocked_runs"] == 0
 
 
 def test_compute_our_mechanical_coverage_reads_the_base_episode_no_label(real_episode):

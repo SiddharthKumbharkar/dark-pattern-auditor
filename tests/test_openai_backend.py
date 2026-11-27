@@ -51,18 +51,21 @@ def _backend(session, **overrides):
     return OpenAIBackend(**kwargs)
 
 
-def _ok_body(output_json=None, model="gpt-5-2025-08-07", refusal=None):
+def _ok_body(output_json=None, model="gpt-5-2025-08-07", refusal=None, cached_tokens=None):
     message = {"role": "assistant"}
     if refusal is not None:
         message["refusal"] = refusal
     else:
         message["content"] = json.dumps(output_json) if output_json is not None else "hello"
+    usage = {"prompt_tokens": 1000, "completion_tokens": 50}
+    if cached_tokens is not None:
+        usage["prompt_tokens_details"] = {"cached_tokens": cached_tokens}
     return {
         "id": "chatcmpl_abc",
         "model": model,
         "system_fingerprint": "fp_test",
         "choices": [{"message": message}],
-        "usage": {"prompt_tokens": 1000, "completion_tokens": 50},
+        "usage": usage,
     }
 
 
@@ -98,7 +101,7 @@ def test_happy_path_posts_to_chat_completions_with_bearer_auth():
     assert result.ok is True
     assert result.output_json == {"verdict": "fires"}
     assert result.model == "gpt-5-2025-08-07"
-    assert result.usage == {"prompt_tokens": 1000, "completion_tokens": 50}
+    assert result.usage == {"prompt_tokens": 1000, "completion_tokens": 50, "cached_tokens": 0}
 
     assert len(session.calls) == 1
     call = session.calls[0]
@@ -242,15 +245,67 @@ def test_estimated_cost_usd_known_model_luna():
     assert cost == 0.20
 
 
-def test_estimated_cost_usd_unconfirmed_gpt5_model_is_none():
-    # gpt-5-2025-08-07's own rate was never confirmed in this session --
-    # see PLAN_PETS_COMPARISON.md's Decision 1. Must come back None, never
-    # an invented number.
-    assert estimated_cost_usd("gpt-5-2025-08-07", 1000, 1000) is None
+def test_estimated_cost_usd_known_model_gpt5():
+    # Confirmed by the user -- $1.25/1M input, $10.00/1M output.
+    cost = estimated_cost_usd("gpt-5-2025-08-07", prompt_tokens=1_000_000, completion_tokens=0)
+    assert cost == 1.25
+    cost = estimated_cost_usd("gpt-5-2025-08-07", prompt_tokens=0, completion_tokens=1_000_000)
+    assert cost == 10.00
+
+
+def test_estimated_cost_usd_gpt5_cached_tokens_billed_at_cached_rate():
+    # $0.125/1M cached-input -- a distinct, cheaper rate, not a discount
+    # on the regular $1.25 rate.
+    cost = estimated_cost_usd("gpt-5-2025-08-07", prompt_tokens=1_000_000, completion_tokens=0, cached_tokens=1_000_000)
+    assert cost == 0.125
+
+
+def test_estimated_cost_usd_gpt5_partial_cache_hit_splits_the_rate():
+    cost = estimated_cost_usd(
+        "gpt-5-2025-08-07", prompt_tokens=1_000_000, completion_tokens=0, cached_tokens=400_000
+    )
+    # 600,000 uncached @ $1.25/1M + 400,000 cached @ $0.125/1M
+    assert cost == round(600_000 * 1.25 / 1_000_000 + 400_000 * 0.125 / 1_000_000, 6)
+
+
+def test_estimated_cost_usd_cached_tokens_ignored_for_a_model_with_no_cached_rate():
+    # Luna has no "cached_input" entry -- every prompt token bills at the
+    # regular input rate regardless of cached_tokens, never silently free.
+    cost = estimated_cost_usd("gpt-5.6-luna", prompt_tokens=1_000_000, completion_tokens=0, cached_tokens=1_000_000)
+    assert cost == 0.20
 
 
 def test_estimated_cost_usd_unknown_model_is_none():
     assert estimated_cost_usd("some-future-model", 1000, 1000) is None
+
+
+# -- prompt caching: cached_tokens flows from the API response through ------
+
+
+def test_cached_tokens_extracted_from_prompt_tokens_details():
+    session = _FakeSession([_FakeResponse(json_body=_ok_body(output_json={"verdict": "fires"}, cached_tokens=600))])
+    backend = _backend(session)
+    result = backend.generate(system=None, text="x", images=[], response_schema={"type": "object", "properties": {"verdict": {"type": "string"}}})
+    assert result.usage["cached_tokens"] == 600
+
+
+def test_cached_tokens_zero_when_response_omits_the_field_entirely():
+    session = _FakeSession([_FakeResponse(json_body=_ok_body())])  # no cached_tokens= passed
+    backend = _backend(session)
+    result = backend.generate(system=None, text="x", images=[], response_schema=None)
+    assert result.usage["cached_tokens"] == 0
+
+
+def test_generate_from_payload_usage_json_includes_cached_tokens_and_cost(payload_dir):
+    session = _FakeSession([_FakeResponse(json_body=_ok_body(output_json={"attribute": "asymmetry", "verdict": "no"}, cached_tokens=600))])
+    backend = _backend(session, model="gpt-5-2025-08-07")
+    backend.generate_from_payload(payload_dir, model="gpt-5-2025-08-07")
+
+    logged = json.load(open(os.path.join(payload_dir, "usage.json"), encoding="utf-8"))
+    assert logged["cached_tokens"] == 600
+    # 400 uncached @ $1.25/1M + 600 cached @ $0.125/1M + 50 output @ $10/1M
+    expected = round(400 * 1.25 / 1_000_000 + 600 * 0.125 / 1_000_000 + 50 * 10.00 / 1_000_000, 6)
+    assert logged["estimated_cost_usd"] == expected
 
 
 # -- temperature / reasoning_effort: omitted unless explicitly passed -------

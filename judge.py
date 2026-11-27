@@ -48,9 +48,11 @@ from journey.episode_copy import EpisodeCopyError, copy_episode_for_label, label
 from journey.episode_output_builder import build_episode_output
 from journey.mechanism_verdict_ingest import IngestError
 from journey.pets_mapping_builder import (
+    ALL_PATTERNS_V2,
     PETS_COMPARISON_MECHANICAL_DIRNAME,
     PETS_FAMILIES,
     compute_mechanical_pattern_result,
+    ingest_pets_pattern_response,
     ingest_pets_response,
 )
 from journey.schema_migration import load_episode, validate_computed_output, validate_mechanism_verdict, validate_v2
@@ -134,6 +136,77 @@ def _run_pets_family_stage2_call(
     return False
 
 
+def _run_pets_pattern_stage2_call(
+    target: str, pattern: str, model: str, operator: str,
+    storage_dir: str, payload_root: str, dry_run: bool, max_attempts: int = 2,
+    max_llm_calls: int = DEFAULT_MAX_LLM_CALLS_PER_EPISODE,
+) -> bool:
+    """judge_v2's own analog of _run_pets_family_stage2_call() -- one call
+    per PATTERN (role="pets_pattern") instead of per family, per
+    PLAN_JUDGE_V2.md item 3. Calls ingest_pets_pattern_response() (which
+    itself runs item 4A's mechanical quote verification before writing
+    storage/<episode_id>/pets_comparison_v2/<pattern_slug>.json) instead
+    of ingest_pets_response()."""
+    label = f"pets_pattern/{pattern}"
+    try:
+        manifest = build_payload(target, role="pets_pattern", pattern=pattern, storage_dir=storage_dir, payload_root=payload_root)
+    except PayloadBuildError as exc:
+        print(f"  SKIP {label}: payload build failed -- {exc}")
+        return False
+
+    payload_dir = manifest["payload_dir"]
+    if dry_run:
+        est = manifest["token_estimate"]
+        print(f"  DRY-RUN {label}: ~{est['estimated_tokens']} text tokens + {est['screenshot_count']} screenshot(s) -> {model}")
+        return True
+
+    response_path = os.path.join(payload_dir, "response.json")
+    for attempt in range(1, max_attempts + 1):
+        suffix = f" (attempt {attempt}/{max_attempts})" if max_attempts > 1 else ""
+
+        try:
+            judgement = call_for_judgement(payload_dir, model=model, max_calls=max_llm_calls)
+        except ApiCallError as exc:
+            print(f"  FAIL {label}{suffix}: {exc}")
+            continue
+        except BudgetExceededError:
+            raise
+        except Exception as exc:  # backend SDK/transport errors
+            print(f"  FAIL {label}{suffix}: {type(exc).__name__}: {exc}")
+            continue
+
+        with open(response_path, "w", encoding="utf-8") as f:
+            json.dump(judgement, f, indent=2)
+
+        ingest_model_name = model
+        usage_path = os.path.join(payload_dir, USAGE_LOG_FILENAME)
+        if os.path.isfile(usage_path):
+            try:
+                with open(usage_path, "r", encoding="utf-8") as f:
+                    logged_model = json.load(f).get("model")
+                if logged_model:
+                    ingest_model_name = logged_model
+            except (OSError, ValueError):
+                pass
+
+        try:
+            ingest_pets_pattern_response(
+                target, pattern=pattern, response_file=response_path, model_name=ingest_model_name,
+                operator=operator, storage_dir=storage_dir, payload_root=payload_root,
+            )
+        except IngestError as exc:
+            print(f"  REJECTED {label}{suffix}: response failed grounding validation ({len(exc.errors)} error(s)):")
+            for error in exc.errors:
+                print(f"    - {error}")
+            continue
+
+        print(f"  OK   {label}{suffix}")
+        return True
+
+    print(f"  GIVING UP on {label} after {max_attempts} attempt(s).")
+    return False
+
+
 def _write_mechanical_pets_outputs(target: str) -> None:
     """Free, no LLM -- computed from the SAME code-derived verdicts/
     signals every copy already carries, so writing it once per labelled
@@ -197,6 +270,15 @@ def main(argv=None) -> int:
         "--backend", default=None, choices=("openai", "anthropic", "tcs_gpt4o"),
         help="Overrides LLM_BACKEND for this run only (default: whatever LLM_BACKEND/the factory default already resolves to)",
     )
+    parser.add_argument(
+        "--judge-version", default="v1", choices=("v1", "v2"),
+        help="v1 (default): one pets_family call per family (3 calls), excerpt-only evidence, no "
+             "quote verification -- the original, unchanged pipeline. v2: one pets_pattern call per "
+             "pattern (8 calls, PLAN_JUDGE_V2.md item 3), full-text evidence for request-flow steps "
+             "(item 1), shared-prefix prompt caching (item correction), and item 4A's mechanical "
+             "quote verification. Both are kept selectable so the same episode can be judged with "
+             "either and compared -- see PLAN_JUDGE_V2.md.",
+    )
     parser.add_argument("--operator", default=None, help="Recorded as the ingest operator (default: $DARK_PATTERN_OPERATOR or OS username)")
     parser.add_argument("--dry-run", action="store_true", help="Build payloads and print what would be sent, without calling the API or spending anything")
     parser.add_argument("--max-attempts", type=int, default=2, help="Attempts per attribute/coordinator/pets_family call before giving up (default: 2)")
@@ -242,7 +324,8 @@ def main(argv=None) -> int:
     empty_reason = None if (args.dry_run or args.force_stage2) else _looks_empty(load_episode(os.path.join(target, "episode.json")))
     ok_count = 0
     coordinator_ok = False
-    pets_family_ok_count = 0
+    pets_pattern_total = len(PETS_FAMILIES) if args.judge_version == "v1" else len(ALL_PATTERNS_V2)
+    pets_pattern_ok_count = 0
     if empty_reason:
         print(f"2/4  Stage-2 LLM pass -- SKIPPED: {empty_reason} (use --force-stage2 to run it anyway)")
     else:
@@ -262,14 +345,22 @@ def main(argv=None) -> int:
             print(f"FAIL: {exc}")
             return 1
 
-        print(f"3/4  PETs pattern judge ({resolved_backend}/{args.model}){' [dry run]' if args.dry_run else ''}")
+        print(f"3/4  PETs pattern judge {args.judge_version} ({resolved_backend}/{args.model}){' [dry run]' if args.dry_run else ''}")
         try:
-            for family in PETS_FAMILIES:
-                if _run_pets_family_stage2_call(
-                    target, family, args.model, operator, storage_dir, payload_root,
-                    args.dry_run, args.max_attempts, args.max_llm_calls,
-                ):
-                    pets_family_ok_count += 1
+            if args.judge_version == "v1":
+                for family in PETS_FAMILIES:
+                    if _run_pets_family_stage2_call(
+                        target, family, args.model, operator, storage_dir, payload_root,
+                        args.dry_run, args.max_attempts, args.max_llm_calls,
+                    ):
+                        pets_pattern_ok_count += 1
+            else:
+                for pattern in ALL_PATTERNS_V2:
+                    if _run_pets_pattern_stage2_call(
+                        target, pattern, args.model, operator, storage_dir, payload_root,
+                        args.dry_run, args.max_attempts, args.max_llm_calls,
+                    ):
+                        pets_pattern_ok_count += 1
         except BudgetExceededError as exc:
             print(f"FAIL: {exc}")
             return 1
@@ -277,18 +368,19 @@ def main(argv=None) -> int:
     if not args.dry_run:
         _write_mechanical_pets_outputs(target)
 
+    pets_pattern_label = "pets_family" if args.judge_version == "v1" else "pets_pattern"
     if args.dry_run:
         print(
             f"\nDry run complete -- {ok_count}/{len(ATTRIBUTES)} attribute payload(s) buildable, "
             f"coordinator {'buildable' if coordinator_ok else 'not buildable'}, "
-            f"{pets_family_ok_count}/{len(PETS_FAMILIES)} pets_family payload(s) buildable. "
+            f"{pets_pattern_ok_count}/{pets_pattern_total} {pets_pattern_label} payload(s) buildable. "
             f"No API calls made, nothing spent."
         )
         return 0
 
     if not empty_reason:
         print(f"    {ok_count}/{len(ATTRIBUTES)} attribute(s) ingested, coordinator {'ingested' if coordinator_ok else 'skipped/rejected'}")
-        print(f"    {pets_family_ok_count}/{len(PETS_FAMILIES)} pets_family response(s) ingested")
+        print(f"    {pets_pattern_ok_count}/{pets_pattern_total} {pets_pattern_label} response(s) ingested")
         print(f"    mechanical-OR ablation written: {os.path.join(target, PETS_COMPARISON_MECHANICAL_DIRNAME)}")
 
     print(f"4/4  build-output       {target}")

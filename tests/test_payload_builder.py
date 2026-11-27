@@ -826,6 +826,119 @@ def test_pets_family_each_of_three_families_builds_successfully(pipeline):
         assert manifest["family"] == family
 
 
+# -- pets_pattern role (PLAN_JUDGE_V2.md items 1/3/4A) ----------------------
+
+
+def test_pets_pattern_role_requires_pattern_argument(tmp_path):
+    with pytest.raises(PayloadBuildError, match="--pattern"):
+        build_payload(str(tmp_path), role="pets_pattern", storage_dir=str(tmp_path), payload_root=str(tmp_path))
+
+
+def test_pets_pattern_role_rejects_unknown_pattern(tmp_path):
+    with pytest.raises(PayloadBuildError, match="--pattern"):
+        build_payload(
+            str(tmp_path), role="pets_pattern", pattern="Not A Real Pattern",
+            storage_dir=str(tmp_path), payload_root=str(tmp_path),
+        )
+
+
+def test_pattern_argument_rejected_on_a_non_pets_pattern_role(tmp_path):
+    with pytest.raises(PayloadBuildError, match="--pattern is only valid"):
+        build_payload(
+            str(tmp_path), role="triage", pattern="Conflicting Information",
+            storage_dir=str(tmp_path), payload_root=str(tmp_path),
+        )
+
+
+def test_pets_pattern_full_file_structure_and_content(pipeline):
+    manifest = build_payload(
+        pipeline["cancel_dir"], role="pets_pattern", pattern="Conflicting Information",
+        storage_dir=pipeline["storage_dir"], payload_root=pipeline["payload_root"],
+    )
+    payload_dir = manifest["payload_dir"]
+    assert payload_dir.endswith(os.path.join("pets_pattern", "conflicting_information"))
+
+    for filename in (
+        "prompt.txt", "prompt_specific.txt", "evidence_summary.json",
+        "response_schema.json", "manifest.json", "INSTRUCTIONS.txt",
+    ):
+        assert os.path.isfile(os.path.join(payload_dir, filename)), f"missing {filename}"
+
+    shared_text = open(os.path.join(payload_dir, "prompt.txt"), encoding="utf-8").read()
+    specific_text = open(os.path.join(payload_dir, "prompt_specific.txt"), encoding="utf-8").read()
+    assert "<<" not in shared_text, "unfilled placeholder leaked into prompt.txt"
+    assert "<<" not in specific_text, "unfilled placeholder leaked into prompt_specific.txt"
+    assert "Conflicting Information" in specific_text
+    assert "Conflicting Information" not in shared_text  # shared half is pattern-agnostic
+
+    evidence_summary = json.load(open(os.path.join(payload_dir, "evidence_summary.json"), encoding="utf-8"))
+    assert evidence_summary["pattern"]["name"] == "Conflicting Information"
+    assert "journey_context" not in evidence_summary  # lives in prompt.txt's shared section instead
+
+    response_schema = json.load(open(os.path.join(payload_dir, "response_schema.json"), encoding="utf-8"))
+    assert response_schema["properties"]["dark_patterns_detected"]["minItems"] == 1
+    assert response_schema["properties"]["dark_patterns_detected"]["maxItems"] == 1
+    pattern_enum = response_schema["properties"]["dark_patterns_detected"]["items"]["properties"]["pattern_name"]["enum"]
+    assert set(pattern_enum) == {"Conflicting Information"}
+
+    assert manifest["pattern"] == "Conflicting Information"
+    assert manifest["family"] is None
+    assert manifest["attribute"] is None
+
+
+def test_pets_pattern_response_schema_has_no_visual_claim_escape_hatch():
+    from llm.payload_builder import _pets_pattern_response_schema
+
+    schema = _pets_pattern_response_schema("Conflicting Information")
+    evidence_item_props = schema["properties"]["dark_patterns_detected"]["items"]["properties"]["evidence"]["items"]["properties"]
+    assert "visual_claim_unverified" not in evidence_item_props
+    match_props = schema["properties"]["dark_patterns_detected"]["items"]["properties"]
+    assert "visual_claim_unverified" not in match_props
+
+
+def test_pets_pattern_shared_prompt_is_byte_identical_across_different_patterns(pipeline):
+    m1 = build_payload(
+        pipeline["cancel_dir"], role="pets_pattern", pattern="Conflicting Information",
+        storage_dir=pipeline["storage_dir"], payload_root=pipeline["payload_root"],
+    )
+    shared_1 = open(os.path.join(m1["payload_dir"], "prompt.txt"), encoding="utf-8").read()
+
+    m2 = build_payload(
+        pipeline["cancel_dir"], role="pets_pattern", pattern="Privacy Mazes",
+        storage_dir=pipeline["storage_dir"], payload_root=pipeline["payload_root"],
+    )
+    shared_2 = open(os.path.join(m2["payload_dir"], "prompt.txt"), encoding="utf-8").read()
+
+    assert shared_1 == shared_2  # the whole point of the prompt-caching split
+
+
+def test_pets_pattern_every_pattern_in_scope_builds_successfully(pipeline):
+    from journey.pets_mapping_builder import ALL_PATTERNS_V2
+
+    for pattern in ALL_PATTERNS_V2:
+        manifest = build_payload(
+            pipeline["cancel_dir"], role="pets_pattern", pattern=pattern,
+            storage_dir=pipeline["storage_dir"], payload_root=pipeline["payload_root"],
+        )
+        assert manifest["pattern"] == pattern
+
+
+def test_pets_pattern_screenshot_set_is_the_union_across_all_patterns_not_scoped_to_one(pipeline):
+    manifests = {}
+    from journey.pets_mapping_builder import ALL_PATTERNS_V2
+
+    for pattern in ALL_PATTERNS_V2:
+        manifests[pattern] = build_payload(
+            pipeline["cancel_dir"], role="pets_pattern", pattern=pattern,
+            storage_dir=pipeline["storage_dir"], payload_root=pipeline["payload_root"],
+        )
+    step_sets = {
+        pattern: {e["step_id"] for e in m["screenshot_step_mapping"]} for pattern, m in manifests.items()
+    }
+    first = next(iter(step_sets.values()))
+    assert all(s == first for s in step_sets.values()), "screenshot set must be identical across all 8 pattern calls"
+
+
 # -- reproducibility / integrity guarantees --------------------------------
 
 

@@ -1,0 +1,58 @@
+[
+  {
+    "step_id": 1,
+    "page_url_redacted": "https://www.vrtcal.com/",
+    "action": {
+      "type": "open_page"
+    }
+  },
+  {
+    "step_id": 2,
+    "page_url_redacted": "https://www.vrtcal.com/",
+    "action": {
+      "type": "open_page"
+    }
+  },
+  {
+    "step_id": 3,
+    "page_url_redacted": "https://www.vrtcal.com/technical-documentation.php",
+    "action": {
+      "type": "open_page"
+    }
+  },
+  {
+    "step_id": 4,
+    "page_url_redacted": "https://www.vrtcal.com/compliance.php",
+    "action": {
+      "type": "open_page"
+    }
+  },
+  {
+    "step_id": 5,
+    "page_url_redacted": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+    "action": {
+      "type": "open_pdf"
+    }
+  },
+  {
+    "step_id": 6,
+    "page_url_redacted": "https://www.vrtcal.com/contact-us.php",
+    "action": {
+      "type": "open_page"
+    }
+  },
+  {
+    "step_id": 7,
+    "page_url_redacted": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+    "action": {
+      "type": "open_pdf"
+    }
+  },
+  {
+    "step_id": 8,
+    "page_url_redacted": "https://www.vrtcal.com/docs/subject-access-request-policy.pdf",
+    "action": {
+      "type": "open_page"
+    }
+  }
+]

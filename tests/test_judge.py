@@ -17,16 +17,17 @@ from config.settings import Config
 from journey.evidence_extractor import extract_evidence
 from journey.attribute_runner import run_attributes
 from journey.episode_copy import labelled_episode_id
-from journey.pets_mapping_builder import PETS_FAMILIES, load_pets_family_definitions
+from journey.pets_mapping_builder import ALL_PATTERNS_V2, PETS_FAMILIES, load_pets_family_definitions, pattern_slug
 from journey.schema_migration import load_episode
 from recorder.interactive_v2 import EPISODE_FILENAME, InteractiveRecorderV2
 
 
 def _fake_judgement_for(payload_dir: str, model: str, reasoning: str = "x") -> dict:
-    """Shape-aware fake Stage-2 response covering all three call shapes
-    judge.py's Stage-2 pass now makes: attribute, coordinator, and
-    pets_family (one per PETS_FAMILIES) -- see judge.py's own module
-    docstring. Used in place of a real call_for_judgement()."""
+    """Shape-aware fake Stage-2 response covering all call shapes judge.py's
+    Stage-2 pass can make: attribute, coordinator, pets_family (v1, one per
+    PETS_FAMILIES), and pets_pattern (v2, one per ALL_PATTERNS_V2) -- see
+    judge.py's own module docstring. Used in place of a real
+    call_for_judgement()."""
     leaf = os.path.basename(payload_dir.rstrip("/"))
     if leaf == "coordinator":
         return {"pattern_combinations": []}
@@ -41,6 +42,20 @@ def _fake_judgement_for(payload_dir: str, model: str, reasoning: str = "x") -> d
                     "short_rationale": reasoning, "matching_confidence": 0.7,
                 }
                 for name in pattern_names
+            ],
+            "verification_issue": {"blocked": False, "block_category": "no_blocking", "blocker_message": None,
+                                    "blocked_stage": None, "static_html_checked": None, "static_html_findings": None, "details": None},
+        }
+    matching_pattern = next((p for p in ALL_PATTERNS_V2 if pattern_slug(p) == leaf), None)
+    if matching_pattern is not None:
+        return {
+            "dark_patterns_detected": [
+                {
+                    "pattern_name": matching_pattern, "status": "not found",
+                    "evidence": [{"page_url": "", "evidence_type": "ui_behavior", "raw_snippet": None,
+                                  "observed_ui_text": "x", "action_taken": "x", "dynamic_outcome": "x", "example_name": None}],
+                    "short_rationale": reasoning, "matching_confidence": 0.7,
+                }
             ],
             "verification_issue": {"blocked": False, "block_category": "no_blocking", "blocker_message": None,
                                     "blocked_stage": None, "static_html_checked": None, "static_html_findings": None, "details": None},
@@ -178,6 +193,36 @@ def test_dry_run_copies_and_builds_payloads_for_every_attribute(monkeypatch, tmp
     # a real (non-dry-run) pass, see judge.py's own _write_mechanical_pets_outputs.
     assert not os.path.isdir(os.path.join(copied_dir, "pets_comparison_mechanical"))
 
+
+def test_dry_run_judge_version_v2_builds_one_payload_per_pattern(monkeypatch, tmp_path, ready_episode):
+    # --judge-version v2 (PLAN_JUDGE_V2.md items 1/3/4A, kept selectable
+    # alongside the unchanged v1 default -- see judge.py's own flag help)
+    # builds 8 pets_pattern payloads instead of 3 pets_family ones, each
+    # with BOTH prompt.txt (shared) and prompt_specific.txt (pattern-
+    # specific) on disk.
+    episode_path, storage_dir = ready_episode
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setattr(judge, "load_dotenv", lambda *a, **k: None)
+    payload_root = str(tmp_path / "payload")
+    cfg_path = _config_path(tmp_path, storage_dir, payload_root)
+
+    exit_code = judge.main([
+        "episode_judge_test", "--model", "gpt-5-2025-08-07", "--label", "gpt5v2",
+        "--backend", "openai", "--judge-version", "v2", "--dry-run", "--config", cfg_path,
+    ])
+    assert exit_code == 0
+
+    copied_id = labelled_episode_id("episode_judge_test", "gpt5v2")
+    for pattern in ALL_PATTERNS_V2:
+        pattern_dir = os.path.join(payload_root, copied_id, "pets_pattern", pattern_slug(pattern))
+        assert os.path.isfile(os.path.join(pattern_dir, "prompt.txt"))
+        assert os.path.isfile(os.path.join(pattern_dir, "prompt_specific.txt"))
+        assert not os.path.isfile(os.path.join(pattern_dir, "response.json"))
+
+    # v1's own pets_family payloads must NOT have been built by a v2 run.
+    for family in PETS_FAMILIES:
+        assert not os.path.isdir(os.path.join(payload_root, copied_id, "pets_family", family))
+
     # the ORIGINAL (unlabelled) episode and its payload dir are untouched
     assert not os.path.isdir(os.path.join(payload_root, "episode_judge_test"))
     original = load_episode(os.path.join(episode_path, EPISODE_FILENAME))
@@ -221,6 +266,48 @@ def test_fake_stage2_pass_writes_computed_output_to_the_copy_only(monkeypatch, t
 
     original = load_episode(os.path.join(episode_path, EPISODE_FILENAME))
     assert not (original.get("mechanism_verdict") or {}).get("computed_output")
+
+
+def test_fake_stage2_pass_judge_version_v2_ingests_all_eight_patterns(monkeypatch, tmp_path, ready_episode):
+    # Full --judge-version v2 pipeline, end to end: build_payload(role=
+    # "pets_pattern") -> fake call_for_judgement -> ingest_pets_pattern_
+    # response() (item 4A's quote verification runs inside that, but every
+    # fake match here has no raw_snippet, so nothing is downgraded) ->
+    # storage/<copy>/pets_comparison_v2/<slug>.json on disk, one per
+    # ALL_PATTERNS_V2 pattern -- confirms the --judge-version dispatch in
+    # judge.py's main() actually reaches journey/pets_mapping_builder.py::
+    # ingest_pets_pattern_response(), not just build_payload().
+    episode_path, storage_dir = ready_episode
+    monkeypatch.setenv("LLM_BACKEND", "anthropic")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-never-used")
+    monkeypatch.setattr(judge, "load_dotenv", lambda *a, **k: None)
+
+    def _fake_call_for_judgement(pd, model, max_calls=None):
+        return _fake_judgement_for(pd, model)
+
+    monkeypatch.setattr(auto_audit, "call_for_judgement", _fake_call_for_judgement)
+    monkeypatch.setattr(judge, "call_for_judgement", _fake_call_for_judgement)
+
+    payload_root = str(tmp_path / "payload")
+    cfg_path = _config_path(tmp_path, storage_dir, payload_root)
+
+    exit_code = judge.main([
+        "episode_judge_test", "--model", "claude-sonnet-5", "--label", "gpt5v2",
+        "--judge-version", "v2", "--force-stage2", "--config", cfg_path,
+    ])
+    assert exit_code == 0
+
+    copied_dir = os.path.join(storage_dir, labelled_episode_id("episode_judge_test", "gpt5v2"))
+    for pattern in ALL_PATTERNS_V2:
+        slug = pattern_slug(pattern)
+        result_path = os.path.join(copied_dir, "pets_comparison_v2", f"{slug}.json")
+        assert os.path.isfile(result_path), f"missing {result_path}"
+        with open(result_path, "r", encoding="utf-8") as f:
+            result = json.load(f)
+        assert result["dark_patterns_detected"][0]["pattern_name"] == pattern
+        assert result["dark_patterns_detected"][0]["status"] == "not found"
+    # v1's own pets_comparison dir must not exist for a v2 run.
+    assert not os.path.isdir(os.path.join(copied_dir, "pets_comparison"))
 
 
 def test_mechanical_pets_output_still_written_when_stage2_is_skipped_for_looking_empty(monkeypatch, tmp_path, ready_episode):

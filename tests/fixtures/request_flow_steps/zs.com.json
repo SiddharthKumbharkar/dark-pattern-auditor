@@ -1,0 +1,44 @@
+[
+  {
+    "step_id": 1,
+    "page_url_redacted": "https://www.zs.com/",
+    "action": {
+      "type": "open_page"
+    }
+  },
+  {
+    "step_id": 2,
+    "page_url_redacted": "https://www.zs.com/",
+    "action": {
+      "type": "open_page"
+    }
+  },
+  {
+    "step_id": 3,
+    "page_url_redacted": "https://www.zs.com/compliance/privacy-notice",
+    "action": {
+      "type": "open_page"
+    }
+  },
+  {
+    "step_id": 4,
+    "page_url_redacted": "https://www.zs.com/compliance/california-privacy-notice",
+    "action": {
+      "type": "open_page"
+    }
+  },
+  {
+    "step_id": 5,
+    "page_url_redacted": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002",
+    "action": {
+      "type": "open_page"
+    }
+  },
+  {
+    "step_id": 6,
+    "page_url_redacted": "https://www.zs.com/content/zs/en/compliance/privacy-notice",
+    "action": {
+      "type": "open_page"
+    }
+  }
+]

@@ -65,7 +65,7 @@ from journey.verdict_output_builder import compute_region_groups, select_authori
 from recorder.interactive_v2 import EPISODE_FILENAME
 from signals.dom_text import extract_text_candidates, page_title
 
-ROLES = ("triage", "attribute", "coordinator", "pets_family")
+ROLES = ("triage", "attribute", "coordinator", "pets_family", "pets_pattern")
 
 PROMPTS_DIR = os.path.join(PROJECT_ROOT, "prompts")
 PROMPT_FILES = {
@@ -73,7 +73,14 @@ PROMPT_FILES = {
     "attribute": "attribute_prompt.v1.txt",
     "coordinator": "coordinator_prompt.v1.txt",
     "pets_family": "pets_family_prompt.v1.txt",
+    # pets_pattern (judge_v2) is split into two files -- see
+    # build_payload()'s own pets_pattern branch and
+    # prompts/pets_pattern_shared_prompt.v1.txt's own docstring on why.
+    # This entry is the SHARED half; PETS_PATTERN_SPECIFIC_PROMPT_FILE
+    # below is the second.
+    "pets_pattern": "pets_pattern_shared_prompt.v1.txt",
 }
+PETS_PATTERN_SPECIFIC_PROMPT_FILE = "pets_pattern_specific_prompt.v1.txt"
 PETS_FAMILY_DEFINITIONS_FILE = "pets_family_definitions.v1.json"
 # v2 (not v1): covertness/information_hiding's v1 prose was e-commerce-
 # specific ("the negative/reject option", "a price that legitimately
@@ -173,6 +180,11 @@ def _load_prompt_template(role: str) -> str:
         return f.read()
 
 
+def _load_raw_prompt_file(filename: str) -> str:
+    with open(os.path.join(PROMPTS_DIR, filename), "r", encoding="utf-8") as f:
+        return f.read()
+
+
 # -- journey context (PLAN_PETS_COMPARISON.md item B) ---------------------
 
 _MAX_TEXT_EXCERPTS_PER_STEP = 5
@@ -228,6 +240,41 @@ def _links_for_step(computed_styles_entries: Optional[List[Dict]]) -> List[Dict]
         for el in (computed_styles_entries or [])
         if el.get("tag") == "a" and el.get("text")
     ]
+
+
+def build_journey_context_v2(episode: Dict, episode_dir: str) -> List[Dict]:
+    """judge_v2's own analog of build_journey_context() (PLAN_JUDGE_V2.md
+    item 1): identical except a request-flow step (journey/
+    request_flow_steps.py::is_request_flow_step() -- privacy policy,
+    state/jurisdiction notice, request page/form, PDF text; NEVER a
+    homepage or marketing page) gets its FULL masked text
+    (signals/dom_text.py::full_text()) instead of the 5x160-char
+    excerpt cap every other step still gets. A PDF step's own
+    dom_snapshot_masked_path is already its page-labelled pseudo-HTML
+    text (recorder/pdf_capture.py), so full_text() over it just reads
+    that content directly -- no special-casing needed here."""
+    from journey.request_flow_steps import is_request_flow_step
+    from signals.dom_text import full_text
+
+    steps = episode.get("steps") or []
+    forms_by_step = {f["step_id"]: f for f in (episode.get("evidence") or {}).get("forms") or []}
+
+    contexts: List[Dict] = []
+    for step in sorted(steps, key=lambda s: s["step_id"]):
+        dom_html = _read_optional_text(_journey_context_dom_path(episode_dir, step))
+        computed_styles = _read_optional_json(_journey_context_computed_styles_path(episode_dir, step))
+        form_entry = forms_by_step.get(step["step_id"])
+        is_full_text = bool(dom_html) and is_request_flow_step(step)
+        contexts.append({
+            "step_id": step["step_id"],
+            "url": step.get("page_url_redacted", ""),
+            "title": page_title(dom_html) if dom_html else "",
+            "full_text": full_text(dom_html) if is_full_text else None,
+            "text_excerpts": [] if is_full_text else (_text_excerpts(dom_html) if dom_html else []),
+            "links": _links_for_step(computed_styles),
+            "forms": form_entry["fields"] if form_entry else [],
+        })
+    return contexts
 
 
 def build_journey_context(episode: Dict, episode_dir: str) -> List[Dict]:
@@ -691,6 +738,154 @@ def build_pets_family_evidence_summary(
     return summary, step_ids
 
 
+# -- pets_pattern (judge_v2, PLAN_JUDGE_V2.md items 1/3) ----------------
+#
+# One call per PATTERN instead of per family. Deliberately split into a
+# SHARED part (same for every pattern in the same episode: journey
+# context/full-text evidence, screenshot selection) and a PATTERN-SPECIFIC
+# part (routed attribute/signal evidence for just this one pattern,
+# definition, exclusions) -- see build_pets_pattern_shared_text()'s own
+# docstring for why this split exists (prompt-caching: the shared part
+# must be an identical, stable PREFIX across all 8 calls for an episode).
+
+
+def _route_one_pattern_evidence(episode: Dict, routing: Dict) -> Tuple[Dict, Dict, List[Dict]]:
+    """routed_attributes, routed_signals, pointers for ONE pattern's own
+    routing entry (config/pets_attribute_mapping.v1.yaml's own
+    families[family]['patterns'][pattern_name]) -- the per-pattern analog
+    of build_pets_family_evidence_summary()'s own inline loop (kept as a
+    separate function here, not a shared refactor of that one, so v1's
+    already-validated per-family routing is never at risk of a v2-driven
+    regression)."""
+    verdicts_by_attr = {v["attribute"]: v for v in select_authoritative_verdicts(episode)}
+    evidence = episode.get("evidence") or {}
+    routed_attributes: Dict[str, Dict] = {}
+    routed_signals: Dict[str, object] = {}
+    pointers: List[Dict] = []
+    for attribute in routing["attributes"]:
+        verdict = verdicts_by_attr.get(attribute)
+        if verdict is not None and attribute not in routed_attributes:
+            routed_attributes[attribute] = verdict
+            pointers.extend(verdict["evidence_pointers"])
+    for signal_key in routing["signals"]:
+        value = evidence.get(signal_key)
+        if value is not None and signal_key not in routed_signals:
+            routed_signals[signal_key] = value
+            pointers.extend(_derive_pointers(signal_key, value))
+    return routed_attributes, routed_signals, pointers
+
+
+def _all_patterns_step_ids(episode: Dict) -> List[int]:
+    """The UNION of evidence-pointer step_ids across ALL 8 of judge_v2's
+    own patterns (journey/pets_mapping_builder.py::ALL_PATTERNS_V2) --
+    deliberately NOT scoped to one pattern's own narrower set, so the
+    SAME screenshot set (and therefore the same bytes) gets attached to
+    every one of the 8 per-pattern calls for an episode, matching the
+    shared-content-first prompt-caching design this whole role exists
+    for (PLAN_JUDGE_V2.md's prompt-caching correction: screenshots are
+    shared content, not pattern-specific)."""
+    from journey.pets_mapping_builder import ALL_PATTERNS_V2, load_pets_attribute_mapping, pattern_to_family
+
+    mapping = load_pets_attribute_mapping()
+    region_map = build_region_map(episode)
+    all_pointers: List[Dict] = []
+    for pattern in ALL_PATTERNS_V2:
+        family = pattern_to_family(pattern)
+        routing = mapping["families"][family]["patterns"][pattern]
+        _, _, pointers = _route_one_pattern_evidence(episode, routing)
+        all_pointers.extend(pointers)
+    enriched = _dedup_pointers(enrich_evidence_pointers(all_pointers, region_map))
+    step_ids = sorted({p["step_id"] for p in enriched if p["step_id"] is not None})
+    if not step_ids:
+        all_ids = sorted(step["step_id"] for step in (episode.get("steps") or []))
+        if all_ids:
+            step_ids = sorted({all_ids[0], all_ids[-1]})
+    return step_ids
+
+
+def build_pets_pattern_shared_evidence(episode: Dict, episode_dir: str) -> Dict:
+    """The part of a pets_pattern payload that's IDENTICAL across all 8
+    of an episode's own per-pattern calls -- episode header, full
+    journey context (build_journey_context_v2(), item 1's full-text
+    evidence for request-flow steps). Does NOT include screenshots
+    themselves (those are files, handled by build_payload()'s own
+    _copy_screenshots() as usual) but the shared step-selection this
+    role uses for them is _all_patterns_step_ids(), called from
+    build_payload() directly, not from here."""
+    return {
+        **_episode_header(episode),
+        "journey_context": build_journey_context_v2(episode, episode_dir),
+    }
+
+
+def build_pets_pattern_evidence_summary(episode: Dict, pattern: str) -> Dict:
+    """The part of a pets_pattern payload that's SPECIFIC to one pattern
+    -- its own definition/exclusions and ONLY its own routed attribute/
+    signal evidence (config/pets_attribute_mapping.v1.yaml), never
+    bundled with any other pattern's (unlike pets_family, which bundles
+    2-4 patterns' evidence into one call)."""
+    from journey.pets_mapping_builder import (
+        load_pets_attribute_mapping,
+        load_pets_family_definitions,
+        load_pets_pattern_exclusions,
+        pattern_to_family,
+    )
+
+    family = pattern_to_family(pattern)
+    mapping = load_pets_attribute_mapping()
+    routing = mapping["families"][family]["patterns"][pattern]
+    definitions = load_pets_family_definitions(family)
+    exclusions = load_pets_pattern_exclusions()
+
+    routed_attributes, routed_signals, pointers = _route_one_pattern_evidence(episode, routing)
+    region_map = build_region_map(episode)
+    pointers = _dedup_pointers(enrich_evidence_pointers(pointers, region_map))
+
+    pattern_entry = {"name": pattern, "definition": definitions[pattern]}
+    if exclusions.get(pattern):
+        pattern_entry["exclusions"] = exclusions[pattern]
+
+    return {
+        "pattern": pattern_entry,
+        "routed_attribute_verdicts": list(routed_attributes.values()),
+        "routed_signal_evidence": routed_signals,
+        "evidence_pointers": pointers,
+    }
+
+
+def _pets_pattern_response_schema(pattern: str) -> Dict:
+    """judge_v2's own response schema -- narrower than
+    _pets_family_response_schema(): exactly ONE dark_patterns_detected
+    entry (this role judges one pattern per call, not 2-4), reusing the
+    same _pets_dark_pattern_match_schema()/_pets_verification_issue_schema()
+    v1 already validates against, so journey/pets_mapping_builder.py::
+    ingest_pets_pattern_response() can reuse validate_pets_pattern_names()/
+    validate_pets_evidence_pages()/validate_pets_visual_claims() unchanged."""
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": f"PETs pattern judge response for pattern '{pattern}'",
+        "description": (
+            "Exactly one dark_patterns_detected entry, for the single pattern named in the "
+            "prompt. VISUAL CLAIMS: this schema has NO visual_claim_unverified field and NO "
+            "image-sourced-evidence-pointer convention -- there is no way to ground a claim "
+            "about what a screenshot visually shows in this response shape at all. Do not make "
+            "one; it is rejected outright at ingest, with no escape hatch."
+        ),
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["dark_patterns_detected", "verification_issue"],
+        "properties": {
+            "dark_patterns_detected": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1,
+                "items": _pets_dark_pattern_match_schema([pattern]),
+            },
+            "verification_issue": _pets_verification_issue_schema(),
+        },
+    }
+
+
 # -- prompt rendering -------------------------------------------------
 
 
@@ -1057,22 +1252,46 @@ _INSTRUCTIONS_TAIL = {
         "  python3 build_pets_output.py <episode_id> --family <family>\n"
         "to also (re-)compute the mechanical-OR ablation baseline alongside it, for comparison."
     ),
+    "pets_pattern": (
+        "judge_v2: one call per pattern, not per family -- see PLAN_JUDGE_V2.md. Paste BOTH "
+        "prompt.txt (this file, the SHARED half) and prompt_specific.txt (the PATTERN-SPECIFIC "
+        "half, naming this one pattern) as your system/instruction message, in that order, before "
+        "attaching evidence_summary.json and screenshots/.\n\n"
+        "To fold the response into the stored episode, run:\n"
+        "  python3 dpa.py judge <episode_id> --judge-version v2 ...\n"
+        "(or call journey.pets_mapping_builder.ingest_pets_pattern_response() directly). This "
+        "validates the response, mechanically VERIFIES every \"found\" match's quoted evidence "
+        "against the real page text (a quote that can't be confirmed downgrades that match to "
+        "\"not found\" automatically -- see journey/pets_verification.py), mechanically attaches "
+        "observed_submission_methods/meets_two_method_requirement/form_fields, and writes the "
+        "result as storage/<episode_id>/pets_comparison_v2/<pattern_slug>.json."
+    ),
 }
 
 
 def _instructions_text(
-    role: str, attribute: Optional[str], prompt_version: str, built_at: str, family: Optional[str] = None
+    role: str,
+    attribute: Optional[str],
+    prompt_version: str,
+    built_at: str,
+    family: Optional[str] = None,
+    pattern: Optional[str] = None,
 ) -> str:
     tail = _INSTRUCTIONS_TAIL[role]
     attribute_line = f"Attribute:  {attribute}\n" if attribute else ""
     family_line = f"Family:     {family}\n" if family else ""
+    pattern_line = f"Pattern:    {pattern}\n" if pattern else ""
+    prompt_file_note = (
+        "1. Open prompt.txt AND prompt_specific.txt (in that order) and copy their full\n"
+        "   contents into your LLM chat as the system/first message.\n"
+        if role == "pets_pattern"
+        else "1. Open prompt.txt and copy its full contents into your LLM chat as the\n   system/first message.\n"
+    )
     return f"""HOW TO USE THIS PAYLOAD
 ========================
 Role:       {role}
-{attribute_line}{family_line}
-1. Open prompt.txt and copy its full contents into your LLM chat as the
-   system/first message.
-2. Attach evidence_summary.json (as a file, or paste its contents) as the
+{attribute_line}{family_line}{pattern_line}
+{prompt_file_note}2. Attach evidence_summary.json (as a file, or paste its contents) as the
    evidence payload.
 3. Attach every image under screenshots/ -- their filenames match the
    step_id mapping listed in prompt.txt and in manifest.json's
@@ -1100,8 +1319,9 @@ def build_payload(
     storage_dir: Optional[str] = None,
     payload_root: Optional[str] = None,
     family: Optional[str] = None,
+    pattern: Optional[str] = None,
 ) -> Dict:
-    from journey.pets_mapping_builder import PETS_FAMILIES
+    from journey.pets_mapping_builder import ALL_PATTERNS_V2, PETS_FAMILIES, pattern_slug
 
     if role not in ROLES:
         raise PayloadBuildError(f"role must be one of {ROLES}, got {role!r}")
@@ -1115,6 +1335,11 @@ def build_payload(
             raise PayloadBuildError(f"--family must be one of {PETS_FAMILIES}, got {family!r}")
     elif family is not None:
         raise PayloadBuildError(f"--family is only valid with --role pets_family, got --role {role!r}")
+    if role == "pets_pattern":
+        if pattern not in ALL_PATTERNS_V2:
+            raise PayloadBuildError(f"--pattern must be one of {ALL_PATTERNS_V2}, got {pattern!r}")
+    elif pattern is not None:
+        raise PayloadBuildError(f"--pattern is only valid with --role pets_pattern, got --role {role!r}")
 
     episode_json_path = _resolve_episode_json_path(episode_path)
     episode_dir = os.path.dirname(episode_json_path)
@@ -1145,17 +1370,31 @@ def build_payload(
         evidence_summary, step_ids = build_attribute_evidence_summary(episode, group_evidence, attribute)
     elif role == "pets_family":
         evidence_summary, step_ids = build_pets_family_evidence_summary(episode, group_evidence, family)
+    elif role == "pets_pattern":
+        evidence_summary = build_pets_pattern_evidence_summary(episode, pattern)
+        step_ids = _all_patterns_step_ids(episode)
     else:
         evidence_summary, step_ids = _build_coordinator(episode)
 
-    # Every role, uniformly -- see build_journey_context()'s own docstring
-    # and this module's top docstring (PLAN_PETS_COMPARISON.md item B).
-    evidence_summary["journey_context"] = build_journey_context(episode, episode_dir)
+    # Every role EXCEPT pets_pattern, uniformly -- see build_journey_context()'s
+    # own docstring and this module's top docstring (PLAN_PETS_COMPARISON.md
+    # item B). pets_pattern embeds its own v2 journey context (full-text
+    # evidence, item 1) directly in prompt.txt's SHARED section instead --
+    # see build_pets_pattern_shared_evidence() -- deliberately NOT also
+    # duplicated into evidence_summary.json, which for this role is the
+    # pattern-SPECIFIC slice only (prompt-caching: the shared, expensive
+    # part must come first and be byte-identical across all 8 of an
+    # episode's own pattern calls -- see PLAN_JUDGE_V2.md's own caching
+    # correction).
+    if role != "pets_pattern":
+        evidence_summary["journey_context"] = build_journey_context(episode, episode_dir)
 
     if role == "attribute":
         payload_dir = os.path.join(payload_root, episode_id, role, attribute)
     elif role == "pets_family":
         payload_dir = os.path.join(payload_root, episode_id, role, family)
+    elif role == "pets_pattern":
+        payload_dir = os.path.join(payload_root, episode_id, role, pattern_slug(pattern))
     else:
         payload_dir = os.path.join(payload_root, episode_id, role)
     shutil.rmtree(payload_dir, ignore_errors=True)
@@ -1173,6 +1412,8 @@ def build_payload(
 
         pattern_names = list(load_pets_attribute_mapping()["families"][family]["patterns"])
         response_schema = _pets_family_response_schema(family, pattern_names)
+    elif role == "pets_pattern":
+        response_schema = _pets_pattern_response_schema(pattern)
     else:
         response_schema = _coordinator_response_schema()
 
@@ -1201,24 +1442,43 @@ def build_payload(
         placeholders["PATTERN_LIST"] = "\n".join(
             f"- {entry['name']}: {entry['definition']}" for entry in evidence_summary["patterns"]
         )
+    if role == "pets_pattern":
+        shared_evidence = build_pets_pattern_shared_evidence(episode, episode_dir)
+        placeholders["SHARED_EVIDENCE_JSON"] = json.dumps(shared_evidence, indent=2)
 
     prompt_text = _render(template, placeholders)
     evidence_summary_text = json.dumps(evidence_summary, indent=2)
     response_schema_text = json.dumps(response_schema, indent=2)
     built_at = datetime.now(timezone.utc).isoformat()
-    instructions_text = _instructions_text(role, attribute, prompt_version, built_at, family=family)
+    instructions_text = _instructions_text(role, attribute, prompt_version, built_at, family=family, pattern=pattern)
 
     file_bytes = {
         "prompt.txt": prompt_text.encode("utf-8"),
         "evidence_summary.json": evidence_summary_text.encode("utf-8"),
         "response_schema.json": response_schema_text.encode("utf-8"),
     }
+
+    prompt_specific_text: Optional[str] = None
+    if role == "pets_pattern":
+        exclusions = evidence_summary["pattern"].get("exclusions") or "(none for this pattern)"
+        specific_template = _load_raw_prompt_file(PETS_PATTERN_SPECIFIC_PROMPT_FILE)
+        prompt_specific_text = _render(specific_template, {
+            "PATTERN_NAME": pattern,
+            "PATTERN_DEFINITION": evidence_summary["pattern"]["definition"],
+            "PATTERN_EXCLUSIONS": exclusions,
+            "RESPONSE_SCHEMA_JSON": json.dumps(response_schema, indent=2),
+        })
+        file_bytes["prompt_specific.txt"] = prompt_specific_text.encode("utf-8")
+
     for entry in screenshot_mapping:
         with open(os.path.join(payload_dir, "screenshots", entry["filename"]), "rb") as f:
             file_bytes[f"screenshots/{entry['filename']}"] = f.read()
 
     with open(os.path.join(payload_dir, "prompt.txt"), "w", encoding="utf-8") as f:
         f.write(prompt_text)
+    if prompt_specific_text is not None:
+        with open(os.path.join(payload_dir, "prompt_specific.txt"), "w", encoding="utf-8") as f:
+            f.write(prompt_specific_text)
     with open(os.path.join(payload_dir, "evidence_summary.json"), "w", encoding="utf-8") as f:
         f.write(evidence_summary_text)
     with open(os.path.join(payload_dir, "response_schema.json"), "w", encoding="utf-8") as f:
@@ -1226,9 +1486,10 @@ def build_payload(
     with open(os.path.join(payload_dir, "INSTRUCTIONS.txt"), "w", encoding="utf-8") as f:
         f.write(instructions_text)
 
-    token_estimate = _token_estimate(
-        [prompt_text, evidence_summary_text, response_schema_text], len(screenshot_mapping)
-    )
+    token_blobs = [prompt_text, evidence_summary_text, response_schema_text]
+    if prompt_specific_text is not None:
+        token_blobs.append(prompt_specific_text)
+    token_estimate = _token_estimate(token_blobs, len(screenshot_mapping))
     checksum = _checksum(file_bytes)
 
     manifest = {
@@ -1236,6 +1497,7 @@ def build_payload(
         "role": role,
         "attribute": attribute,
         "family": family,
+        "pattern": pattern,
         "prompt_version": prompt_version,
         "prompt_file": os.path.join("prompts", PROMPT_FILES[role]),
         "built_at": built_at,
@@ -1250,6 +1512,8 @@ def build_payload(
         "checksum": checksum,
         "payload_dir": payload_dir,
     }
+    if role == "pets_pattern":
+        manifest["prompt_specific_file"] = os.path.join("prompts", PETS_PATTERN_SPECIFIC_PROMPT_FILE)
     with open(os.path.join(payload_dir, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2)
 

@@ -1,0 +1,44 @@
+[
+  {
+    "step_id": 1,
+    "page_url_redacted": "https://www.tunnldata.com/",
+    "action": {
+      "type": "open_page"
+    }
+  },
+  {
+    "step_id": 2,
+    "page_url_redacted": "https://www.tunnldata.com/",
+    "action": {
+      "type": "open_page"
+    }
+  },
+  {
+    "step_id": 3,
+    "page_url_redacted": "https://www.tunnldata.com/privacy-policy",
+    "action": {
+      "type": "open_page"
+    }
+  },
+  {
+    "step_id": 4,
+    "page_url_redacted": "https://privacy.tunnldata.com/",
+    "action": {
+      "type": "open_page"
+    }
+  },
+  {
+    "step_id": 5,
+    "page_url_redacted": "https://privacy.tunnldata.com/privacy-request/[TOKEN]",
+    "action": {
+      "type": "open_page"
+    }
+  },
+  {
+    "step_id": 6,
+    "page_url_redacted": "https://privacy.tunnldata.com/privacy-request/[TOKEN]",
+    "action": {
+      "type": "open_page"
+    }
+  }
+]

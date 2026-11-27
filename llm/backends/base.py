@@ -82,6 +82,14 @@ def read_payload(payload_dir: str) -> Tuple[str, str, Optional[Dict], List[str],
             return f.read()
 
     prompt_text = _read("prompt.txt")
+    # judge_v2's "pets_pattern" role splits its prompt across two physical
+    # files on disk (prompt.txt = shared/cacheable prefix, prompt_specific.txt
+    # = the pattern-specific tail) so the shared content stays byte-identical
+    # across an episode's 8 per-pattern calls -- see PLAN_JUDGE_V2.md's
+    # prompt-caching correction. Every other role has no such file, so this
+    # append is a no-op for them.
+    if os.path.isfile(os.path.join(payload_dir, "prompt_specific.txt")):
+        prompt_text = prompt_text + "\n\n" + _read("prompt_specific.txt")
     evidence_summary_text = _read("evidence_summary.json")
 
     response_schema = None
@@ -100,6 +108,8 @@ def read_payload(payload_dir: str) -> Tuple[str, str, Optional[Dict], List[str],
         role = manifest.get("role")
         attribute = manifest.get("attribute")
         family = manifest.get("family")
-        prompt_id = f"{role}/{attribute or family}" if (attribute or family) else role
+        pattern = manifest.get("pattern")
+        label = attribute or family or pattern
+        prompt_id = f"{role}/{label}" if label else role
 
     return prompt_text, evidence_summary_text, response_schema, screenshot_paths, prompt_id

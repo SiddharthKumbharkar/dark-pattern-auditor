@@ -248,36 +248,48 @@ def replay_episode_dir(
     return os.path.join(storage_dir, candidates[0])
 
 
-def _iter_our_result_files(storage_dir: str, label: Optional[str], sites: List[str], dirname: str):
-    """Yields (site, family, data_or_None) for every (site, family) pair
-    -- data is None whenever no result file exists for that pair (no
-    base episode recorded, or that family was never built/ingested), so
-    callers (the predictions loader below, and compute_our_coverage()/
+def _iter_our_result_files(
+    storage_dir: str, label: Optional[str], sites: List[str], dirname: str, filenames: Optional[List[str]] = None,
+):
+    """Yields (site, filename, data_or_None) for every (site, filename)
+    pair -- data is None whenever no result file exists for that pair
+    (no base episode recorded, or that file was never built/ingested),
+    so callers (the predictions loader below, and compute_our_coverage()/
     compute_our_mechanical_coverage() -- fix 3's coverage/completion
     table) can tell "no output" apart from "output with zero patterns
-    found" without each re-implementing this same path resolution."""
+    found" without each re-implementing this same path resolution.
+
+    `filenames` defaults to PETS_FAMILIES (judge_v1's pets_comparison/
+    <family>.json shape) -- judge_v2 passes pattern slugs instead
+    (pets_comparison_v2/<pattern_slug>.json, same DarkPatternRunResult
+    shape per file, see journey/pets_mapping_builder.py::
+    ingest_pets_pattern_response()'s own docstring)."""
+    if filenames is None:
+        filenames = list(PETS_FAMILIES)
     for site in sites:
         base_dir = _site_episode_dir(storage_dir, site, label=label)
         if base_dir is None:
-            for family in PETS_FAMILIES:
-                yield site, family, None
+            for filename in filenames:
+                yield site, filename, None
             continue
         episode_dir = base_dir
         if label is not None:
             episode_id = os.path.basename(base_dir)
             episode_dir = os.path.join(storage_dir, labelled_episode_id(episode_id, label))
-        for family in PETS_FAMILIES:
-            result_path = os.path.join(episode_dir, dirname, f"{family}.json")
+        for filename in filenames:
+            result_path = os.path.join(episode_dir, dirname, f"{filename}.json")
             if not os.path.isfile(result_path):
-                yield site, family, None
+                yield site, filename, None
                 continue
             with open(result_path, "r", encoding="utf-8") as f:
-                yield site, family, json.load(f)
+                yield site, filename, json.load(f)
 
 
-def _load_our(storage_dir: str, label: Optional[str], sites: List[str], dirname: str) -> Dict[Tuple[str, str], Dict]:
+def _load_our(
+    storage_dir: str, label: Optional[str], sites: List[str], dirname: str, filenames: Optional[List[str]] = None,
+) -> Dict[Tuple[str, str], Dict]:
     results: Dict[Tuple[str, str], Dict] = {}
-    for site, _family, data in _iter_our_result_files(storage_dir, label, sites, dirname):
+    for site, _filename, data in _iter_our_result_files(storage_dir, label, sites, dirname, filenames):
         if data is None:
             continue
         for match in data.get("dark_patterns_detected") or []:
@@ -299,7 +311,7 @@ def _coverage_from_result_files(iterator, sites: List[str]) -> Dict:
     sites_with_output: set = set()
     blocked_sites: set = set()
     blocked_runs = 0
-    for site, _family, data in iterator:
+    for site, _filename, data in iterator:
         if data is None:
             continue
         sites_with_output.add(site)
@@ -330,6 +342,18 @@ def compute_our_coverage(storage_dir: str, label: str, sites: List[str]) -> Dict
     return _coverage_from_result_files(_iter_our_result_files(storage_dir, label, sites, "pets_comparison"), sites)
 
 
+def compute_our_pattern_coverage(storage_dir: str, label: str, sites: List[str]) -> Dict:
+    """judge_v2's analog of compute_our_coverage() -- same shape, reading
+    pets_comparison_v2/<pattern_slug>.json (8 files/episode) instead of
+    pets_comparison/<family>.json (3 files/episode)."""
+    from journey.pets_mapping_builder import ALL_PATTERNS_V2, PETS_COMPARISON_V2_DIRNAME, pattern_slug
+
+    filenames = [pattern_slug(p) for p in ALL_PATTERNS_V2]
+    return _coverage_from_result_files(
+        _iter_our_result_files(storage_dir, label, sites, PETS_COMPARISON_V2_DIRNAME, filenames), sites
+    )
+
+
 def compute_our_mechanical_coverage(storage_dir: str, sites: List[str], label: Optional[str] = None) -> Dict:
     """Same as compute_our_coverage() but for the mechanical-OR ablation
     (see load_our_mechanical_results() for why `label` is needed in
@@ -347,6 +371,21 @@ def load_our_results(storage_dir: str, label: str, sites: List[str]) -> Dict[Tup
     PLAN_PETS_COMPARISON.md item A frames the ablation as a comparison
     baseline, not a second "our tool" to score in its own right."""
     return _load_our(storage_dir, label, sites, "pets_comparison")
+
+
+def load_our_pattern_results(storage_dir: str, label: str, sites: List[str]) -> Dict[Tuple[str, str], Dict]:
+    """judge_v2's analog of load_our_results() -- storage/<episode_id>
+    __<label>/pets_comparison_v2/<pattern_slug>.json, from
+    journey/pets_mapping_builder.py::ingest_pets_pattern_response()
+    (PLAN_JUDGE_V2.md items 1/3/4A). Same (site, pattern_name) -> {status,
+    matching_confidence} shape as load_our_results(), so score() works
+    unchanged against either version's output -- see judge.py's own
+    --judge-version flag for how a labelled copy ends up with one shape
+    or the other."""
+    from journey.pets_mapping_builder import ALL_PATTERNS_V2, PETS_COMPARISON_V2_DIRNAME, pattern_slug
+
+    filenames = [pattern_slug(p) for p in ALL_PATTERNS_V2]
+    return _load_our(storage_dir, label, sites, PETS_COMPARISON_V2_DIRNAME, filenames)
 
 
 def load_our_mechanical_results(storage_dir: str, sites: List[str], label: Optional[str] = None) -> Dict[Tuple[str, str], Dict]:

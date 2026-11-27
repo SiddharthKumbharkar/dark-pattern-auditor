@@ -1,0 +1,34 @@
+PATTERN TO JUDGE -- this call judges exactly this pattern, no others:
+
+Name:        <<PATTERN_NAME>>
+Definition:  <<PATTERN_DEFINITION>>
+Exclusions:  <<PATTERN_EXCLUSIONS>>
+
+Produce exactly one entry in dark_patterns_detected, for this pattern only.
+Evaluate it independently of any other pattern -- absence or presence must be
+justified from the evidence below, not from what you may recall about other
+patterns in this taxonomy.
+
+PATTERN-SPECIFIC EVIDENCE: attached separately as evidence_summary.json --
+only this pattern's own routed evidence (see the shared part of this prompt
+for journey_context/full-text evidence, which applies regardless of which
+pattern this is):
+  - routed_attribute_verdicts: this tool's own already-computed verdicts
+    (fires/no/unsure/not_assessable) for whichever of its 7 mechanism
+    attributes are relevant to THIS pattern, each with its own
+    evidence_pointers and reasoning.
+  - routed_signal_evidence: raw, already-measured Layer-3 signal data
+    (forms, submission_methods, dead_links, path_deviation, friction_metrics,
+    complexity_metrics -- whichever apply) relevant to THIS pattern.
+  - evidence_pointers: a deduplicated union of every pointer derived from
+    the above, each already carrying a ui_region.
+
+OUTPUT FORMAT -- return ONLY valid JSON matching response_schema.json (also
+attached), no preamble, no markdown fences, no explanation outside the JSON
+structure. The schema:
+
+<<RESPONSE_SCHEMA_JSON>>
+
+================================================================================
+END OF PROMPT — screenshots are attached as images (see the shared part of
+this prompt for the screenshot list).

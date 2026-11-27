@@ -45,11 +45,55 @@ from signals.visual_claims import has_visual_claim
 
 PETS_FAMILIES = ("sneaking", "interface_interference", "obstruction")
 
+# judge_v2's own 8-pattern scope (PLAN_JUDGE_V2.md item 3) -- Dead Ends and
+# Forced Registration excluded, matching this project's already-established
+# ground-truth scoring scope (see ground_truth_pets_comparison.csv). Order
+# matches config/pets_attribute_mapping.v1.yaml's own family groupings.
+ALL_PATTERNS_V2 = (
+    "Conflicting Information",
+    "Information Without Context",
+    "Hidden Information",
+    "Visual Prominence",
+    "Feedforward Ambiguity",
+    "Creating Barriers",
+    "Adding Steps",
+    "Privacy Mazes",
+)
+
 MAPPING_CONFIG_PATH = os.path.join(PROJECT_ROOT, "config", "pets_attribute_mapping.v1.yaml")
 DEFINITIONS_PATH = os.path.join(PROJECT_ROOT, "prompts", "pets_family_definitions.v1.json")
+PATTERN_EXCLUSIONS_PATH = os.path.join(PROJECT_ROOT, "prompts", "pets_pattern_exclusions.v1.json")
 
 PETS_COMPARISON_DIRNAME = "pets_comparison"
+PETS_COMPARISON_V2_DIRNAME = "pets_comparison_v2"
 PETS_COMPARISON_MECHANICAL_DIRNAME = "pets_comparison_mechanical"
+
+
+def pattern_slug(pattern_name: str) -> str:
+    """Filename-safe form of a pattern name -- "Creating Barriers" ->
+    "creating_barriers". Used for judge_v2's own one-file-per-pattern
+    output (pets_comparison_v2/<slug>.json) and payload directory
+    (payload/<episode_id>/pets_pattern/<slug>/)."""
+    return pattern_name.strip().lower().replace(" ", "_").replace("-", "_")
+
+
+def pattern_to_family(pattern_name: str) -> str:
+    mapping = load_pets_attribute_mapping()
+    for family_name, family in mapping["families"].items():
+        if pattern_name in family["patterns"]:
+            return family_name
+    raise KeyError(f"{pattern_name!r} is not a pattern in config/pets_attribute_mapping.v1.yaml")
+
+
+def load_pets_pattern_exclusions() -> Dict[str, Optional[str]]:
+    """{pattern_name: exclusions_text_or_None} -- see
+    prompts/pets_pattern_exclusions.v1.json's own _comment for provenance.
+    Only 4 of the 10 taxonomy patterns have real exclusions text; every
+    other pattern maps to None, not an empty string (see
+    PLAN_JUDGE_V2.md item (b)/item 2)."""
+    with open(PATTERN_EXCLUSIONS_PATH, "r", encoding="utf-8") as f:
+        raw = json.load(f)
+    return {k: v for k, v in raw.items() if k != "_comment"}
 
 # Signals have no native per-finding confidence the way an attribute
 # verdict does (attribute_agents/base.py's own 0.0-1.0 field) -- this is
@@ -412,6 +456,117 @@ def ingest_pets_response(
         "ingested_at": datetime.now(timezone.utc).isoformat(),
     }
     with open(os.path.join(out_dir, f"{family}.meta.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, indent=2)
+
+    return result_json
+
+
+def ingest_pets_pattern_response(
+    episode_path: str,
+    pattern: str,
+    response_file: str,
+    model_name: str,
+    operator: str,
+    storage_dir: Optional[str] = None,
+    payload_root: Optional[str] = None,
+) -> Dict:
+    """judge_v2's own analog of ingest_pets_response() -- one call per
+    PATTERN instead of per family (PLAN_JUDGE_V2.md item 3). The
+    response is expected in the exact SAME dark_patterns_detected-
+    wrapped shape as a pets_family response (just with exactly one
+    entry) -- this reuses validate_pets_pattern_names()/
+    validate_pets_evidence_pages()/validate_pets_visual_claims()
+    unchanged, no new validation path needed.
+
+    Item 4A (mechanical quote verification, journey/pets_verification.py)
+    runs here, after schema validation and before writing to disk: a
+    "found" match whose quoted evidence can't be confirmed verbatim
+    (normalized match) on its own claimed page is downgraded to "not
+    found" in place, logged to <slug>.verification_log.json (every
+    downgrade, with the quote and page -- never silent).
+
+    Writes storage/<episode_id>/pets_comparison_v2/<pattern_slug>.json --
+    same DarkPatternRunResult shape ingest_pets_response() writes (so
+    journey/pets_scorer.py's existing per-family-file reader works
+    unchanged against this dirname, just iterating pattern slugs instead
+    of family names -- see its own `filenames` override)."""
+    from journey.pets_verification import page_text_by_url, verify_dark_pattern_match
+
+    if pattern not in ALL_PATTERNS_V2:
+        raise IngestError([f"pattern must be one of {ALL_PATTERNS_V2}, got {pattern!r}"])
+    if not model_name:
+        raise IngestError(["model_name is required."])
+    if not operator:
+        raise IngestError(["operator is required."])
+
+    episode_json_path = _resolve_episode_json_path(episode_path)
+    episode_dir = os.path.dirname(episode_json_path)
+    if storage_dir is None:
+        storage_dir = os.path.dirname(episode_dir)
+    if payload_root is None:
+        payload_root = os.path.join(PROJECT_ROOT, "payload")
+
+    episode = load_episode(episode_json_path)
+    episode_id = episode["episode"]["episode_id"]
+
+    response = _load_json_file(response_file, "response file")
+    if not isinstance(response, dict):
+        raise IngestError(["response.json must contain a single JSON object, not a list/scalar."])
+
+    slug = pattern_slug(pattern)
+    payload_dir = os.path.join(payload_root, episode_id, "pets_pattern", slug)
+    response_schema = _load_json_file(
+        os.path.join(payload_dir, "response_schema.json"),
+        f"response_schema.json for role=pets_pattern pattern={pattern!r} (run build-payload first)",
+    )
+    schema_errors = validate_against_response_schema(response, response_schema)
+    if schema_errors:
+        raise IngestError(schema_errors)
+
+    expected_patterns = {pattern}
+    errors = validate_pets_pattern_names(response, expected_patterns)
+    valid_urls = {step.get("page_url_redacted", "") for step in episode.get("steps") or []}
+    errors += validate_pets_evidence_pages(response, valid_urls)
+    errors += validate_pets_visual_claims(response)
+    if errors:
+        raise IngestError(errors)
+
+    matches = response.get("dark_patterns_detected") or []
+    page_texts = page_text_by_url(episode, episode_dir)
+    verification_log: List[Dict] = []
+    verified_matches = []
+    for match in matches:
+        verified_match, downgrade_log = verify_dark_pattern_match(match, page_texts)
+        verified_matches.append(verified_match)
+        verification_log.extend(downgrade_log)
+
+    merged = dict(response)
+    merged["dark_patterns_detected"] = verified_matches
+    merged["observed_submission_methods"] = _mechanical_submission_methods(episode)
+    merged["meets_two_method_requirement"] = _mechanical_meets_two_method_requirement(episode)
+    merged["form_fields"] = _mechanical_form_fields(episode)
+
+    validated = DarkPatternRunResult.model_validate(merged)
+    result_json = validated.model_dump(mode="json")
+
+    out_dir = os.path.join(episode_dir, PETS_COMPARISON_V2_DIRNAME)
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, f"{slug}.json"), "w", encoding="utf-8") as f:
+        json.dump(result_json, f, indent=2)
+
+    if verification_log:
+        with open(os.path.join(out_dir, f"{slug}.verification_log.json"), "w", encoding="utf-8") as f:
+            json.dump(verification_log, f, indent=2)
+
+    meta = {
+        "pattern": pattern,
+        "family": pattern_to_family(pattern),
+        "model_name": model_name,
+        "operator": operator,
+        "ingested_at": datetime.now(timezone.utc).isoformat(),
+        "verification_downgrades": len(verification_log),
+    }
+    with open(os.path.join(out_dir, f"{slug}.meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2)
 
     return result_json

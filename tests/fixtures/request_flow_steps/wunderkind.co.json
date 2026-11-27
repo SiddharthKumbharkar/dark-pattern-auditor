@@ -1,0 +1,23 @@
+[
+  {
+    "step_id": 1,
+    "page_url_redacted": "https://www.wunderkind.co/",
+    "action": {
+      "type": "open_page"
+    }
+  },
+  {
+    "step_id": 2,
+    "page_url_redacted": "https://www.wunderkind.co/privacy",
+    "action": {
+      "type": "open_page"
+    }
+  },
+  {
+    "step_id": 3,
+    "page_url_redacted": "https://www.wunderkind.co/privacy/[TOKEN]/",
+    "action": {
+      "type": "open_page"
+    }
+  }
+]

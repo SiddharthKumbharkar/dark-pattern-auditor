@@ -34,10 +34,12 @@ from journey.pets_scorer import (
     ScorerError,
     compute_our_coverage,
     compute_our_mechanical_coverage,
+    compute_our_pattern_coverage,
     compute_their_coverage,
     ground_truth_sites,
     load_ground_truth,
     load_our_mechanical_results,
+    load_our_pattern_results,
     load_our_results,
     load_their_results,
     score,
@@ -46,8 +48,11 @@ from journey.pets_scorer import (
 _REPORT_KEY_MECHANICAL = "ours-mechanical"
 
 
-def _report_key(tool: str, model: str) -> str:
-    return tool if tool == "ours-mechanical" else f"{tool}:{model}"
+def _report_key(tool: str, model: str, judge_version: str = "v1") -> str:
+    if tool == "ours-mechanical":
+        return tool
+    suffix = f":{judge_version}" if (tool == "ours" and judge_version == "v2") else ""
+    return f"{tool}:{model}{suffix}"
 
 
 def _print_report(label: str, report: dict) -> None:
@@ -91,6 +96,12 @@ def main(argv=None) -> int:
     parser.add_argument("ground_truth", help="Path to the ground-truth CSV (see PLAN_PETS_COMPARISON.md 6a)")
     parser.add_argument("--tool", required=True, choices=("ours", "ours-mechanical", "theirs"))
     parser.add_argument("--model", default=None, help="Required for --tool ours/theirs; the model label/id for this run")
+    parser.add_argument(
+        "--judge-version", default="v1", choices=("v1", "v2"),
+        help="--tool ours only: which labelled copy's own pets_comparison (v1, default) or "
+             "pets_comparison_v2 (v2, PLAN_JUDGE_V2.md) output to score -- must match whichever "
+             "--judge-version judge.py was run with for this --model label.",
+    )
     parser.add_argument("--storage", default=None, help="Override output.root from config.yaml (--tool ours/ours-mechanical)")
     parser.add_argument("--agent-output", default=None, help="Path to the PETs artifact's own agent_output/ directory (--tool theirs)")
     parser.add_argument("--out", default=None, help="Accumulate this run into a combined JSON report at this path")
@@ -115,8 +126,12 @@ def main(argv=None) -> int:
     storage_dir = args.storage or resolve_path(cfg.output.root)
 
     if args.tool == "ours":
-        predictions = load_our_results(storage_dir, args.model, sites)
-        coverage = compute_our_coverage(storage_dir, args.model, sites)
+        if args.judge_version == "v2":
+            predictions = load_our_pattern_results(storage_dir, args.model, sites)
+            coverage = compute_our_pattern_coverage(storage_dir, args.model, sites)
+        else:
+            predictions = load_our_results(storage_dir, args.model, sites)
+            coverage = compute_our_coverage(storage_dir, args.model, sites)
     elif args.tool == "ours-mechanical":
         predictions = load_our_mechanical_results(storage_dir, sites)
         coverage = compute_our_mechanical_coverage(storage_dir, sites)
@@ -126,7 +141,7 @@ def main(argv=None) -> int:
 
     report = score(rows, predictions)
     report["coverage"] = coverage
-    key = _report_key(args.tool, args.model)
+    key = _report_key(args.tool, args.model, args.judge_version)
     _print_report(key, report)
 
     if args.out:

@@ -31,11 +31,15 @@ def aggregate_by_episode(payload_root: str) -> Dict[str, Dict]:
             usage = json.load(f)
         bucket = totals.setdefault(
             episode_id,
-            {"calls": 0, "input_tokens": 0, "output_tokens": 0, "estimated_cost_usd": 0.0, "cost_known_for_every_call": True},
+            {
+                "calls": 0, "input_tokens": 0, "output_tokens": 0, "cached_tokens": 0,
+                "estimated_cost_usd": 0.0, "cost_known_for_every_call": True,
+            },
         )
         bucket["calls"] += 1
         bucket["input_tokens"] += usage.get("input_tokens") or 0
         bucket["output_tokens"] += usage.get("output_tokens") or 0
+        bucket["cached_tokens"] += usage.get("cached_tokens") or 0
         cost = usage.get("estimated_cost_usd")
         if cost is None:
             bucket["cost_known_for_every_call"] = False
@@ -43,6 +47,12 @@ def aggregate_by_episode(payload_root: str) -> Dict[str, Dict]:
             bucket["estimated_cost_usd"] += cost
     for bucket in totals.values():
         bucket["estimated_cost_usd"] = round(bucket["estimated_cost_usd"], 6)
+        # Share of INPUT tokens that were a prefix-cache hit -- None (not
+        # 0) when there were no input tokens at all, same "don't invent a
+        # number" convention estimated_cost_usd itself follows.
+        bucket["cache_hit_rate"] = (
+            round(bucket["cached_tokens"] / bucket["input_tokens"], 4) if bucket["input_tokens"] else None
+        )
     return totals
 
 
@@ -75,7 +85,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         note = f"~${bucket['estimated_cost_usd']:.4f}"
         if not bucket["cost_known_for_every_call"]:
             note += " (incomplete -- some calls had no known per-token price)"
-        print(f"{episode_id}: {bucket['calls']} call(s), {tokens} tokens, {note}")
+        cache_note = f", cache hit rate {bucket['cache_hit_rate']:.1%}" if bucket["cache_hit_rate"] is not None else ""
+        print(f"{episode_id}: {bucket['calls']} call(s), {tokens} tokens{cache_note}, {note}")
 
     print()
     total_note = f"TOTAL: {grand_tokens} tokens, ~${grand_cost:.4f}"

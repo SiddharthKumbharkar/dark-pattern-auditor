@@ -44,17 +44,21 @@ _GENERIC_SYSTEM_MESSAGE = (
     "You are a precise auditing assistant. Respond only via the provided JSON schema."
 )
 
-# Published OpenAI per-million-token USD pricing -- confirmed by the user
-# for the Luna snapshot via OpenAI's own July 2026 pricing post ($0.20
-# input / $1.20 output). gpt-5-2025-08-07's own rate is deliberately NOT
-# in this table: nothing in this session confirmed it, and this codebase's
-# convention throughout (see llm/api_client.py's and
+# Published OpenAI per-million-token USD pricing -- confirmed by the user.
+# Luna: $0.20 input / $1.20 output (OpenAI's own July 2026 pricing post).
+# gpt-5-2025-08-07: $1.25 input / $10.00 output / $0.125 cached-input,
+# confirmed by the user (PLAN_JUDGE_V2.md's own cost-estimate follow-up) --
+# this codebase's convention throughout (see llm/api_client.py's and
 # llm/backends/tcs_gpt4o_backend.py's own price tables) is to let
 # estimated_cost_usd come back None for an unpriced model rather than
 # invent a number -- see PLAN_PETS_COMPARISON.md's Decision 1 ("confirm
-# ... before first real use").
+# ... before first real use"); both entries below are now confirmed, not
+# invented. "cached_input" is omitted (not 0) for a model with no
+# separate cached-input rate -- see estimated_cost_usd's own docstring on
+# why that distinction matters.
 _PRICE_PER_MTOK_USD = {
     "gpt-5.6-luna": {"input": 0.20, "output": 1.20},
+    "gpt-5-2025-08-07": {"input": 1.25, "output": 10.00, "cached_input": 0.125},
 }
 
 
@@ -99,11 +103,30 @@ def _price_for_model(model: Optional[str]) -> Optional[Dict[str, float]]:
     return _PRICE_PER_MTOK_USD.get(model)
 
 
-def estimated_cost_usd(model: Optional[str], prompt_tokens: int, completion_tokens: int) -> Optional[float]:
+def estimated_cost_usd(
+    model: Optional[str], prompt_tokens: int, completion_tokens: int, cached_tokens: int = 0
+) -> Optional[float]:
+    """`cached_tokens` (from the API's own `usage.prompt_tokens_details.
+    cached_tokens`, a subset of `prompt_tokens`, never additional) is
+    billed at `prices["cached_input"]` when the model has one -- a
+    distinct, cheaper rate (e.g. gpt-5-2025-08-07's $0.125 vs $1.25
+    regular input), not a discount applied to the same rate. A model
+    with no "cached_input" entry (e.g. Luna) bills every prompt token at
+    the regular input rate regardless of `cached_tokens` -- this is NOT
+    the same as passing cached_tokens=0 for a model that DOES have the
+    rate, which would correctly bill the full (uncached) amount for a
+    call that happened to get zero cache hits."""
     prices = _price_for_model(model)
     if not prices:
         return None
-    cost = (prompt_tokens * prices["input"] + completion_tokens * prices["output"]) / 1_000_000
+    cached_tokens = min(cached_tokens, prompt_tokens)
+    cached_rate = prices.get("cached_input")
+    if cached_rate is not None and cached_tokens:
+        uncached_tokens = prompt_tokens - cached_tokens
+        prompt_cost = uncached_tokens * prices["input"] + cached_tokens * cached_rate
+    else:
+        prompt_cost = prompt_tokens * prices["input"]
+    cost = (prompt_cost + completion_tokens * prices["output"]) / 1_000_000
     return round(cost, 6)
 
 
@@ -370,6 +393,15 @@ class OpenAIBackend(LLMBackend):
             usage={
                 "prompt_tokens": usage.get("prompt_tokens", 0),
                 "completion_tokens": usage.get("completion_tokens", 0),
+                # The API's own prefix-cache hit count for this call (a
+                # subset of prompt_tokens, never additional) -- 0 both
+                # when nothing was cached AND when the API response
+                # simply doesn't include this field at all (an older
+                # endpoint, or a model that doesn't support caching);
+                # there is no way to tell those two apart from this
+                # field alone, which is fine for cost estimation (both
+                # correctly bill every prompt token at the regular rate).
+                "cached_tokens": (usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0),
             },
             request_id=parsed.get("id"),
             error=error,
@@ -510,12 +542,14 @@ class OpenAIBackend(LLMBackend):
 
         prompt_tokens = result.usage.get("prompt_tokens", 0)
         completion_tokens = result.usage.get("completion_tokens", 0)
+        cached_tokens = result.usage.get("cached_tokens", 0)
         log = {
             "backend": "openai",
             "model": result.model,
             "system_fingerprint": result.system_fingerprint,
             "input_tokens": prompt_tokens,
             "output_tokens": completion_tokens,
+            "cached_tokens": cached_tokens,
             # Recorded on every call (not just when unexpected) so a usage.json
             # file alone is enough to audit which reasoning config a real
             # pilot run actually sent -- see PLAN_PETS_COMPARISON.md's fix-1
@@ -526,7 +560,7 @@ class OpenAIBackend(LLMBackend):
             "request_id": result.request_id,
             "ok": result.ok,
             "error": result.error,
-            "estimated_cost_usd": estimated_cost_usd(result.model, prompt_tokens, completion_tokens),
+            "estimated_cost_usd": estimated_cost_usd(result.model, prompt_tokens, completion_tokens, cached_tokens),
             "retries": result.retries,
         }
         with open(os.path.join(payload_dir, USAGE_LOG_FILENAME), "w", encoding="utf-8") as f:
