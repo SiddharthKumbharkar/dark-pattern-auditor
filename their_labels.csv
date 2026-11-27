@@ -1,0 +1,73 @@
+data_broker,pattern_name,n_found,n_rows,resolution,l4_actual_found
+rocketreach.co,Adding Steps,0,4,False,False
+rocketreach.co,Conflicting Information,4,4,True,True
+rocketreach.co,Creating Barriers,0,4,False,False
+rocketreach.co,Feedforward Ambiguity,4,4,True,True
+rocketreach.co,Hidden Information,4,4,True,True
+rocketreach.co,Information Without Context,4,4,True,True
+rocketreach.co,Privacy Mazes,0,4,False,False
+rocketreach.co,Visual Prominence,0,4,False,False
+sharethrough.com,Adding Steps,4,4,True,True
+sharethrough.com,Conflicting Information,0,4,False,False
+sharethrough.com,Creating Barriers,4,4,True,True
+sharethrough.com,Feedforward Ambiguity,3,3,True,True
+sharethrough.com,Hidden Information,3,3,True,True
+sharethrough.com,Information Without Context,0,4,False,False
+sharethrough.com,Privacy Mazes,4,4,True,True
+sharethrough.com,Visual Prominence,3,3,True,True
+steppingblocks.com,Adding Steps,0,4,False,False
+steppingblocks.com,Conflicting Information,0,4,False,False
+steppingblocks.com,Creating Barriers,0,4,False,False
+steppingblocks.com,Feedforward Ambiguity,0,4,False,False
+steppingblocks.com,Hidden Information,0,4,False,False
+steppingblocks.com,Information Without Context,0,4,False,False
+steppingblocks.com,Privacy Mazes,0,4,False,False
+steppingblocks.com,Visual Prominence,0,4,False,False
+tapad.com,Adding Steps,3,3,True,True
+tapad.com,Conflicting Information,0,4,False,False
+tapad.com,Creating Barriers,3,3,True,True
+tapad.com,Feedforward Ambiguity,4,4,True,True
+tapad.com,Hidden Information,4,4,True,True
+tapad.com,Information Without Context,0,4,False,False
+tapad.com,Privacy Mazes,3,3,True,True
+tapad.com,Visual Prominence,0,4,False,False
+tunnldata.com,Adding Steps,0,4,False,False
+tunnldata.com,Conflicting Information,0,4,False,False
+tunnldata.com,Creating Barriers,0,4,False,False
+tunnldata.com,Feedforward Ambiguity,0,4,False,False
+tunnldata.com,Hidden Information,0,4,False,False
+tunnldata.com,Information Without Context,0,4,False,False
+tunnldata.com,Privacy Mazes,0,4,False,False
+tunnldata.com,Visual Prominence,0,4,False,False
+upscapital.com,Adding Steps,4,4,True,True
+upscapital.com,Conflicting Information,0,4,False,False
+upscapital.com,Creating Barriers,4,4,True,True
+upscapital.com,Feedforward Ambiguity,0,4,False,False
+upscapital.com,Hidden Information,0,4,False,False
+upscapital.com,Information Without Context,0,4,False,False
+upscapital.com,Privacy Mazes,0,4,False,False
+upscapital.com,Visual Prominence,0,3,False,
+vrtcal.com,Adding Steps,0,4,False,False
+vrtcal.com,Conflicting Information,0,3,False,
+vrtcal.com,Creating Barriers,4,4,True,True
+vrtcal.com,Feedforward Ambiguity,0,4,False,False
+vrtcal.com,Hidden Information,4,4,True,True
+vrtcal.com,Information Without Context,3,3,True,
+vrtcal.com,Privacy Mazes,4,4,True,True
+vrtcal.com,Visual Prominence,0,4,False,False
+wunderkind.co,Adding Steps,4,4,True,True
+wunderkind.co,Conflicting Information,0,4,False,False
+wunderkind.co,Creating Barriers,4,4,True,True
+wunderkind.co,Feedforward Ambiguity,0,4,False,False
+wunderkind.co,Hidden Information,4,4,True,True
+wunderkind.co,Information Without Context,0,4,False,False
+wunderkind.co,Privacy Mazes,4,4,True,True
+wunderkind.co,Visual Prominence,2,4,disputed,False
+zs.com,Adding Steps,2,2,True,True
+zs.com,Conflicting Information,0,2,False,False
+zs.com,Creating Barriers,2,2,True,True
+zs.com,Feedforward Ambiguity,2,2,True,True
+zs.com,Hidden Information,0,2,False,False
+zs.com,Information Without Context,0,2,False,False
+zs.com,Privacy Mazes,2,2,True,True
+zs.com,Visual Prominence,0,2,False,False

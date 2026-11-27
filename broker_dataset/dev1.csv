@@ -1,0 +1,4 @@
+url,is_url_valid_status
+https://www.tapad.com,True
+https://www.sharethrough.com,True
+https://www.steppingblocks.com,True

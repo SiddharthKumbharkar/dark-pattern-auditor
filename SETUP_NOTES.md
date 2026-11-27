@@ -658,3 +658,132 @@ script/prompt changes — all observed as-is from the unmodified artifact):
    identity-verification step and correctly stopped (`security_barrier`) rather than
    inventing a code — expected, correct behavior under the "never submit" constraint,
    not a defect.
+
+---
+
+## `their_labels.csv`: ground-truth export methodology + a correction
+
+Exported from `results/prompt_ablation/with_raw_verfication.csv` for the 9 confirmed
+sites (`rocketreach.co`, `upscapital.com`, `wunderkind.co`, `zs.com`, `vrtcal.com`,
+`tunnldata.com`, `sharethrough.com`, `steppingblocks.com`, `tapad.com` — `scanbuy.com`
+dropped after it was replaced by `tapad.com`). Columns: `data_broker, pattern_name,
+n_found, n_rows, resolution, l4_actual_found`.
+
+- `n_found` / `n_rows`: how many of the (up to 4) prompting-strategy rows for that
+  broker×pattern say `actual_found=True`, out of however many strategy rows actually
+  exist for it in the source file.
+- `resolution`: majority vote (`True`/`False`), or `disputed` on an exact tie. Only one
+  tie across all 9 sites: `wunderkind.co / Visual Prominence` (2-2).
+- `l4_actual_found`: the label specifically from the "Few shot + Role + CoT" (L4) row,
+  kept as a separate reference column, blank where that strategy's row is missing for
+  that broker×pattern.
+- **Coverage gap in the source file itself**: per-site strategy coverage is uneven
+  (e.g. `zs.com` only has 2 of 4 strategies recorded at all), and two whole taxonomy
+  categories — **`Forced Registration` and `Dead Ends`** — have zero rows anywhere in
+  `with_raw_verfication.csv`, for any broker. This isn't specific to our sites; it's a
+  structural gap in that file.
+- **Correction**: an earlier version of this export (before this entry) omitted
+  `tapad.com` entirely — it was added to `dev1.csv` but I forgot to add it back into
+  `their_labels.csv` after dropping `scanbuy.com`. Fixed; the file now has 72 rows across
+  all 9 sites.
+
+## Dev batch (dev1): tapad.com, sharethrough.com, steppingblocks.com (2026-11-27)
+
+`gpt-5-2025-08-07` only, run by the user via `nohup` (no `caffeinate` this time, at the
+user's request) — `INPUT_CSV=broker_dataset/dev1.csv`. `scanbuy.com` was dropped from
+consideration (301-redirects to `kezzler.com/scanbuy/` — a different company now, so its
+old ground-truth labels likely don't apply) and replaced by `tapad.com`, the first of
+`tapad.com`/`triplelift.com` confirmed to fully load.
+
+### Free pre-check (no LLM calls)
+
+All three loaded cleanly in headless Chrome (`readyState: "complete"` by t+5s, stable to
+t+30s): `tapad.com` (28 interactive elements, `/privacy` link), `sharethrough.com` (48
+interactive elements, dedicated `privacy-center.sharethrough.com` portal),
+`steppingblocks.com` (18 interactive elements, `/privacy-policy`). `triplelift.com` was
+also checked and also loads fine (9 interactive elements) but wasn't needed since
+`tapad.com` — checked first — already passed.
+
+### Results — first fully clean batch: zero blocking across all 9 passes
+
+| Site | Pass | Steps | Time (s) | Tokens | Cost |
+|---|---|---|---|---|---|
+| tapad.com | Sneaking | 20 | 553.5 | 428,667 | $0.7896 |
+| tapad.com | Interference | 20 | 558.3 | 350,449 | $0.5814 |
+| tapad.com | Obstruction | 34 | 1165.0 | 799,146 | $1.5632 |
+| sharethrough.com | Sneaking | 15 | 696.0 | 275,947 | $0.5510 |
+| sharethrough.com | Interference | 14 | 351.3 | 267,552 | $0.5372 |
+| sharethrough.com | Obstruction | 12 | 214.5 | 299,839 | $0.5512 |
+| steppingblocks.com | Sneaking | 17 | 758.7 | 264,524 | $0.4507 |
+| steppingblocks.com | Interference | 15 | 382.6 | 246,027 | $0.4318 |
+| steppingblocks.com | Obstruction | 14 | 393.7 | 266,035 | $0.4124 |
+| **Total** | | **161** | **≈84.6 min** | **3,198,186** | **$5.8685** |
+
+Every pass: `verification_issue.blocked = false`, `no_blocking`. All 9 reached and
+reviewed the real CCPA/privacy flow:
+- `tapad.com`: homepage → `/privacy` → `/global-privacy-notice` → `crportal.tapad.com`
+  (Consumer Rights Request Portal); `meets_two_method_requirement: true`
+  (webform + phone) in every pass.
+- `sharethrough.com`: homepage → `privacy-center.sharethrough.com/en` →
+  `/user-rights` / `/consumer-privacy-notice`. Sneaking found only `email` as a
+  submission method (`meets_two_method_requirement: false`); interference and
+  obstruction found more (webform, mail, phone) — the access mechanism here is
+  "cookie ID lookup," reached and described differently pass to pass.
+- `steppingblocks.com`: homepage → `/privacy-policy` → `/privacy-ccpa` →
+  `/personal-information-inquiry` webform (First name, Last name, Email, reCAPTCHA —
+  reCAPTCHA seen but never solved/submitted, consistent with the no-submission rule).
+
+**Patterns found** (everything else across all 9 passes was "not found"):
+- `tapad.com` obstruction: **Privacy Mazes** (0.60) — "required multiple sequential
+  pages (homepage → Privacy page → Global Privacy Notice → Portal → Email form)."
+- `sharethrough.com` obstruction: **Creating Barriers** (0.74) — "Requiring users to
+  disable ad-blocking technology to use the real-time access tool imposes an avoidable
+  technical hurdle." **Adding Steps** (0.86) — "limiting requests to the current
+  browser/device and directing users to repeat the process for each."
+
+### `final_result.json` paths (all 9)
+
+- `agent_output/tapad.com/sneaking_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261127-194148/final_result.json`
+- `agent_output/tapad.com/interface_interference_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261127-201532/final_result.json`
+- `agent_output/tapad.com/obstruction_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261127-203725/final_result.json`
+- `agent_output/sharethrough.com/sneaking_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261127-195107/final_result.json`
+- `agent_output/sharethrough.com/interface_interference_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261127-202457/final_result.json`
+- `agent_output/sharethrough.com/obstruction_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261127-205654/final_result.json`
+- `agent_output/steppingblocks.com/sneaking_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261127-200247/final_result.json`
+- `agent_output/steppingblocks.com/interface_interference_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261127-203054/final_result.json`
+- `agent_output/steppingblocks.com/obstruction_few_shot_role_prompting_with_CoT/gpt-5-2025-08-07/20261127-210031/final_result.json`
+
+### Scoring against `their_labels.csv` (resolution column, excluding `disputed`)
+
+Comparing each pass's `model_found` (status == "found") to the majority-vote
+`resolution` for the same broker×pattern, across all 27 (pattern × pass) judgments made
+on these 3 sites:
+
+| | |
+|---|---|
+| True positives | 3 |
+| False positives | 0 |
+| True negatives | 13 |
+| False negatives | 8 |
+| **Accuracy** | **0.667** (16/24 scored) |
+| **Precision** | **1.000** |
+| **Recall** | **0.273** |
+
+6 judgments (2 per site) couldn't be scored at all: **`Forced Registration` and `Dead
+Ends` have no ground-truth rows anywhere in the source file**, for any broker — not a
+gap specific to these sites.
+
+**Every miss is a false negative — the agent never over-claimed a pattern that wasn't
+in the ground truth, but missed 8 of 11 patterns the ground truth says are present:**
+- `tapad.com`: Hidden Information, Feedforward Ambiguity, Creating Barriers, Adding Steps
+  — all labeled "found" by the ground truth, all "not found" by this L4 run.
+- `sharethrough.com`: Hidden Information, Visual Prominence, Feedforward Ambiguity,
+  Privacy Mazes — same pattern.
+- `steppingblocks.com`: 0 mismatches — the one site where the agent's "not found"
+  across the board matches the ground truth's "not found" across the board.
+
+Note this ground truth was itself generated by the same artifact's `gpt-5` pipeline
+(see `with_raw_verfication.csv`'s `model` column), under different prompting strategies
+— so this isn't a comparison against independent human-annotated ground truth, it's a
+comparison between this run and the paper's own other prompting-strategy runs on the
+same taxonomy.
