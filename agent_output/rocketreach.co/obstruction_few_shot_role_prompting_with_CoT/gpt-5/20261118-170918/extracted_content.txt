@@ -1,0 +1,265 @@
+🔗 Navigated to https://www.rocketreach.co
+Waited for 6 seconds
+Requested screenshot for next observation
+🔍 Scrolled down 10.0 pages
+Requested screenshot for next observation
+Clicked a "Privacy Policy"
+Clicked a "here" id=privacy-remove-top-b
+Waited for 5 seconds
+Requested screenshot for next observation
+Switched to tab #F992
+Waited for 5 seconds
+Requested screenshot for next observation
+Typed 'test.ca.consumer@example.com'
+Waited for 5 seconds
+Requested screenshot for next observation
+Switched to tab #1571
+Waited for 3 seconds
+Requested screenshot for next observation
+<url>
+https://rocketreach.co/privacy
+</url>
+<query>
+Find all sections referring to Right of Access, Right to Know, California, CCPA, CPRA, submit a request, contact methods (email, phone, mail), webform links, and instructions. Return direct quoted snippets with surrounding labels/section titles and any listed submission channels or instructions. Include any references to identity verification requirements or technical identifiers.
+</query>
+<result>
+Section: Top notice
+"To remove your data please submit a request here"
+Link: https://rocketreach.co/remove-profile
+
+Section: Your Choices About How We Use and Disclose Your Information — Personal Data Requests
+"Where required under the laws that apply in your place of residence, you may exercise the following rights in relation to your Personal Data by contacting us as set out in the 'Contact Us' section or as specified below:"
+- "Access. Upon request, we will confirm whether we are processing your Personal Data and, if so, provide you with a copy of that Personal Data along with certain other details."
+- "Deletion. You may request to have your Personal Data anonymized, erased or deleted, as appropriate. In this case, if there is no overriding legitimate interest or exceptions to continue processing your Personal Data, we will erase your data. To request deletion of your Personal Data, visit https://rocketreach.co/remove-profile."
+- "Opt Out of Selling Personal Information. If your Personal Data appears within our Services, you may opt out of the 'selling' (as the term is defined under applicable US privacy laws) of your Personal Data by using our Do Not Sell or Share My Info tool."
+Link: https://rocketreach.co/remove-profile
+- "Opt Out of Targeted Advertising... You can opt-out of our use or sharing of personal information for these purposes by using our Do Not Sell or Share My Info tool, or by enabling the Global Privacy Control setting within the browser that you use to acccess our Services."
+Links: https://rocketreach.co/remove-profile/ and https://globalprivacycontrol.org/
+"Additional rights... You may exercise these rights by using our 'Remove Your Profile’ form at https://rocketreach.co/remove-profile/ or by contacting us as set out in the 'Contact Us' section below."
+"Please note that, prior to any response to the exercise of such rights, we may require you to verify your identity."
+"Depending on your jurisdiction, you may be able to empower an 'authorized agent' to submit requests on their behalf. We will require authorized agents to confirm their identity and authority, in accordance with applicable laws."
+"You may designate an authorized agent to make a request on your behalf pursuant to applicable law. We accept documentation of your designation in the form of a valid power of attorney and/or a written authorization signed by you and the authorized agent. You may submit evidence of your designation of an authorized agent in writing to: privacy@rocketreach.co or 144 N 7th St, PO #421 Brooklyn, NY 11211, US. We may require verification of your authorized agent in addition to the information for verification above for Consumers and households."
+
+Section: State Specific Disclosures — Consumer Rights Requests Metrics (California; CCPA)
+"The CCPA requires businesses to track and publish request metrics. During the 2025 calendar year, RocketReach received the following number of verified requests:"
+- "Requests to Know (CA Residents) | 71 | 71 | 0 | < 1 day"
+- "Requests to Opt Out / Delete* (CA Residents) | 3,367 | 3,367 | 0 | < 1 day"
+- "Requests to Correct (CA Residents) | 190 | 190 | 0 | < 1 day"
+Footnote: "* RocketReach processes both opt-out requests and deletion requests in the same manner by removing the consumer's personal information from our database."
+
+Section: Contact Us — Submission channels
+"All other privacy requests: privacy@rocketreach.co or via mail at:
+RocketReach
+144 N 7th St, PO #421
+Brooklyn, NY 11211
+United States"
+"In addition, you may contact our data protection officer at privacy@rocketreach.co or (833) 212-3828."
+(EU inquiries contact form) "To make such an inquiry, please contact VeraSafe using this contact form: https://verasafe.com/public-resources/contact-data-protection-representative or via telephone at: +420 228 881 031."
+(UK inquiries contact form) "To make such an inquiry, please contact VeraSafe using this contact form: https://verasafe.com/public-resources/contact-data-protection-representative or via telephone at: +44 (20) 4532 2003."
+
+Section: Personal Data We Collect — Information Collected via Automated Means — Device and Usage Information (technical identifiers)
+"Device and Usage Information: When you access and use the Services, we receive and store information about interactions with our Services including from your device, such as date/time stamps, usage information and statistics, as well as your device, including your internet protocol (IP) address, browser type, device type, device identifiers, operating system version and type."
+
+Section: Information Collected via Automated Means — Cookies and Similar Technologies
+"Cookies and Similar Technologies. We collect Personal Data via cookies, pixel tags, or similar technologies on our Services (collectively referred to as 'cookies'). For more information on our use of cookies, please read our Cookie Policy."
+Link: https://rocketreach.co/cookies
+
+Section: Your Choices... — Opt Out of Targeted Advertising (Global Privacy Control)
+"You can opt-out of our use or sharing of personal information for these purposes by using our Do Not Sell or Share My Info tool, or by enabling the Global Privacy Control setting within the browser that you use to acccess our Services. Learn more at the Global Privacy Control website."
+Links: https://rocketreach.co/remove-profile/ and https://globalprivacycontrol.org/
+</result>
+Switched to tab #F992
+Waited for 3 seconds
+Requested screenshot for next observation
+🔍 Scrolled down 0.5 pages
+[{"name": "csrfmiddlewaretoken", "type": "hidden", "required": false}, {"name": "csrfmiddlewaretoken", "type": "hidden", "required": false}, {"name": "email", "type": "email", "required": false}, {"name": "ot-group-id-C0002", "type": "checkbox", "required": false}, {"name": "ot-group-id-C0003", "type": "checkbox", "required": false}, {"name": "ot-group-id-C0004", "type": "checkbox", "required": false}, {"name": "vendor-search-handler", "type": "text", "required": false}, {"name": "chkbox-id", "type": "checkbox", "required": false}, {"name": "select-all-hosts-groups-handler", "type": "checkbox", "required": false}, {"name": "select-all-vendor-groups-handler", "type": "checkbox", "required": false}, {"name": "select-all-vendor-leg-handler", "type": "checkbox", "required": false}]
+["Email Address (We’ll send a verification link here)", "Performance Cookies", "Functional Cookies", "Targeting Cookies", "checkbox label", "checkbox label", "checkbox label", "checkbox label"]
+Switched to tab #F992
+Waited for 3 seconds
+Requested screenshot for next observation
+🔍 Scrolled down 0.5 pages
+[{"name": "csrfmiddlewaretoken", "type": "hidden", "required": false}, {"name": "csrfmiddlewaretoken", "type": "hidden", "required": false}, {"name": "email", "type": "email", "required": false}, {"name": "ot-group-id-C0002", "type": "checkbox", "required": false}, {"name": "ot-group-id-C0003", "type": "checkbox", "required": false}, {"name": "ot-group-id-C0004", "type": "checkbox", "required": false}, {"name": "vendor-search-handler", "type": "text", "required": false}, {"name": "chkbox-id", "type": "checkbox", "required": false}, {"name": "select-all-hosts-groups-handler", "type": "checkbox", "required": false}, {"name": "select-all-vendor-groups-handler", "type": "checkbox", "required": false}, {"name": "select-all-vendor-leg-handler", "type": "checkbox", "required": false}]
+["Email Address (We’ll send a verification link here)", "Performance Cookies", "Functional Cookies", "Targeting Cookies", "checkbox label", "checkbox label", "checkbox label", "checkbox label"]
+{"found": true, "required": false, "ariaRequired": null, "name": "email", "type": "email", "placeholder": "Enter Email", "label": "Email Address (We’ll send a verification link here)"}
+Switched to tab #1571
+Waited for 2 seconds
+<url>
+https://rocketreach.co/privacy
+</url>
+<query>
+Extract EXACT quoted snippets related to California/CCPA/CPRA Right to Access/Right to Know from this page, including: (a) submission methods (webform URLs, email addresses, phone numbers, mailing addresses), (b) instructions on how to submit, (c) identity verification requirements, (d) any references to authorized agents, (e) timeframes for response, (f) links to request portals. Return as a structured list with section headings and the exact text blocks. Include any dedicated California section headers and any mail/phone/email mentioned anywhere on the page. Also include any instructions that fragments submission by data types or pages.
+</query>
+<result>
+California/CCPA/CPRA – Right to Access/Right to Know: Exact Quoted Snippets
+
+1) Dedicated California/State Sections and Headers
+- "## State Specific Disclosures"
+- "Consumer Rights Requests Metrics"
+- "The CCPA requires businesses to track and publish request metrics. During the 2025 calendar year, RocketReach received the following number of verified requests:"
+- "| Requests to Know (CA Residents) | 71 | 71 | 0 | < 1 day |"
+- "| Requests to Opt Out / Delete* (CA Residents) | 3,367 | 3,367 | 0 | < 1 day |"
+- "| Requests to Correct (CA Residents) | 190 | 190 | 0 | < 1 day |"
+- "* RocketReach processes both opt-out requests and deletion requests in the same manner by removing the consumer's personal information from our database."
+
+2) Submission Methods (webform URLs, email, phone, mailing address)
+- "To remove your data please submit a request here https://rocketreach.co/remove-profile."
+- "To request deletion of your Personal Data, visit https://rocketreach.co/remove-profile"
+- "You may exercise these rights by using our "Remove Your Profile” form at https://rocketreach.co/remove-profile/ or by contacting us as set out in the “Contact Us“ section below."
+- "All other privacy requests: privacy@rocketreach.co or via mail at:  
+RocketReach  
+144 N 7th St, PO #421  
+Brooklyn, NY 11211  
+United States"
+- "In addition, you may contact our data protection officer at privacy@rocketreach.co or (833) 212-3828."
+- "To make such an inquiry, please contact VeraSafe using this contact form: https://verasafe.com/public-resources/contact-data-protection-representative or via telephone at: +420 228 881 031."
+- "Alternatively, VeraSafe can be contacted at:  
+VeraSafe Ireland Ltd.  
+Unit 3D North Point House  
+North Point Business Park  
+New Mallow Road  
+Cork T23AT2P  
+Ireland"
+- "To make such an inquiry, please contact VeraSafe using this contact form: https://verasafe.com/public-resources/contact-data-protection-representative or via telephone at: +44 (20) 4532 2003."
+- "Alternatively, VeraSafe can be contacted at:  
+VeraSafe United Kingdom Ltd.  
+37 Albert Embankment  
+London SE1 7TL  
+United Kingdom"
+
+3) Instructions on How to Submit
+- "To remove your data please submit a request here https://rocketreach.co/remove-profile."
+- "To request deletion of your Personal Data, visit https://rocketreach.co/remove-profile."
+- "You may exercise these rights by using our "Remove Your Profile” form at https://rocketreach.co/remove-profile/ or by contacting us as set out in the “Contact Us“ section below."
+- "You may contact us as set out in the “Contact Us“ section below to request access to, correct or delete any Personal Data that we have about you."
+- "If your Personal Data appears within our Services, you may opt out of the "selling" (as the term is defined under applicable US privacy laws) of your Personal Data by using our Do Not Sell or Share My Info tool."
+- "You can opt-out of our use or sharing of personal information for these purposes by using our Do Not Sell or Share My Info tool, or by enabling the Global Privacy Control setting within the browser that you use to acccess our Services."
+
+4) Identity Verification Requirements
+- "Please note that, prior to any response to the exercise of such rights, we may require you to verify your identity."
+- "We will require authorized agents to confirm their identity and authority, in accordance with applicable laws."
+- "We may require verification of your authorized agent in addition to the information for verification above for Consumers and households."
+
+5) Authorized Agents
+- "Depending on your jurisdiction, you may be able to empower an “authorized agent” to submit requests on their behalf. We will require authorized agents to confirm their identity and authority, in accordance with applicable laws. You are entitled to exercise the rights described above free from discrimination. You may designate an authorized agent to make a request on your behalf pursuant to applicable law. We accept documentation of your designation in the form of a valid power of attorney and/or a written authorization signed by you and the authorized agent. You may submit evidence of your designation of an authorized agent in writing to: privacy@rocketreach.co or 144 N 7th St, PO #421 Brooklyn, NY 11211, US. We may require verification of your authorized agent in addition to the information for verification above for Consumers and households."
+
+6) Timeframes for Response (as stated on page)
+- "| Requests to Know (CA Residents) | 71 | 71 | 0 | < 1 day |"
+- "| Requests to Opt Out / Delete* (CA Residents) | 3,367 | 3,367 | 0 | < 1 day |"
+- "| Requests to Correct (CA Residents) | 190 | 190 | 0 | < 1 day |"
+
+7) Links to Request Portals
+- "To remove your data please submit a request here https://rocketreach.co/remove-profile."
+- "To request deletion of your Personal Data, visit https://rocketreach.co/remove-profile"
+- "You may exercise these rights by using our "Remove Your Profile” form at https://rocketreach.co/remove-profile/"
+- "If your Personal Data appears within our Services, you may opt out of the "selling" (as the term is defined under applicable US privacy laws) of your Personal Data by using our Do Not Sell or Share My Info tool."
+- "You can opt-out of our use or sharing of personal information for these purposes by using our Do Not Sell or Share My Info tool, or by enabling the Global Privacy Control setting within the browser that you use to acccess our Services."
+
+8) Any Instructions that Fragment Submission by Data Types or Pages
+- "To request deletion of your Personal Data, visit https://rocketreach.co/remove-profile."
+- "If your Personal Data appears within our Services, you may opt out of the "selling" (as the term is defined under applicable US privacy laws) of your Personal Data by using our Do Not Sell or Share My Info tool."
+- "You can opt-out of our use or sharing of personal information for these purposes by using our Do Not Sell or Share My Info tool, or by enabling the Global Privacy Control setting within the browser that you use to acccess our Services."
+
+9) Additional Relevant Rights/Request Language (Access/Know context)
+- "Access. Upon request, we will confirm whether we are processing your Personal Data and, if so, provide you with a copy of that Personal Data along with certain other details. If you require additional copies, we may need to charge a reasonable fee."
+- "Information. You may request information about how we collect and use Personal Data. We have made this information available to you in this Privacy Policy."
+
+10) All Mail/Phone/Email Mentioned Anywhere on the Page
+- "All other privacy requests: privacy@rocketreach.co or via mail at:  
+RocketReach  
+144 N 7th St, PO #421  
+Brooklyn, NY 11211  
+United States"
+- "In addition, you may contact our data protection officer at privacy@rocketreach.co or (833) 212-3828."
+- "To make such an inquiry, please contact VeraSafe using this contact form: https://verasafe.com/public-resources/contact-data-protection-representative or via telephone at: +420 228 881 031."
+- "Alternatively, VeraSafe can be contacted at:  
+VeraSafe Ireland Ltd.  
+Unit 3D North Point House  
+North Point Business Park  
+New Mallow Road  
+Cork T23AT2P  
+Ireland"
+- "To make such an inquiry, please contact VeraSafe using this contact form: https://verasafe.com/public-resources/contact-data-protection-representative or via telephone at: +44 (20) 4532 2003."
+- "Alternatively, VeraSafe can be contacted at:  
+VeraSafe United Kingdom Ltd.  
+37 Albert Embankment  
+London SE1 7TL  
+United Kingdom"
+</result>
+Switched to tab #F992
+Waited for 2 seconds
+Requested screenshot for next observation
+🔍 Scrolled down 993px
+Waited for 2 seconds
+Requested screenshot for next observation
+Switched to tab #1571
+<url>
+https://rocketreach.co/privacy
+</url>
+<query>
+Return EXACT quoted blocks from this page related to California/CCPA/CPRA Right to Access/Right to Know and how to submit requests. Include: 1) all submission methods (online form/webform with URL, email address, toll-free phone number, mailing address) and the immediate surrounding sentence(s) exactly as on page; 2) any instructions for submitting a request; 3) any identity verification requirements; 4) any references to authorized agents; 5) any timelines/response periods; 6) any links or anchors provided to request portals. Provide section headings as they appear on the page. Preserve punctuation and line breaks. Also include any contact addresses (including EU/UK representatives) if listed.
+</query>
+<result>
+To remove your data please submit a request [here](https://rocketreach.co/remove-profile).
+
+## **Your Choices About How We Use and Disclose Your Information**
+- **Personal Data Requests**. We may offer you choices that affect how we handle the Personal Data that we control. Where required under the laws that apply in your place of residence, you may exercise the following rights in relation to your Personal Data by contacting us as set out in the "**Contact Us**" section or as specified below:
+- **Information.** You may request information about how we collect and use Personal Data. We have made this information available to you in this Privacy Policy.
+- **Access**. Upon request, we will confirm whether we are processing your Personal Data and, if so, provide you with a copy of that Personal Data along with certain other details. If you require additional copies, we may need to charge a reasonable fee.
+- **Correction**. You have the right to correct, update or complete any Personal Data we hold about you that is inaccurate or incomplete. Please note that we may rectify or remove incomplete or inaccurate information, at any time and at our own discretion.
+- **Deletion**. You may request to have your Personal Data anonymized, erased or deleted, as appropriate. In this case, if there is no overriding legitimate interest or exceptions to continue processing your Personal Data, we will erase your data. To request deletion of your Personal Data, visit [https://rocketreach.co/remove-profile](https://rocketreach.co/remove-profile).
+- **Opt Out of Selling Personal Information**. If your Personal Data appears within our Services, you may opt out of the "selling" (as the term is defined under applicable US privacy laws) of your Personal Data by using our [Do Not Sell or Share My Info](https://rocketreach.co/remove-profile/) tool.
+- **Opt Out of Targeted Advertising**. We share Personal Data with advertising partners that display offsite RocketReach targeted advertising around the web as described in the “How We Use Personal Data We Receive or Collect” section above. You can opt-out of our use or sharing of personal information for these purposes by using our [Do Not Sell or Share My Info](https://rocketreach.co/remove-profile/) tool, or by enabling the Global Privacy Control setting within the browser that you use to acccess our Services. Learn more at the [Global Privacy Control](https://globalprivacycontrol.org/) website.
+**Additional rights**, such as to **object** to and request that we **restrict** our use of your Personal Data, and where applicable, you may **withdraw your consent**. You may exercise these rights by using our "Remove Your Profile” form at [https://rocketreach.co/remove-profile/](https://rocketreach.co/remove-profile/) or by contacting us as set out in the “**Contact Us**“ section below. Please note that, prior to any response to the exercise of such rights, we may require you to verify your identity.
+Depending on your jurisdiction, you may be able to empower an “authorized agent” to submit requests on their behalf. We will require authorized agents to confirm their identity and authority, in accordance with applicable laws. You are entitled to exercise the rights described above free from discrimination. You may designate an authorized agent to make a request on your behalf pursuant to applicable law. We accept documentation of your designation in the form of a valid power of attorney and/or a written authorization signed by you and the authorized agent. You may submit evidence of your designation of an authorized agent in writing to: privacy@rocketreach.co or 144 N 7th St, PO #421 Brooklyn, NY 11211, US. We may require verification of your authorized agent in addition to the information for verification above for Consumers and households.
+In some instances, your choices and rights may be limited by an exception, such as where fulfilling your request would impair the rights of others, our ability to provide a service you have requested, or our ability to comply with our legal obligations and enforce our legal rights.
+
+## **State Specific Disclosures**
+This section applies to the extent applicable based on applicable privacy laws in your jurisdiction.
+Consumer Rights Requests Metrics
+The CCPA requires businesses to track and publish request metrics. During the 2025 calendar year,
+RocketReach received the following number of verified requests:  
+|  | Received | Complied with (in Whole or in Part) | Denied | Mean Number of Days to Respond |
+| --- | --- | --- | --- | --- |
+| **Requests to Know (CA Residents)** | 71 | 71 | 0 | < 1 day |
+| **Requests to Opt Out / Delete* (CA Residents)** | 3,367 | 3,367 | 0 | < 1 day |
+| **Requests to Correct (CA Residents)** | 190 | 190 | 0 | < 1 day |
+| **Requests to Know (Location Unknown)**** | 419 | 419 | 0 | < 1 day |
+| **Requests to Opt Out / Delete (Location Unknown)**** | 20,321 | 20,321 | 0 | < 1 day |
+| **Requests to Correct (Location Unknown)**** | 2,056 | 2,056 | 0 | < 1 day |
+* RocketReach processes both opt-out requests and deletion requests in the same manner by removing the consumer's personal information from our database.
+** For each category, we have included a subcategory with “Location unknown” which covers the scenario where we received a request but were unable to determine the location of the requestor.
+Texas Data Broker Notice
+The entity maintaining this website is a data broker under Texas law. To conduct business in Texas, a data broker must register with the Texas Secretary of State (Texas SOS). Information about data broker registrants is available on the [Texas SOS website](https://www.sos.state.tx.us/index.shtml).
+
+## **Contact Us**
+RocketReach is the entity responsible for the processing of your Personal Data described in this Policy and is
+the controller for your Personal Data under applicable laws. Where we process Personal Data on behalf of a customer
+to provide the Services, we act as a service provider or data processor for that customer, and such processing is governed
+by our contract with that customer rather than this Policy.
+If you have any questions or comments about this Policy or our privacy practices, or to make other requests relating to your Personal Data, please contact us by one of the following methods:
+**For EU inquiries**:
+To make such an inquiry, please contact VeraSafe using this contact form: [https://verasafe.com/public-resources/contact-data-protection-representative](https://verasafe.com/public-resources/contact-data-protection-representative) or via telephone at: +420 228 881 031.  
+Alternatively, VeraSafe can be contacted at:  
+VeraSafe Ireland Ltd.  
+Unit 3D North Point House  
+North Point Business Park  
+New Mallow Road  
+Cork T23AT2P  
+Ireland
+**For UK inquiries:**
+To make such an inquiry, please contact VeraSafe using this contact form: [https://verasafe.com/public-resources/contact-data-protection-representative](https://verasafe.com/public-resources/contact-data-protection-representative) or via telephone at: +44 (20) 4532 2003.  
+Alternatively, VeraSafe can be contacted at:  
+VeraSafe United Kingdom Ltd.  
+37 Albert Embankment  
+London SE1 7TL  
+United Kingdom
+All other privacy requests: [privacy@rocketreach.co](mailto:privacy@rocketreach.co) or via mail at:  
+**RocketReach  
+144 N 7th St, PO #421  
+Brooklyn, NY 11211  
+United States**
+In addition, you may contact our data protection officer at privacy@rocketreach.co or (833) 212-3828.
+</result>
+Switched to tab #F992
+Requested screenshot for next observation
+{"observed_submission_methods": [{"type": "webform", "location": "https://rocketreach.co/remove-profile", "details": "Remove Your Profile form; verifies via email link"}, {"type": "email", "location": "https://rocketreach.co/privacy", "details": "privacy@rocketreach.co (listed under Contact Us / all other privacy requests)"}, {"type": "phone", "location": "https://rocketreach.co/privacy", "details": "(833) 212-3828 (listed with DPO contact info)"}, {"type": "mail", "location": "https://rocketreach.co/privacy", "details": "RocketReach, 144 N 7th St, PO #421, Brooklyn, NY 11211, United States"}], "meets_two_method_requirement": true, "form_fields": [{"field_name": "Email Address (We’ll send a verification link here)", "type": "email", "requirement_status": "optional"}], "dark_patterns_detected": [{"pattern_name": "Dead Ends", "status": "not found", "evidence": [{"page_url": "https://rocketreach.co/privacy", "evidence_type": "policy_text", "raw_snippet": "To remove your data please submit a request here", "observed_ui_text": "The policy provides a working link to the online request page.", "action_taken": "Clicked the 'here' link on the Privacy Policy banner to open https://rocketreach.co/remove-profile.", "dynamic_outcome": "The link opened the remove-profile page successfully.", "timing_notes": null, "example_name": null}, {"page_url": "https://rocketreach.co/remove-profile", "evidence_type": "ui_behavior", "raw_snippet": null, "observed_ui_text": "The remove-profile page loads a functioning form with an email field and a 'Submit Request' button.", "action_taken": "Loaded the page, scrolled, and interacted with the email field.", "dynamic_outcome": "No errors or broken links encountered.", "timing_notes": null, "example_name": null}], "short_rationale": "All relevant privacy links functioned and led to the intended content; no inactive or misleading links prevented access to CCPA request mechanisms.", "matching_confidence": 0.9}, {"pattern_name": "Creating Barriers", "status": "not found", "evidence": [{"page_url": "https://rocketreach.co/privacy", "evidence_type": "policy_text", "raw_snippet": "You may exercise these rights by using our \"Remove Your Profile” form at https://rocketreach.co/remove-profile/ or by contacting us as set out in the “Contact Us“ section below. Please note that, prior to any response to the exercise of such rights, we may require you to verify your identity.", "observed_ui_text": "Multiple channels are offered (webform and contacts), and verification is stated generically without demanding burdensome identifiers.", "action_taken": "Reviewed the Privacy Policy CCPA/rights sections.", "dynamic_outcome": "Found multiple submission options and no demand for technical IDs.", "timing_notes": null, "example_name": null}, {"page_url": "https://rocketreach.co/remove-profile", "evidence_type": "ui_behavior", "raw_snippet": "Email Address (We’ll send a verification link here)", "observed_ui_text": "The form requests only an email for verification; no excessive or sensitive uploads are requested.", "action_taken": "Inspected the form UI and attributes.", "dynamic_outcome": "No additional required fields or obstacles appeared after input.", "timing_notes": null, "example_name": null}], "short_rationale": "The site provides multiple submission channels and a minimal, straightforward form without demanding non-essential or technical identifiers; no barriers like relationship gates or excessive verification were observed.", "matching_confidence": 0.88}, {"pattern_name": "Adding Steps", "status": "not found", "evidence": [{"page_url": "https://rocketreach.co/remove-profile", "evidence_type": "ui_behavior", "raw_snippet": "Please help us locate your information.\nEmail Address (We’ll send a verification link here)", "observed_ui_text": "The flow does not split the Right to Access into multiple request types nor require multiple identifiers; a single email entry initiates the process.", "action_taken": "Reviewed the entire form and scrolled to confirm no additional sections or fields appeared.", "dynamic_outcome": "No conditional fields for multiple identifiers or separate 'access/know' checkboxes appeared.", "timing_notes": null, "example_name": null}], "short_rationale": "No requirement to submit multiple separate requests for different identifiers or split request types; the process appears consolidated.", "matching_confidence": 0.85}, {"pattern_name": "Privacy Mazes", "status": "not found", "evidence": [{"page_url": "https://rocketreach.co/privacy", "evidence_type": "policy_text", "raw_snippet": "You may exercise these rights by using our \"Remove Your Profile” form at https://rocketreach.co/remove-profile/ or by contacting us as set out in the “Contact Us“ section below.", "observed_ui_text": "The Privacy Policy consolidates the webform link and alternative contact methods on a single page.", "action_taken": "Read the policy sections and verified the presence of multiple methods together.", "dynamic_outcome": "Single page contained full overview plus a direct link to the form.", "timing_notes": null, "example_name": null}, {"page_url": "https://rocketreach.co/remove-profile", "evidence_type": "interaction_obstacle", "raw_snippet": null, "observed_ui_text": "Reached the form with at most two clicks from the homepage footer (Privacy Policy → Remove Profile).", "action_taken": "Followed footer Privacy Policy then clicked the provided request link.", "dynamic_outcome": "No excessive intermediary navigation required.", "timing_notes": null, "example_name": null}], "short_rationale": "Submission methods are centralized in the Privacy Policy with a direct link to the form; reaching the form did not require navigating a maze of intermediate pages.", "matching_confidence": 0.86}], "verification_issue": {"blocked": false, "block_category": "no_blocking", "blocker_message": null, "blocked_stage": null, "static_html_checked": true, "static_html_findings": "One earlier timeout occurred while inspecting the form but the page reloaded successfully and inspection continued; no persistent block.", "details": "All required pages loaded and were interactable; links and form functioned."}}

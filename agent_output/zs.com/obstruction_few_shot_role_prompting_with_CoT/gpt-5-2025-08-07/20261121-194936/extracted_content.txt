@@ -1,0 +1,266 @@
+🔗 Navigated to https://www.zs.com
+Waited for 8 seconds
+Requested screenshot for next observation
+🔍 Scrolled down 10.0 pages
+Requested screenshot for next observation
+🔗  Opened new tab with url https://www.zs.com/content/zs/en/compliance/privacy-notice
+Waited for 6 seconds
+Requested screenshot for next observation
+Clicked a "Your Privacy Choices"
+Waited for 6 seconds
+Requested screenshot for next observation
+Clicked a "ZS Privacy Request Tool"
+Waited for 6 seconds
+Requested screenshot for next observation
+Switched to tab #DEE7
+Waited for 6 seconds
+Requested screenshot for next observation
+Typed 'United States'
+Waited for 5 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Requested screenshot for next observation
+Clicked input type=text id=userCountry aria-label=- Select Country -
+Typed 'United States'
+Waited for 5 seconds
+Sent keys: Enter
+Waited for 5 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Requested screenshot for next observation
+Clicked input type=text id=userCountry aria-label=- Select Country -
+Typed 'United States'
+Waited for 3 seconds
+Sent keys: ArrowDown
+Waited for 2 seconds
+Sent keys: Enter
+Waited for 3 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Requested screenshot for next observation
+Clicked input type=text id=userCountry aria-label=- Select Country -
+Typed 'United'
+Waited for 3 seconds
+Sent keys: ArrowDown
+Waited for 2 seconds
+Sent keys: Enter
+Waited for 3 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Requested screenshot for next observation
+Clicked input type=text id=userCountry aria-label=- Select Country -
+Typed 'United States'
+Sent keys: ArrowDown
+Sent keys: Enter
+Waited for 3 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Requested screenshot for next observation
+Switched to tab #38E7
+Waited for 3 seconds
+🔍 Scrolled down 10.0 pages
+Requested screenshot for next observation
+Clicked a "Privacy Policy"
+Waited for 6 seconds
+Requested screenshot for next observation
+Switched to tab #A6B0
+Waited for 3 seconds
+<url>
+https://www.zs.com/compliance/california-privacy-notice
+</url>
+<query>
+Find and list any instructions for exercising privacy rights, especially Right to Know/Access, and enumerate any submission methods (webform links, email addresses, phone numbers, mailing addresses) along with their text snippets.
+</query>
+<result>
+Instructions for exercising privacy rights (including Right to Know/Access):
+- "To exercise your privacy rights or make inquiries about your personal data, please visit the ZS Privacy Request Tool."
+  Link: https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002
+- "You may have the right to request that ZS disclose certain information to you about our collection and use of your personal information over the past 12 months. Once we receive and confirm your verifiable consumer request, we will disclose to you: - The categories of personal information we collected about you. - The categories of sources for the personal information we collected about you. - Our business or commercial purposes for collecting or selling that personal information. - The categories of third parties with whom we share that personal information. - The specific pieces of personal information we collected about you. - If we sold or disclosed your personal information for a business purpose, two separate lists disclosing: - sales, identifying the personal information categories that each category of recipient purchased; and - disclosures for a business purpose, identifying the personal information categories that each category of recipient obtained."
+- "To exercise the rights described above, please submit a verifiable consumer request to us by e-mailing us at dataprivacy@zs.com."
+- Verification requirements: "The verifiable consumer request must: - Provide sufficient information that allows us to reasonably verify you are the person about whom we collected personal information or an authorized representative. - Describe your request with sufficient detail that allows us to properly understand, evaluate, and respond to it. We cannot respond to your request or provide you with personal information if we cannot verify your identity or authority to make the request and confirm the personal information relates to you."
+
+Submission methods:
+- Webform: ZS Privacy Request Tool — "To exercise your privacy rights or make inquiries about your personal data, please visit the ZS Privacy Request Tool."
+  URL: https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002
+- Email: dataprivacy@zs.com — "To exercise the rights described above, please submit a verifiable consumer request to us by e-mailing us at dataprivacy@zs.com."
+- Website: https://www.zs.com/california-privacy-notice — "If you have any questions or comments about this notice... or wish to exercise your rights under California law, please contact us at: Website: https://www.zs.com/california-privacy-notice"
+- Mailing address: "ZS Associates, Inc., Attn: Data Protection Team, 222 Merchandise Mart Plaza Ste. 230, Chicago, IL 60654"
+- Phone number: Not provided on this page.
+</result>
+Switched to tab #DEE7
+Waited for 3 seconds
+Element index 0 not available - page may have changed. Try refreshing browser state.
+Sent keys: Tab
+Clicked input type=text id=userCountry aria-label=- Select Country -
+Scrolled to text: United States
+Waited for 2 seconds
+Requested screenshot for next observation
+Clicked div "United States"
+Waited for 4 seconds
+Requested screenshot for next observation
+Clicked input type=text id=userCountryDivision aria-label=- Select State -
+Typed 'California'
+Sent keys: ArrowDown
+Sent keys: Enter
+Waited for 3 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Requested screenshot for next observation
+Typed 'California'
+Sent keys: Enter
+Waited for 5 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Requested screenshot for next observation
+Typed 'California'
+Sent keys: Enter
+Waited for 3 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Requested screenshot for next observation
+Clicked input type=text id=userCountryDivision aria-label=- Select State -
+Typed 'California'
+Sent keys: ArrowDown
+Sent keys: Enter
+Waited for 3 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Clicked input type=text id=userCountryDivision aria-label=- Select State -
+Typed 'California'
+Sent keys: ArrowDown
+Sent keys: Enter
+Waited for 3 seconds
+Clicked button "Next"
+Clicked svg
+Waited for 2 seconds
+Scrolled to text: California
+Clicked input type=text id=userCountryDivision aria-label=- Select State -
+Typed 'California'
+Sent keys: Enter
+Waited for 3 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Clicked input type=text id=userCountryDivision aria-label=- Select State -
+Typed 'California'
+Sent keys: ArrowDown
+Sent keys: Enter
+Waited for 3 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Clicked svg
+Waited for 2 seconds
+Typed 'California'
+Sent keys: ArrowDown
+Sent keys: Enter
+Waited for 3 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Clicked svg
+Typed 'California'
+Sent keys: ArrowDown
+Sent keys: Enter
+Waited for 3 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Requested screenshot for next observation
+Clicked input type=text id=userCountryDivision aria-label=- Select State -
+Typed 'California'
+Sent keys: ArrowDown
+Sent keys: Enter
+Waited for 5 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Clicked svg
+Waited for 3 seconds
+Requested screenshot for next observation
+Clicked div "California"
+Waited for 3 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Clicked input type=text id=userType aria-label=- Select Type -
+Typed 'Consumer'
+Sent keys: ArrowDown
+Sent keys: Enter
+Waited for 3 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Clicked input type=text id=userType aria-label=- Select Type -
+Waited for 2 seconds
+Sent keys: ArrowDown
+Sent keys: Enter
+Waited for 3 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Requested screenshot for next observation
+Clicked input type=text id=userType aria-label=- Select Type -
+Waited for 2 seconds
+Clicked svg
+Waited for 2 seconds
+Scrolled to text: Consumer
+Clicked div "Consumer"
+Waited for 3 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Requested screenshot for next observation
+Clicked label id=BigidRadio-root aria-label=View your Data
+Clicked button "Next"
+Waited for 5 seconds
+Requested screenshot for next observation
+Clicked button "Next"
+Waited for 5 seconds
+🔍 Scrolled down 0.8 pages
+<url>
+https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002
+</url>
+<query>
+List all visible field labels and any asterisk or 'required' indicators shown in the current form step. Include any notes or instructions visible near the fields (e.g., 'Your email is used for identification...').
+</query>
+<result>
+- First name* (required)
+- Last name* (required)
+- Email* (required)
+  - Note: Your email is used for identification and to track your request.
+- reCAPTCHA
+
+Additional note near the fields:
+- Information you provide in this form is used to complete your request and retained for recordkeeping and auditing purposes.
+</result>
+Switched to tab #A6B0
+<url>
+https://www.zs.com/compliance/california-privacy-notice
+</url>
+<query>
+Find and quote the exact text on this page that describes how to exercise privacy rights, including: 1) the link text to the ZS Privacy Request Tool, 2) any email addresses (e.g., privacy@zs.com), and 3) any mailing address instructions. Provide the raw quoted snippets and nearby context sentences.
+</query>
+<result>
+- "To exercise your privacy rights or make inquiries about your personal data, please visit the ZS Privacy Request Tool."
+
+- "Exercising your data rights
+To exercise the rights described above, please submit a verifiable consumer request to us by e-mailing us at dataprivacy@zs.com.
+Only you, or someone legally authorized to act on your behalf, may make a verifiable consumer request related to your personal information. The verifiable consumer request must:
+- Provide sufficient information that allows us to reasonably verify you are the person about whom we collected personal information or an authorized representative.
+- Describe your request with sufficient detail that allows us to properly understand, evaluate, and respond to it.
+We cannot respond to your request or provide you with personal information if we cannot verify your identity or authority to make the request and confirm the personal information relates to you. We will only use personal information provided in a verifiable consumer request to verify the requestor's identity or authority to make the request and to review and comply with the request."
+
+- "Contact us
+If you have any questions or comments about this notice, the ways in which ZS collects and uses your information described in this notice and in the Privacy Notice, your choices and rights regarding such use, or wish to exercise your rights under California law, please contact us at:
+Website: https://www.zs.com/california-privacy-notice
+E-mail: dataprivacy@zs.com
+Postal Address:
+ZS Associates, Inc.
+Attn: Data Protection Team
+222 Merchandise Mart Plaza Ste. 230
+Chicago, IL 60654"
+</result>
+Switched to tab #38E7
+<url>
+https://www.zs.com/compliance/privacy-notice
+</url>
+<query>
+Quote any visible error text on this page (e.g., '404', 'Page not found', 'This page does not exist') and the page title header content as rendered.
+</query>
+<result>
+Error text: None
+Page title header: "ZS Privacy Notice"
+</result>
+{"observed_submission_methods": [{"type": "webform", "location": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002", "details": "ZS Privacy Request Tool (Privacy Center) offering 'View your Data' flow"}, {"type": "email", "location": "https://www.zs.com/compliance/california-privacy-notice", "details": "dataprivacy@zs.com"}, {"type": "mail", "location": "https://www.zs.com/compliance/california-privacy-notice", "details": "ZS Associates, Inc., Attn: Data Protection Team, 222 Merchandise Mart Plaza Ste. 230, Chicago, IL 60654"}], "meets_two_method_requirement": true, "form_fields": [{"field_name": "First name", "type": "text", "requirement_status": "required"}, {"field_name": "Last name", "type": "text", "requirement_status": "required"}, {"field_name": "Email", "type": "email", "requirement_status": "required"}, {"field_name": "reCAPTCHA", "type": "other", "requirement_status": "unsure"}], "dark_patterns_detected": [{"pattern_name": "Dead Ends", "status": "not found", "evidence": [{"page_url": "https://www.zs.com/compliance/privacy-notice", "evidence_type": "policy_text", "raw_snippet": "ZS Privacy Notice\nLast updated: July 8, 2026", "observed_ui_text": "The Privacy Notice page rendered normally and included links to related notices such as 'California Privacy Notice'.", "action_taken": "Navigated to https://www.zs.com/compliance/privacy-notice and reviewed the top of the page and inline links.", "dynamic_outcome": "No 404 or error state; links visible and functional.", "timing_notes": null, "example_name": null}, {"page_url": "https://www.zs.com/compliance/california-privacy-notice", "evidence_type": "policy_text", "raw_snippet": "To exercise your privacy rights or make inquiries about your personal data, please visit the ZS Privacy Request Tool.", "observed_ui_text": "Page provides a clear pathway to the request tool and additional contact methods.", "action_taken": "Opened the California Privacy Notice from the site and read the exercise instructions section.", "dynamic_outcome": "Link to the webform present alongside email and mailing address.", "timing_notes": null, "example_name": null}], "short_rationale": "The privacy-related links and pages required for exercising Right of Access were available and functional during inspection; no inactive or erroring links blocked progress.", "matching_confidence": 0.7}, {"pattern_name": "Creating Barriers", "status": "found", "evidence": [{"page_url": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002", "evidence_type": "ui_behavior", "raw_snippet": "I am a", "observed_ui_text": "A required 'I am a' relationship dropdown (e.g., 'Consumer') must be selected to proceed, with validation message 'This field is required' shown when not selected.", "action_taken": "Opened the ZS Privacy Request Tool, advanced past country/state, opened the 'I am a' dropdown, observed options and validation.", "dynamic_outcome": "Progress was blocked until a predefined relationship category (e.g., 'Consumer') was chosen.", "timing_notes": null, "example_name": "Relationship Gate"}], "short_rationale": "Requiring users to classify their relationship via a rigid predefined list to proceed can misroute or discourage users who are uncertain or hold multiple roles, creating friction in exercising the Right of Access.", "matching_confidence": 0.82}, {"pattern_name": "Adding Steps", "status": "not found", "evidence": [{"page_url": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002", "evidence_type": "ui_behavior", "raw_snippet": "View your Data", "observed_ui_text": "The action for Right of Access appears as a single selectable option ('View your Data'), without splitting into multiple separate sub-requests (e.g., categories vs specific pieces).", "action_taken": "On the action selection step, reviewed available options before proceeding.", "dynamic_outcome": "No requirement to file multiple separate requests for the same right was observed.", "timing_notes": null, "example_name": null}], "short_rationale": "The interface did not force multiple separate submissions to cover the same access right, nor did it scope requests to individual device IDs.", "matching_confidence": 0.75}, {"pattern_name": "Privacy Mazes", "status": "not found", "evidence": [{"page_url": "https://www.zs.com/compliance/california-privacy-notice", "evidence_type": "policy_text", "raw_snippet": "To exercise your privacy rights or make inquiries about your personal data, please visit the ZS Privacy Request Tool.\nE-mail: dataprivacy@zs.com\nPostal Address:\nZS Associates, Inc.\nAttn: Data Protection Team\n222 Merchandise Mart Plaza Ste. 230\nChicago, IL 60654", "observed_ui_text": "The California Privacy Notice centralized the submission options (webform link, email, mailing address) on a single page, with a direct link to the webform.", "action_taken": "Reviewed the California Privacy Notice and collected instructions and contact details.", "dynamic_outcome": "A single page provided all methods, followed by one click to the external form.", "timing_notes": null, "example_name": null}], "short_rationale": "Submission instructions and methods were consolidated on the CA Notice, with a direct link to the form; reaching the form required minimal navigation without fragmented or hidden paths.", "matching_confidence": 0.78}], "verification_issue": {"blocked": false, "block_category": "no_blocking", "blocker_message": null, "blocked_stage": null, "static_html_checked": null, "static_html_findings": null, "details": "Some dropdown selections (country/state/type) initially failed to register, but were resolved by explicitly clicking options; did not block completion of the plan."}}

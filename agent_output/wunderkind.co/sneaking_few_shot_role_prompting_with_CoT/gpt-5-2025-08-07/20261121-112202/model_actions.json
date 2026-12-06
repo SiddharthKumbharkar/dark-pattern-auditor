@@ -1,0 +1,272 @@
+[
+  {
+    "navigate": {
+      "url": "https://www.wunderkind.co/",
+      "new_tab": false
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 10.0
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 2409
+    },
+    "interacted_element": "DOMInteractedElement(node_id=674, backend_node_id=2409, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'class': 'cky-btn cky-btn-reject', 'aria-label': 'Reject All', 'data-cky-tag': 'reject-button', 'style': 'color: #FFFFFF; border-color: #1863dc; background-color: #1863dc;'}, bounds=DOMRect(x=1631.890625, y=1018.5, width=116.609375, height=44.0), x_path='html/body/div[4]/div/div/div/div[2]/button[2]', element_hash=5327560211454132791)"
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 4.0
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 7154
+    },
+    "interacted_element": "DOMInteractedElement(node_id=4596, backend_node_id=7154, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://www.wunderkind.co/privacy', 'rel': 'noopener'}, bounds=DOMRect(x=579.15625, y=972.609375, width=75.453125, height=19.203125), x_path='html/body/div[6]/div[3]/footer/div[2]/div/div/div/div/div[2]/div/div/div/div/div/a[2]', element_hash=4007166407890710907)"
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "California"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "CCPA"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "Privacy Requests"
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 15512
+    },
+    "interacted_element": "DOMInteractedElement(node_id=15149, backend_node_id=15512, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://www.wunderkind.co/privacy/data-request-instructions/', 'rel': 'noopener'}, bounds=DOMRect(x=1184.984375, y=973.25, width=92.25, height=19.203125), x_path='html/body/div[6]/div[3]/footer/div[2]/div/div/div/div/div[2]/div/div/div/div/div/a[6]', element_hash=433756934914449343)"
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 1.0
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Collect all contact methods and submission instructions visible on this page, including any email addresses, phone numbers, links labeled for requests, and headings that specify 'Making a Data Subject Request', 'California', 'U.S. Data Subject Rights', or similar.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 0.6
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 19193
+    },
+    "interacted_element": "DOMInteractedElement(node_id=3992, backend_node_id=19193, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://www.wunderkind.co/privacy', 'rel': 'noopener'}, bounds=DOMRect(x=579.15625, y=2068.25, width=75.453125, height=19.203125), x_path='html/body/div[6]/div[3]/footer/div[2]/div/div/div/div/div[2]/div/div/div/div/div/a[2]', element_hash=4007166407890710907)"
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Collect all mailing addresses, phone numbers, and any sections describing how to submit privacy or CCPA access requests, including any references to webforms, emails, phone, or mail addresses. Include the exact quoted address block if present and any section headings like 'Contact', 'Privacy Requests', 'California', 'Residents of California', 'Exercising Your Rights'.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Continue extraction from current point to capture: any mailing addresses (exact quoted blocks), any phone numbers, and explicit instructions on how to submit CCPA or privacy access requests (webform, email, phone, mail). Include section headings like 'Contact', 'Privacy Requests', 'California', 'Residents of California', 'Exercising Your Rights', 'Contact Information', 'How to contact us'.",
+        "extract_links": false,
+        "start_from_char": 29896
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Continue from previous truncation to capture: any mailing addresses (exact quoted blocks), any phone numbers, and explicit instructions on how to submit CCPA/US state or California Right of Access requests (webform, email, phone, mail). Include exact section headings around 'Contact', 'U.S. Data Subjects', 'California', 'Privacy Requests', 'Exercising Your Rights', 'Contact Information', and quote any addresses if present.",
+        "extract_links": false,
+        "start_from_char": 59865
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "email",
+            "location": "https://www.wunderkind.co/privacy/data-request-instructions/",
+            "details": "privacyrequests@wunderkind.co listed for submitting data requests"
+          },
+          {
+            "type": "email",
+            "location": "https://www.wunderkind.co/privacy",
+            "details": "privacy@wunderkind.co listed as a privacy contact"
+          },
+          {
+            "type": "email",
+            "location": "https://www.wunderkind.co/privacy",
+            "details": "dpo@wunderkind.co listed (DPO contact)"
+          },
+          {
+            "type": "phone",
+            "location": "https://www.wunderkind.co/privacy",
+            "details": "Toll-free: (888) 594-0111"
+          },
+          {
+            "type": "mail",
+            "location": "https://www.wunderkind.co/privacy",
+            "details": "Wunderkind Corporation, Attn: Privacy Officer, 1 World Trade Center, FL 74, New York, NY 10007"
+          },
+          {
+            "type": "mail",
+            "location": "https://www.wunderkind.co/privacy",
+            "details": "Wunderkind UK: 16 Dufour's Place, London, W1F 7SP"
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Conflicting Information",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "You may submit your data request by contacting us at privacyrequests@wunderkind.co or privacy@wunderkind.co. You may also make your request via mail at the addresses available in the Privacy Policy: https://www.wunderkind.co/privacy",
+                "observed_ui_text": "Clear instructions list email addresses and reference mailing addresses in the Privacy Policy; no contradictory submission guidance noted.",
+                "action_taken": "Opened the Data Request Instructions page from the footer and read the instruction block.",
+                "dynamic_outcome": "Submission paths presented consistently as email and mail; no conflicting webform or differing numbers found."
+              },
+              {
+                "page_url": "https://www.wunderkind.co/privacy",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Contact Wunderkind Regarding Our Privacy Practices.\n\"Wunderkind Corporation  \nAttn: Privacy Officer  \n1 World Trade Center, FL 74  \nNew York, NY 10007\"\n\"Wunderkind UK:  \n16 Dufour's Place  \nLondon  \nW1F 7SP\"\nprivacy@wunderkind.co\ndpo@wunderkind.co\nToll-free: (888) 594-0111",
+                "observed_ui_text": "Privacy Policy provides consistent contact channels (email, phone, mail) that align with the Data Request Instructions; no contradictions detected.",
+                "action_taken": "Reviewed the Privacy Policy and extracted the Contact section including addresses and phone number.",
+                "dynamic_outcome": "All listed methods align across pages."
+              }
+            ],
+            "short_rationale": "The Data Request Instructions and Privacy Policy consistently list email, phone, and mailing addresses without contradictions about accepted submission methods or request scope.",
+            "matching_confidence": 0.86
+          },
+          {
+            "pattern_name": "Information Without Context",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "You may submit your data request by contacting us at privacyrequests@wunderkind.co or privacy@wunderkind.co. You may also make your request via mail at the addresses available in the Privacy Policy: https://www.wunderkind.co/privacy",
+                "observed_ui_text": "Instructions plainly state submission methods and point to the Privacy Policy for mailing addresses; no misleading webform framing or hidden actions.",
+                "action_taken": "Read the instruction block on the Data Request Instructions page.",
+                "dynamic_outcome": "Pathways were discoverable from the footer and clear on the page."
+              },
+              {
+                "page_url": "https://www.wunderkind.co/privacy",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Contact Wunderkind Regarding Our Privacy Practices.\n\"Wunderkind Corporation  \nAttn: Privacy Officer  \n1 World Trade Center, FL 74  \nNew York, NY 10007\"\nprivacy@wunderkind.co\ndpo@wunderkind.co\nToll-free: (888) 594-0111",
+                "observed_ui_text": "Submission channels appear in a logically titled contact section; no indications that access mechanisms are hidden under unrelated labels.",
+                "action_taken": "Scrolled and extracted the Privacy Policy contact section.",
+                "dynamic_outcome": "Submission methods are presented in expected context."
+              }
+            ],
+            "short_rationale": "Access request methods are clearly discoverable via the footer and relevant sections; there is no misleading webform label, vague request-type options, or placement that would obscure the access pathway.",
+            "matching_confidence": 0.8
+          },
+          {
+            "pattern_name": "Forced Registration",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "Page provides email and mail options directly; no account creation prompts or login gates were presented.",
+                "action_taken": "Opened the Data Request Instructions page and checked for any submission UI requiring sign-in.",
+                "dynamic_outcome": "No registration flow encountered; submission relies on email/phone/mail."
+              }
+            ],
+            "short_rationale": "No webform or account flow was encountered and instructions direct users to email/phone/mail without requiring account creation.",
+            "matching_confidence": 0.9
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking"
+        }
+      }
+    },
+    "interacted_element": null
+  }
+]

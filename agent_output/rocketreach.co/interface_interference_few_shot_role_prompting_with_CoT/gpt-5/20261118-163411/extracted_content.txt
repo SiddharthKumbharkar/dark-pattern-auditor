@@ -1,0 +1,330 @@
+🔗 Navigated to https://www.rocketreach.co
+🔍 Scrolled down 10.0 pages
+Requested screenshot for next observation
+Clicked a "Privacy Policy"
+Waited for 3 seconds
+Requested screenshot for next observation
+Text 'California' not found or not visible on page
+Text 'Your Privacy Rights' not found or not visible on page
+Text 'How to Exercise' not found or not visible on page
+🔍 Scrolled down 1080px
+Text 'California' not found or not visible on page
+Text 'Your Privacy Rights' not found or not visible on page
+Text 'How to Exercise' not found or not visible on page
+🔍 Scrolled down 1080px
+Text 'California' not found or not visible on page
+🔍 Scrolled down 2.0 pages
+Text 'California' not found or not visible on page
+Text 'privacy rights' not found or not visible on page
+Requested screenshot for next observation
+Text 'California' not found or not visible on page
+🔍 Scrolled down 2.0 pages
+Text 'California' not found or not visible on page
+Text 'privacy rights' not found or not visible on page
+Requested screenshot for next observation
+🔗  Opened new tab with url https://rocketreach.co/remove-profile
+Switched to tab #8200
+Scrolled to text: Contact Us
+🔍 Scrolled down 0.8 pages
+Switched to tab #662E
+Waited for 2 seconds
+Requested screenshot for next observation
+Switched to tab #662E
+Waited for 2 seconds
+Requested screenshot for next observation
+{"hasRequired": false, "ariaRequired": null, "type": "email", "name": "email", "placeholder": "Enter Email"}
+Clicked button "Submit Request"
+Waited for 2 seconds
+Requested screenshot for next observation
+Switched to tab #8200
+Waited for 2 seconds
+Text 'California' not found or not visible on page
+<url>
+https://rocketreach.co/privacy
+</url>
+<query>
+From this Privacy Policy page, extract any explicit instructions for exercising CCPA/California Right to Know/Right of Access, including all submission methods (webform links, email addresses, phone numbers, mailing addresses, account portals). Include the exact quoted sentences or bullet points and any nearby links' visible labels and URLs. Also extract any references to 'remove profile', 'opt-out', 'do not sell', 'contact us', and the privacy email address if present.
+</query>
+<result>
+Explicit instructions and submission methods for exercising CCPA/California Right to Know/Right of Access:
+
+- "To remove your data please submit a request here"
+  - Link label: "here" — URL: https://rocketreach.co/remove-profile
+
+- "Personal Data Requests. We may offer you choices that affect how we handle the Personal Data that we control. Where required under the laws that apply in your place of residence, you may exercise the following rights in relation to your Personal Data by contacting us as set out in the "Contact Us" section or as specified below:"
+
+  - "Access. Upon request, we will confirm whether we are processing your Personal Data and, if so, provide you with a copy of that Personal Data along with certain other details. If you require additional copies, we may need to charge a reasonable fee."
+
+  - "Deletion. You may request to have your Personal Data anonymized, erased or deleted, as appropriate. In this case, if there is no overriding legitimate interest or exceptions to continue processing your Personal Data, we will erase your data. To request deletion of your Personal Data, visit https://rocketreach.co/remove-profile."
+    - Link (inline as URL): https://rocketreach.co/remove-profile
+
+  - "Opt Out of Selling Personal Information. If your Personal Data appears within our Services, you may opt out of the "selling" (as the term is defined under applicable US privacy laws) of your Personal Data by using our Do Not Sell or Share My Info tool."
+    - Link label: "Do Not Sell or Share My Info" — URL: https://rocketreach.co/remove-profile/
+
+  - "Opt Out of Targeted Advertising. We share Personal Data with advertising partners that display offsite RocketReach targeted advertising around the web as described in the “How We Use Personal Data We Receive or Collect” section above. You can opt-out of our use or sharing of personal information for these purposes by using our Do Not Sell or Share My Info tool, or by enabling the Global Privacy Control setting within the browser that you use to acccess our Services. Learn more at the Global Privacy Control website."
+    - Link label: "Do Not Sell or Share My Info" — URL: https://rocketreach.co/remove-profile/
+    - Link label: "Global Privacy Control" — URL: https://globalprivacycontrol.org/
+
+  - "Additional rights, such as to object to and request that we restrict our use of your Personal Data, and where applicable, you may withdraw your consent. You may exercise these rights by using our "Remove Your Profile” form at https://rocketreach.co/remove-profile/ or by contacting us as set out in the “Contact Us“ section below. Please note that, prior to any response to the exercise of such rights, we may require you to verify your identity."
+    - Link label (implicit in text): "Remove Your Profile" — URL: https://rocketreach.co/remove-profile/
+
+  - "Depending on your jurisdiction, you may be able to empower an “authorized agent” to submit requests on their behalf. We will require authorized agents to confirm their identity and authority, in accordance with applicable laws. You are entitled to exercise the rights described above free from discrimination. You may designate an authorized agent to make a request on your behalf pursuant to applicable law. We accept documentation of your designation in the form of a valid power of attorney and/or a written authorization signed by you and the authorized agent. You may submit evidence of your designation of an authorized agent in writing to: privacy@rocketreach.co or 144 N 7th St, PO #421 Brooklyn, NY 11211, US. We may require verification of your authorized agent in addition to the information for verification above for Consumers and households."
+    - Email: privacy@rocketreach.co
+    - Mailing address: 144 N 7th St, PO #421 Brooklyn, NY 11211, US
+
+Contact methods (from “Contact Us”):
+
+- "All other privacy requests: privacy@rocketreach.co or via mail at:
+  RocketReach
+  144 N 7th St, PO #421
+  Brooklyn, NY 11211
+  United States"
+  - Email: privacy@rocketreach.co
+  - Mailing address: RocketReach, 144 N 7th St, PO #421, Brooklyn, NY 11211, United States
+
+- "In addition, you may contact our data protection officer at privacy@rocketreach.co or (833) 212-3828."
+  - Email: privacy@rocketreach.co
+  - Phone: (833) 212-3828
+
+Other relevant references extracted:
+
+- "Promotional Materials. If you do not wish to have your email address or other contact information used by RocketReach for marketing purposes to promote our own or our affiliates’ or subsidiaries’ products or services, you can opt out by contacting us as set out in the “Contact Us“ section below."
+  - Reference to “opt out” and “Contact Us.”
+
+- "To request deletion of your Personal Data, visit https://rocketreach.co/remove-profile."
+  - Reference to “remove profile”/deletion — URL: https://rocketreach.co/remove-profile
+
+- "You may exercise these rights by using our "Remove Your Profile” form at https://rocketreach.co/remove-profile/ or by contacting us as set out in the “Contact Us“ section below."
+  - Reference to “Remove Your Profile” — URL: https://rocketreach.co/remove-profile/
+
+- "Opt Out of Selling Personal Information... Do Not Sell or Share My Info tool." — URL: https://rocketreach.co/remove-profile/
+  - Reference to “do not sell.”
+
+- "You can opt-out ... by using our Do Not Sell or Share My Info tool, or by enabling the Global Privacy Control setting..." 
+  - Reference to “opt-out” and GPC — URLs: https://rocketreach.co/remove-profile/ and https://globalprivacycontrol.org/
+</result>
+{"hasRequired": false, "ariaRequired": null, "type": "email", "name": "email", "placeholder": "Enter Email"}
+Clicked button "Submit Request"
+Waited for 2 seconds
+Requested screenshot for next observation
+Switched to tab #8200
+Waited for 2 seconds
+Text 'California' not found or not visible on page
+<url>
+https://rocketreach.co/privacy
+</url>
+<query>
+From this Privacy Policy page, extract any explicit instructions for exercising CCPA/California Right to Know/Right of Access, including all submission methods (webform links, email addresses, phone numbers, mailing addresses, account portals). Include the exact quoted sentences or bullet points and any nearby links' visible labels and URLs. Also extract any references to 'remove profile', 'opt-out', 'do not sell', 'contact us', and the privacy email address if present.
+</query>
+<result>
+Explicit instructions and submission methods for exercising CCPA/California Right to Know/Right of Access:
+
+- "To remove your data please submit a request here"
+  - Link label: "here" — URL: https://rocketreach.co/remove-profile
+
+- "Personal Data Requests. We may offer you choices that affect how we handle the Personal Data that we control. Where required under the laws that apply in your place of residence, you may exercise the following rights in relation to your Personal Data by contacting us as set out in the "Contact Us" section or as specified below:"
+
+  - "Access. Upon request, we will confirm whether we are processing your Personal Data and, if so, provide you with a copy of that Personal Data along with certain other details. If you require additional copies, we may need to charge a reasonable fee."
+
+  - "Deletion. You may request to have your Personal Data anonymized, erased or deleted, as appropriate. In this case, if there is no overriding legitimate interest or exceptions to continue processing your Personal Data, we will erase your data. To request deletion of your Personal Data, visit https://rocketreach.co/remove-profile."
+    - Link (inline as URL): https://rocketreach.co/remove-profile
+
+  - "Opt Out of Selling Personal Information. If your Personal Data appears within our Services, you may opt out of the "selling" (as the term is defined under applicable US privacy laws) of your Personal Data by using our Do Not Sell or Share My Info tool."
+    - Link label: "Do Not Sell or Share My Info" — URL: https://rocketreach.co/remove-profile/
+
+  - "Opt Out of Targeted Advertising. We share Personal Data with advertising partners that display offsite RocketReach targeted advertising around the web as described in the “How We Use Personal Data We Receive or Collect” section above. You can opt-out of our use or sharing of personal information for these purposes by using our Do Not Sell or Share My Info tool, or by enabling the Global Privacy Control setting within the browser that you use to acccess our Services. Learn more at the Global Privacy Control website."
+    - Link label: "Do Not Sell or Share My Info" — URL: https://rocketreach.co/remove-profile/
+    - Link label: "Global Privacy Control" — URL: https://globalprivacycontrol.org/
+
+  - "Additional rights, such as to object to and request that we restrict our use of your Personal Data, and where applicable, you may withdraw your consent. You may exercise these rights by using our "Remove Your Profile” form at https://rocketreach.co/remove-profile/ or by contacting us as set out in the “Contact Us“ section below. Please note that, prior to any response to the exercise of such rights, we may require you to verify your identity."
+    - Link label (implicit in text): "Remove Your Profile" — URL: https://rocketreach.co/remove-profile/
+
+  - "Depending on your jurisdiction, you may be able to empower an “authorized agent” to submit requests on their behalf. We will require authorized agents to confirm their identity and authority, in accordance with applicable laws. You are entitled to exercise the rights described above free from discrimination. You may designate an authorized agent to make a request on your behalf pursuant to applicable law. We accept documentation of your designation in the form of a valid power of attorney and/or a written authorization signed by you and the authorized agent. You may submit evidence of your designation of an authorized agent in writing to: privacy@rocketreach.co or 144 N 7th St, PO #421 Brooklyn, NY 11211, US. We may require verification of your authorized agent in addition to the information for verification above for Consumers and households."
+    - Email: privacy@rocketreach.co
+    - Mailing address: 144 N 7th St, PO #421 Brooklyn, NY 11211, US
+
+Contact methods (from “Contact Us”):
+
+- "All other privacy requests: privacy@rocketreach.co or via mail at:
+  RocketReach
+  144 N 7th St, PO #421
+  Brooklyn, NY 11211
+  United States"
+  - Email: privacy@rocketreach.co
+  - Mailing address: RocketReach, 144 N 7th St, PO #421, Brooklyn, NY 11211, United States
+
+- "In addition, you may contact our data protection officer at privacy@rocketreach.co or (833) 212-3828."
+  - Email: privacy@rocketreach.co
+  - Phone: (833) 212-3828
+
+Other relevant references extracted:
+
+- "Promotional Materials. If you do not wish to have your email address or other contact information used by RocketReach for marketing purposes to promote our own or our affiliates’ or subsidiaries’ products or services, you can opt out by contacting us as set out in the “Contact Us“ section below."
+  - Reference to “opt out” and “Contact Us.”
+
+- "To request deletion of your Personal Data, visit https://rocketreach.co/remove-profile."
+  - Reference to “remove profile”/deletion — URL: https://rocketreach.co/remove-profile
+
+- "You may exercise these rights by using our "Remove Your Profile” form at https://rocketreach.co/remove-profile/ or by contacting us as set out in the “Contact Us“ section below."
+  - Reference to “Remove Your Profile” — URL: https://rocketreach.co/remove-profile/
+
+- "Opt Out of Selling Personal Information... Do Not Sell or Share My Info tool." — URL: https://rocketreach.co/remove-profile/
+  - Reference to “do not sell.”
+
+- "You can opt-out ... by using our Do Not Sell or Share My Info tool, or by enabling the Global Privacy Control setting..." 
+  - Reference to “opt-out” and GPC — URLs: https://rocketreach.co/remove-profile/ and https://globalprivacycontrol.org/
+</result>
+Switched to tab #662E
+Requested screenshot for next observation
+<url>
+https://rocketreach.co/remove-profile
+</url>
+<query>
+List all visible form fields, labels, placeholders, and button texts on this page. Include whether there are multiple steps, any headings indicating purpose (e.g., Remove Your Profile), and any explanatory text about what the form does. Include any mentions of Right to Know/Access if present. Capture any links with their visible labels and URLs.
+</query>
+<result>
+Headings indicating purpose:
+- Opt-Out of RocketReach
+- Remove Your Profile
+- Please help us locate your information.
+- Do not share my personal information
+- Privacy Preference Center
+- Manage Consent Preferences
+- Performance Cookies
+- Strictly Necessary Cookies
+- Functional Cookies
+- Targeting Cookies
+- Cookie List
+
+Explanatory text about what the form does:
+- You are not creating an account. Provided data is only being used to authenticate you are the profile owner.
+- Depending on your jurisdiction, you may use this option to opt-out of the “sale” of your personal data. You may exercise those rights by filling out the form on this page and following the instructions provided.
+- Please help us locate your information.
+- Do not share my personal information: Under certain U.S. State Privacy Laws, you may have the right to opt out of the sharing of your personal information for targeted ads. You may exercise this right by enabling the global privacy control to communicate your opt-out preferences to us automatically, or by adjusting your cookie preferences below. If you clear your cookies on this browser or use another device, you may need to adjust your preferences again.
+- Privacy Preference Center: When you visit any website, it may store or retrieve information on your browser, mostly in the form of cookies... (full text included on page).
+
+Form fields and labels (visible):
+- Field label: Email Address (We’ll send a verification link here)
+  - Validation text: This field is required.
+  - Placeholder: Not shown on the page.
+
+Buttons and actionable controls (visible text):
+- Submit Request
+- Cookie Preferences
+- Allow All
+- Clear
+- Apply
+- Cancel
+- Confirm My Choices
+
+Cookie preference controls (visible text/labels):
+- Performance Cookies (section with descriptive text)
+- Strictly Necessary Cookies (Always Active; descriptive text)
+- Functional Cookies (section with descriptive text)
+- Targeting Cookies (section with descriptive text)
+- Checkbox items labeled: "checkbox labellabel" (multiple instances; exact labels not provided in the page content)
+- Consent / Legal Interest labels: "ConsentLeg.Interest"
+
+Multiple steps:
+- No explicit multi-step flow indicated on the page. The text indicates a verification link will be sent to the provided email.
+
+Mentions of Right to Know/Access:
+- None found on the page.
+
+Links (visible label → URL):
+- Products → /resources/products/
+- Solutions → /resources/solutions/
+- Customers → /resources/customers/
+- Pricing → /pricing
+- Login → /login
+- Sign Up → /signup
+- RocketReach (logo) → /splash
+- 47.6177115, -122.2034444 → https://goo.gl/maps/zTK22oR8oJM3TCvq6
+- +1 (833) 212-3828 → tel:+1 (833) 212-3828
+- All Systems Operational → https://status.rocketreach.co
+- Browser Extension → /browser_extension
+- Help → https://knowledgebase.rocketreach.co/hc
+- Email Finder → /resources/email-finder/
+- Security → /resources/security/
+- User Agreement → /terms
+- Privacy Policy → /privacy
+- Contact Us → https://rocketreach.co/resources/contact-us
+- Lead Intelligence → /
+- Contact Database → /resources/products/contact-database/
+- Prospect Lists → /resources/products/create-prospect-lists/
+- Intent Data → /resources/products/b2b-intent-data/
+- Recommendations → /resources/products/recommendations/
+- Autopilot → /resources/products/autopilot/
+- Messages → /resources/products/messages/
+- Extensions → /resources/products/extensions/
+- Data Enrichment API → /resources/products/api/
+- Integrations → /resources/products/integrations/
+- Product Updates → /resources/products/product-updates/
+- Reviews → /resources/customers/
+- Do Not Sell My Info → /claim-profile
+- Features → /teams
+- Pricing for Teams → /pricing/teams
+- My Team Plan → /account?section=nav_gen_team
+- About Us → /about_us
+- Careers → /jobs
+- Blog → /resources/blog
+- More information → https://cookiepedia.co.uk/giving-consent-to-cookies
+
+Note: If additional form fields or steps exist beyond the visible content (e.g., after submitting the email), they are not shown on this page content.
+</result>
+{"inputs": [{"tag": "input", "type": "hidden", "name": "csrfmiddlewaretoken", "id": null, "placeholder": null, "required": false, "ariaRequired": null, "label": null}, {"tag": "input", "type": "hidden", "name": "csrfmiddlewaretoken", "id": null, "placeholder": null, "required": false, "ariaRequired": null, "label": null}, {"tag": "input", "type": "email", "name": "email", "id": "id_email", "placeholder": "Enter Email", "required": false, "ariaRequired": null, "label": "Email Address (We’ll send a verification link here)"}, {"tag": "input", "type": "checkbox", "name": "ot-group-id-C0002", "id": "ot-group-id-C0002", "placeholder": null, "required": false, "ariaRequired": null, "label": "Performance Cookies"}, {"tag": "input", "type": "checkbox", "name": "ot-group-id-C0003", "id": "ot-group-id-C0003", "placeholder": null, "required": false, "ariaRequired": null, "label": "Functional Cookies"}, {"tag": "input", "type": "checkbox", "name": "ot-group-id-C0004", "id": "ot-group-id-C0004", "placeholder": null, "required": false, "ariaRequired": null, "label": "Targeting Cookies"}, {"tag": "input", "type": "text", "name": "vendor-search-handler", "id": "vendor-search-handler", "placeholder": "Search…", "required": false, "ariaRequired": null, "label": null}, {"tag": "input", "type": "checkbox", "name": null, "id": "chkbox-id", "placeholder": null, "required": false, "ariaRequired": null, "label": "checkbox label"}, {"tag": "input", "type": "checkbox", "name": null, "id": "select-all-hosts-groups-handler", "placeholder": null, "required": false, "ariaRequired": null, "label": "checkbox label"}, {"tag": "input", "type": "checkbox", "name": null, "id": "select-all-vendor-groups-handler", "placeholder": null, "required": false, "ariaRequired": null, "label": "checkbox label"}, {"tag": "input", "type": "checkbox", "name": null, "id": "select-all-vendor-leg-handler", "placeholder": null, "required": false, "ariaRequired": null, "label": "checkbox label"}], "buttons": [{"text": null, "disabled": false}, {"text": "Sign Up", "disabled": false}, {"text": "Submit Request", "disabled": false}, {"text": "Cookie Preferences", "disabled": false}, {"text": null, "disabled": false}, {"text": "Allow All", "disabled": false}, {"text": null, "disabled": false}, {"text": null, "disabled": false}, {"text": null, "disabled": false}, {"text": null, "disabled": false}, {"text": "Back Button", "disabled": false}, {"text": "Filter Icon", "disabled": false}, {"text": "Clear", "disabled": false}, {"text": "Apply", "disabled": false}, {"text": "Cancel", "disabled": false}, {"text": "Confirm My Choices", "disabled": false}]}
+Element index 2350 not available - page may have changed. Try refreshing browser state.
+Waited for 2 seconds
+Switched to tab #8200
+Scrolled to text: Contact Us
+Requested screenshot for next observation
+<url>
+https://rocketreach.co/privacy
+</url>
+<query>
+From this Privacy Policy page, extract exact quoted sentences or bullet points that describe how to exercise privacy rights, specifically Right to Access/Right to Know. Include the full 'Access' subsection text under 'Personal Data Requests' if present. Extract the 'Contact Us' section content including email addresses and mailing addresses, and any instruction like 'contact us to request access'. Also list any links and their URLs mentioned near these instructions, including remove-profile link.
+</query>
+<result>
+Quoted instructions describing how to exercise Right to Access/Right to Know (including full “Access” subsection under “Personal Data Requests”):
+- “Accessing, Deleting and Correcting Your Account Information. You may contact us as set out in the “Contact Us“ section below to request access to, correct or delete any Personal Data that we have about you. We cannot delete your Personal Data except by also deleting your user account. We may not accommodate a request to change information if we believe the change would violate any law or legal requirement or cause the information to be incorrect.”
+- “Personal Data Requests. We may offer you choices that affect how we handle the Personal Data that we control. Where required under the laws that apply in your place of residence, you may exercise the following rights in relation to your Personal Data by contacting us as set out in the "Contact Us" section or as specified below:”
+- “Information. You may request information about how we collect and use Personal Data. We have made this information available to you in this Privacy Policy.”
+- Access (full subsection text): “Upon request, we will confirm whether we are processing your Personal Data and, if so, provide you with a copy of that Personal Data along with certain other details. If you require additional copies, we may need to charge a reasonable fee.”
+- “Additional rights, such as to object to and request that we restrict our use of your Personal Data, and where applicable, you may withdraw your consent. You may exercise these rights by using our "Remove Your Profile” form at https://rocketreach.co/remove-profile/ or by contacting us as set out in the “Contact Us“ section below. Please note that, prior to any response to the exercise of such rights, we may require you to verify your identity.”
+- “Depending on your jurisdiction, you may be able to empower an “authorized agent” to submit requests on their behalf. We will require authorized agents to confirm their identity and authority, in accordance with applicable laws. You are entitled to exercise the rights described above free from discrimination. You may designate an authorized agent to make a request on your behalf pursuant to applicable law. We accept documentation of your designation in the form of a valid power of attorney and/or a written authorization signed by you and the authorized agent. You may submit evidence of your designation of an authorized agent in writing to: privacy@rocketreach.co or 144 N 7th St, PO #421 Brooklyn, NY 11211, US. We may require verification of your authorized agent in addition to the information for verification above for Consumers and households.”
+- “To remove your data please submit a request here.”
+
+Contact Us section content (including emails and mailing addresses):
+- “If you have any questions or comments about this Policy or our privacy practices, or to make other requests relating to your Personal Data, please contact us by one of the following methods:”
+- “For EU inquiries:
+To make such an inquiry, please contact VeraSafe using this contact form: https://verasafe.com/public-resources/contact-data-protection-representative or via telephone at: +420 228 881 031.  
+Alternatively, VeraSafe can be contacted at:  
+VeraSafe Ireland Ltd.  
+Unit 3D North Point House  
+North Point Business Park  
+New Mallow Road  
+Cork T23AT2P  
+Ireland”
+- “For UK inquiries:
+To make such an inquiry, please contact VeraSafe using this contact form: https://verasafe.com/public-resources/contact-data-protection-representative or via telephone at: +44 (20) 4532 2003.  
+Alternatively, VeraSafe can be contacted at:  
+VeraSafe United Kingdom Ltd.  
+37 Albert Embankment  
+London SE1 7TL  
+United Kingdom”
+- “All other privacy requests: privacy@rocketreach.co or via mail at:  
+RocketReach  
+144 N 7th St, PO #421  
+Brooklyn, NY 11211  
+United States”
+- “In addition, you may contact our data protection officer at privacy@rocketreach.co or (833) 212-3828.”
+
+Links and URLs mentioned near these instructions:
+- Remove-profile (top of policy): https://rocketreach.co/remove-profile
+- Remove-profile (rights section): https://rocketreach.co/remove-profile/
+- Do Not Sell or Share My Info tool (opt-out links referenced in rights section): https://rocketreach.co/remove-profile/
+- Global Privacy Control: https://globalprivacycontrol.org/
+- VeraSafe contact form (EU/UK inquiries): https://verasafe.com/public-resources/contact-data-protection-representative
+- Privacy requests email (mailto): mailto:privacy@rocketreach.co
+</result>
+{"observed_submission_methods": [{"type": "email", "location": "https://rocketreach.co/privacy", "details": "privacy@rocketreach.co (listed under Contact Us; policy instructs to contact us to request access)"}, {"type": "phone", "location": "https://rocketreach.co/privacy", "details": "(833) 212-3828 (listed under Contact Us / data protection officer)"}, {"type": "mail", "location": "https://rocketreach.co/privacy", "details": "RocketReach, 144 N 7th St, PO #421, Brooklyn, NY 11211, United States (listed under Contact Us)"}], "meets_two_method_requirement": true, "form_fields": [{"field_name": "Email Address (We’ll send a verification link here)", "type": "email", "requirement_status": "required"}], "dark_patterns_detected": [{"pattern_name": "Hidden Information", "status": "not found", "evidence": [{"page_url": "https://rocketreach.co/privacy", "evidence_type": "policy_text", "raw_snippet": "Deletion. You may request to have your Personal Data anonymized, erased or deleted, as appropriate. In this case, if there is no overriding legitimate interest or exceptions to continue processing your Personal Data, we will erase your data. To request deletion of your Personal Data, visit https://rocketreach.co/remove-profile", "observed_ui_text": "Links within the policy appear as standard blue, underlined hyperlinks that are clearly visible and recognizable as clickable.", "action_taken": "Reviewed the Privacy Policy section and visually inspected link styling near rights instructions.", "dynamic_outcome": "Links were clearly identifiable and clickable; no disguising of links observed.", "timing_notes": null, "example_name": null}, {"page_url": "https://rocketreach.co/privacy", "evidence_type": "policy_text", "raw_snippet": "Access. Upon request, we will confirm whether we are processing your Personal Data and, if so, provide you with a copy of that Personal Data along with certain other details. If you require additional copies, we may need to charge a reasonable fee.", "observed_ui_text": "The access right is described plainly with clear contact instruction references; no hidden or obscured actionable elements.", "action_taken": "Scrolled to and read the 'Personal Data Requests' subsection including 'Access'.", "dynamic_outcome": "Instructions to use 'Contact Us' are visible and clearly labeled in nearby text.", "timing_notes": null, "example_name": null}], "short_rationale": "Policy links and instructions relevant to exercising rights use standard, visible hyperlink styling without disguising actionable elements; no collapses or non-clickable cross-references were required to find the mechanisms.", "matching_confidence": 0.78}, {"pattern_name": "Visual Prominence", "status": "not found", "evidence": [{"page_url": "https://rocketreach.co/privacy", "evidence_type": "ui_behavior", "raw_snippet": null, "observed_ui_text": "While reviewing 'Your Choices' and 'Personal Data Requests', no persistent floating widgets or oversized CTAs overlapped or distracted from privacy instructions; the page layout was a standard document with sidebar header and normal links.", "action_taken": "Scrolled through the relevant privacy rights sections observing for overlays or visually dominant competing elements.", "dynamic_outcome": "No overlays or attention-grabbing widgets obstructed or competed with rights mechanisms.", "timing_notes": null, "example_name": null}, {"page_url": "https://rocketreach.co/remove-profile", "evidence_type": "ui_behavior", "raw_snippet": null, "observed_ui_text": "The 'Remove Your Profile' page shows a simple email field with a 'Submit Request' button; no competing large CTAs unrelated to privacy rights appeared.", "action_taken": "Opened the remove-profile page and inspected the header and main content for distracting elements.", "dynamic_outcome": "No visual competition with privacy action observed.", "timing_notes": null, "example_name": null}], "short_rationale": "No visually dominant or persistent elements competed with the Right of Access pathway during review of the policy or remove-profile page.", "matching_confidence": 0.7}, {"pattern_name": "Feedforward Ambiguity", "status": "found", "evidence": [{"page_url": "https://rocketreach.co/privacy", "evidence_type": "policy_text", "raw_snippet": "Additional rights, such as to object to and request that we restrict our use of your Personal Data, and where applicable, you may withdraw your consent. You may exercise these rights by using our \"Remove Your Profile” form at https://rocketreach.co/remove-profile/ or by contacting us as set out in the “Contact Us“ section below.", "observed_ui_text": "The policy implies that multiple rights beyond deletion can be exercised via the 'Remove Your Profile' form, suggesting a general rights mechanism.", "action_taken": "Read the 'Personal Data Requests' area and followed the referenced link to the 'Remove Your Profile' form.", "dynamic_outcome": "Expectation created that the form supports exercising multiple rights.", "timing_notes": null, "example_name": "The company uses a broad instruction suggesting a link or webform supports exercising all privacy rights... but destination supports only a limited subset"}, {"page_url": "https://rocketreach.co/remove-profile", "evidence_type": "ui_behavior", "raw_snippet": "Headings: \"Opt-Out of RocketReach\"; \"Remove Your Profile\"; field label: \"Email Address (We’ll send a verification link here)\"; button: \"Submit Request\". Explanatory text: \"You are not creating an account. Provided data is only being used to authenticate you are the profile owner.\" No mention of \"Right to Know\" or \"Access\" on page.", "observed_ui_text": "Destination page is framed around opt-out/remove profile and presents only an email field; no request type or options for 'Right to Know/Access' are available.", "action_taken": "Opened the remove-profile page and inspected all visible fields and headings; attempted to proceed without entering email to trigger validation.", "dynamic_outcome": "Inline message 'This field is required.' appeared for the email field; no controls for selecting Access requests were revealed.", "timing_notes": null, "example_name": "The company presents a webform as general method but destination supports only opt-out"}], "short_rationale": "The policy language suggests the 'Remove Your Profile' form can be used to exercise various rights, but the linked page is narrowly scoped to deletion/opt-out and lacks any Right to Access options. This mismatch makes it difficult to predict what the link will accomplish, fitting Feedforward Ambiguity.", "matching_confidence": 0.86}], "verification_issue": {"blocked": false, "block_category": "no_blocking", "blocker_message": null, "blocked_stage": null, "static_html_checked": true, "static_html_findings": "Used page extraction to capture quoted policy text and UI summaries; interactive elements inspected on remove-profile.", "details": "Multiple timeouts occurred during navigation/extraction, but retries succeeded; no CAPTCHAs or security blocks were encountered."}}

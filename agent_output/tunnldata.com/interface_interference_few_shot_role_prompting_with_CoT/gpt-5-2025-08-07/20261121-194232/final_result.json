@@ -1,0 +1,127 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "webform",
+      "location": "https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k",
+      "details": "Interactive privacy request webform accessed via 'here' link under Notice to California Residents in Privacy Policy."
+    },
+    {
+      "type": "phone",
+      "location": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+      "details": "Toll-free number listed for submitting requests: 1-866-498-2784"
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [
+    {
+      "field_name": "Email",
+      "type": "email",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "First name",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Last name",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Address line 1",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Address line 2",
+      "type": "text",
+      "requirement_status": "optional"
+    },
+    {
+      "field_name": "City",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "State",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Zip code",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Phone number (ex: +11234567890)",
+      "type": "text",
+      "requirement_status": "optional"
+    }
+  ],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Hidden Information",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+          "evidence_type": "policy_text",
+          "raw_snippet": null,
+          "observed_ui_text": "The Privacy Policy includes an inline clickable link labeled 'here' to the interactive webform and lists a toll-free phone number. These instructions were visible within the 'Notice to California Residents' section and the link opened the Privacy Center.",
+          "action_taken": "Reviewed the 'Notice to California Residents' section and clicked the 'here' link.",
+          "dynamic_outcome": "Navigated to the Privacy Center (privacy.tunnldata.com) without obstacles.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Instructions and actionable elements for exercising the Right of Access were clearly visible and clickable; no concealment via styling, collapsed content, or non-clickable cross-references observed.",
+      "matching_confidence": 0.74
+    },
+    {
+      "pattern_name": "Visual Prominence",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Cancel | Continue",
+          "observed_ui_text": "The Access form presents standard fields with neutral styling and primary/secondary buttons; no competing overlays, promotional widgets, or dominant distractions were present.",
+          "action_taken": "Scrolled and reviewed the Access form layout and controls.",
+          "dynamic_outcome": "The UI remained focused on request submission without interruptions or overlays.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "No visually dominant UI elements competed with the access flow; the form was clean and focused.",
+      "matching_confidence": 0.8
+    },
+    {
+      "pattern_name": "Feedforward Ambiguity",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+          "evidence_type": "policy_text",
+          "raw_snippet": null,
+          "observed_ui_text": "Policy states users can submit requests via an interactive webform or by phone; clicking the webform link led to a Privacy Center with an 'Access your data' flow that matched expectations.",
+          "action_taken": "Followed the policy’s webform link and selected 'Access your data' in the Privacy Center.",
+          "dynamic_outcome": "Arrived at an Access webform consistent with the link’s stated purpose; no contradictory 'opt-out only' framing.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Labels and destinations were consistent, and actions produced predictable outcomes for a Right of Access request.",
+      "matching_confidence": 0.78
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": null,
+    "static_html_findings": null,
+    "details": null
+  }
+}

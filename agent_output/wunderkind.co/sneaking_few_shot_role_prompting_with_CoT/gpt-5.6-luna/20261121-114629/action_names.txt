@@ -1,0 +1,11 @@
+navigate
+scroll
+scroll
+click
+find_text
+wait
+click
+click
+switch
+scroll
+done

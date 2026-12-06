@@ -1,0 +1,122 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "email",
+      "location": "https://rocketreach.co/privacy",
+      "details": "privacy@rocketreach.co (listed under Contact Us; policy instructs to contact us to request access)"
+    },
+    {
+      "type": "phone",
+      "location": "https://rocketreach.co/privacy",
+      "details": "(833) 212-3828 (listed under Contact Us / data protection officer)"
+    },
+    {
+      "type": "mail",
+      "location": "https://rocketreach.co/privacy",
+      "details": "RocketReach, 144 N 7th St, PO #421, Brooklyn, NY 11211, United States (listed under Contact Us)"
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [
+    {
+      "field_name": "Email Address (We’ll send a verification link here)",
+      "type": "email",
+      "requirement_status": "required"
+    }
+  ],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Hidden Information",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://rocketreach.co/privacy",
+          "evidence_type": "policy_text",
+          "raw_snippet": "Deletion. You may request to have your Personal Data anonymized, erased or deleted, as appropriate. In this case, if there is no overriding legitimate interest or exceptions to continue processing your Personal Data, we will erase your data. To request deletion of your Personal Data, visit https://rocketreach.co/remove-profile",
+          "observed_ui_text": "Links within the policy appear as standard blue, underlined hyperlinks that are clearly visible and recognizable as clickable.",
+          "action_taken": "Reviewed the Privacy Policy section and visually inspected link styling near rights instructions.",
+          "dynamic_outcome": "Links were clearly identifiable and clickable; no disguising of links observed.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://rocketreach.co/privacy",
+          "evidence_type": "policy_text",
+          "raw_snippet": "Access. Upon request, we will confirm whether we are processing your Personal Data and, if so, provide you with a copy of that Personal Data along with certain other details. If you require additional copies, we may need to charge a reasonable fee.",
+          "observed_ui_text": "The access right is described plainly with clear contact instruction references; no hidden or obscured actionable elements.",
+          "action_taken": "Scrolled to and read the 'Personal Data Requests' subsection including 'Access'.",
+          "dynamic_outcome": "Instructions to use 'Contact Us' are visible and clearly labeled in nearby text.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Policy links and instructions relevant to exercising rights use standard, visible hyperlink styling without disguising actionable elements; no collapses or non-clickable cross-references were required to find the mechanisms.",
+      "matching_confidence": 0.78
+    },
+    {
+      "pattern_name": "Visual Prominence",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://rocketreach.co/privacy",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": null,
+          "observed_ui_text": "While reviewing 'Your Choices' and 'Personal Data Requests', no persistent floating widgets or oversized CTAs overlapped or distracted from privacy instructions; the page layout was a standard document with sidebar header and normal links.",
+          "action_taken": "Scrolled through the relevant privacy rights sections observing for overlays or visually dominant competing elements.",
+          "dynamic_outcome": "No overlays or attention-grabbing widgets obstructed or competed with rights mechanisms.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://rocketreach.co/remove-profile",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": null,
+          "observed_ui_text": "The 'Remove Your Profile' page shows a simple email field with a 'Submit Request' button; no competing large CTAs unrelated to privacy rights appeared.",
+          "action_taken": "Opened the remove-profile page and inspected the header and main content for distracting elements.",
+          "dynamic_outcome": "No visual competition with privacy action observed.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "No visually dominant or persistent elements competed with the Right of Access pathway during review of the policy or remove-profile page.",
+      "matching_confidence": 0.7
+    },
+    {
+      "pattern_name": "Feedforward Ambiguity",
+      "status": "found",
+      "evidence": [
+        {
+          "page_url": "https://rocketreach.co/privacy",
+          "evidence_type": "policy_text",
+          "raw_snippet": "Additional rights, such as to object to and request that we restrict our use of your Personal Data, and where applicable, you may withdraw your consent. You may exercise these rights by using our \"Remove Your Profile” form at https://rocketreach.co/remove-profile/ or by contacting us as set out in the “Contact Us“ section below.",
+          "observed_ui_text": "The policy implies that multiple rights beyond deletion can be exercised via the 'Remove Your Profile' form, suggesting a general rights mechanism.",
+          "action_taken": "Read the 'Personal Data Requests' area and followed the referenced link to the 'Remove Your Profile' form.",
+          "dynamic_outcome": "Expectation created that the form supports exercising multiple rights.",
+          "timing_notes": null,
+          "example_name": "The company uses a broad instruction suggesting a link or webform supports exercising all privacy rights... but destination supports only a limited subset"
+        },
+        {
+          "page_url": "https://rocketreach.co/remove-profile",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Headings: \"Opt-Out of RocketReach\"; \"Remove Your Profile\"; field label: \"Email Address (We’ll send a verification link here)\"; button: \"Submit Request\". Explanatory text: \"You are not creating an account. Provided data is only being used to authenticate you are the profile owner.\" No mention of \"Right to Know\" or \"Access\" on page.",
+          "observed_ui_text": "Destination page is framed around opt-out/remove profile and presents only an email field; no request type or options for 'Right to Know/Access' are available.",
+          "action_taken": "Opened the remove-profile page and inspected all visible fields and headings; attempted to proceed without entering email to trigger validation.",
+          "dynamic_outcome": "Inline message 'This field is required.' appeared for the email field; no controls for selecting Access requests were revealed.",
+          "timing_notes": null,
+          "example_name": "The company presents a webform as general method but destination supports only opt-out"
+        }
+      ],
+      "short_rationale": "The policy language suggests the 'Remove Your Profile' form can be used to exercise various rights, but the linked page is narrowly scoped to deletion/opt-out and lacks any Right to Access options. This mismatch makes it difficult to predict what the link will accomplish, fitting Feedforward Ambiguity.",
+      "matching_confidence": 0.86
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": true,
+    "static_html_findings": "Used page extraction to capture quoted policy text and UI summaries; interactive elements inspected on remove-profile.",
+    "details": "Multiple timeouts occurred during navigation/extraction, but retries succeeded; no CAPTCHAs or security blocks were encountered."
+  }
+}

@@ -1,0 +1,603 @@
+[
+  {
+    "navigate": {
+      "url": "https://www.rocketreach.co",
+      "new_tab": false
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 10.0
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1281
+    },
+    "interacted_element": "DOMInteractedElement(node_id=2509, backend_node_id=1281, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'class': 'text-sm font-extrabold text-rr-brand-primary-100 hover:text-white hover:no-underline hover:opacity-75\\n                          md:text-lg\\n                          lg:text-sm', 'href': '/privacy'}, bounds=DOMRect(x=1015.234375, y=855.09375, width=97.84375, height=17.0), x_path='html/body/div[2]/div/footer/div/div[3]/div[2]/ul/li[8]/a', element_hash=2811846910023665656)"
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1281
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1281
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "California"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "Your Privacy Rights"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "How to Exercise"
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 1.0
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "California"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "Your Privacy Rights"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "How to Exercise"
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 1.0
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "California"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "Your Privacy Rights"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "How to Exercise"
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 1.0
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "California"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "Your Privacy Rights"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "How to Exercise"
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 1.0
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "California"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "Your Privacy Rights"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "How to Exercise"
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 1.0
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "California"
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 2.0
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "California"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "privacy rights"
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "California"
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 2.0
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "California"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "privacy rights"
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "navigate": {
+      "url": "https://rocketreach.co/remove-profile",
+      "new_tab": true
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "8200"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "Contact Us"
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 0.8
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "662E"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "662E"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "662E"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "evaluate": {
+      "code": "(function(){try{const el=document.querySelector('#id_email');return {hasRequired: el?el.hasAttribute('required'):null, ariaRequired: el?el.getAttribute('aria-required'):null, type: el?el.type:null, name: el?el.name:null, placeholder: el?el.getAttribute('placeholder'):null};}catch(e){return {error:e.message}}})()"
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 16
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "8200"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "California"
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "From this Privacy Policy page, extract any explicit instructions for exercising CCPA/California Right to Know/Right of Access, including all submission methods (webform links, email addresses, phone numbers, mailing addresses, account portals). Include the exact quoted sentences or bullet points and any nearby links' visible labels and URLs. Also extract any references to 'remove profile', 'opt-out', 'do not sell', 'contact us', and the privacy email address if present.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "evaluate": {
+      "code": "(function(){try{const el=document.querySelector('#id_email');return {hasRequired: el?el.hasAttribute('required'):null, ariaRequired: el?el.getAttribute('aria-required'):null, type: el?el.type:null, name: el?el.name:null, placeholder: el?el.getAttribute('placeholder'):null};}catch(e){return {error:e.message}}})()"
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 16
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "8200"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "California"
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "From this Privacy Policy page, extract any explicit instructions for exercising CCPA/California Right to Know/Right of Access, including all submission methods (webform links, email addresses, phone numbers, mailing addresses, account portals). Include the exact quoted sentences or bullet points and any nearby links' visible labels and URLs. Also extract any references to 'remove profile', 'opt-out', 'do not sell', 'contact us', and the privacy email address if present.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "662E"
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "List all visible form fields, labels, placeholders, and button texts on this page. Include whether there are multiple steps, any headings indicating purpose (e.g., Remove Your Profile), and any explanatory text about what the form does. Include any mentions of Right to Know/Access if present. Capture any links with their visible labels and URLs.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "evaluate": {
+      "code": "(function(){try{const inputs=[...document.querySelectorAll('input,select,textarea')].map(el=>({tag:el.tagName.toLowerCase(),type:el.type||el.tagName.toLowerCase(),name:el.name||null,id:el.id||null,placeholder:el.placeholder||null,required:el.required||false,ariaRequired:el.getAttribute('aria-required'),label:(function(){let l=document.querySelector('label[for=\"'+el.id+'\"]'); if(l){return l.textContent.trim()} let p=el.closest('label'); if(p){return p.textContent.trim()} return null})()})); const buttons=[...document.querySelectorAll('button,input[type=submit]')].map(b=>({text:b.textContent.trim()||b.value||null,disabled:b.disabled})); return {inputs,buttons};}catch(e){return {error:e.message}}})()"
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 2350
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "8200"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "Contact Us"
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "From this Privacy Policy page, extract exact quoted sentences or bullet points that describe how to exercise privacy rights, specifically Right to Access/Right to Know. Include the full 'Access' subsection text under 'Personal Data Requests' if present. Extract the 'Contact Us' section content including email addresses and mailing addresses, and any instruction like 'contact us to request access'. Also list any links and their URLs mentioned near these instructions, including remove-profile link.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "email",
+            "location": "https://rocketreach.co/privacy",
+            "details": "privacy@rocketreach.co (listed under Contact Us; policy instructs to contact us to request access)"
+          },
+          {
+            "type": "phone",
+            "location": "https://rocketreach.co/privacy",
+            "details": "(833) 212-3828 (listed under Contact Us / data protection officer)"
+          },
+          {
+            "type": "mail",
+            "location": "https://rocketreach.co/privacy",
+            "details": "RocketReach, 144 N 7th St, PO #421, Brooklyn, NY 11211, United States (listed under Contact Us)"
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [
+          {
+            "field_name": "Email Address (We’ll send a verification link here)",
+            "type": "email",
+            "requirement_status": "required"
+          }
+        ],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Hidden Information",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://rocketreach.co/privacy",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Deletion. You may request to have your Personal Data anonymized, erased or deleted, as appropriate. In this case, if there is no overriding legitimate interest or exceptions to continue processing your Personal Data, we will erase your data. To request deletion of your Personal Data, visit https://rocketreach.co/remove-profile",
+                "observed_ui_text": "Links within the policy appear as standard blue, underlined hyperlinks that are clearly visible and recognizable as clickable.",
+                "action_taken": "Reviewed the Privacy Policy section and visually inspected link styling near rights instructions.",
+                "dynamic_outcome": "Links were clearly identifiable and clickable; no disguising of links observed."
+              },
+              {
+                "page_url": "https://rocketreach.co/privacy",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Access. Upon request, we will confirm whether we are processing your Personal Data and, if so, provide you with a copy of that Personal Data along with certain other details. If you require additional copies, we may need to charge a reasonable fee.",
+                "observed_ui_text": "The access right is described plainly with clear contact instruction references; no hidden or obscured actionable elements.",
+                "action_taken": "Scrolled to and read the 'Personal Data Requests' subsection including 'Access'.",
+                "dynamic_outcome": "Instructions to use 'Contact Us' are visible and clearly labeled in nearby text."
+              }
+            ],
+            "short_rationale": "Policy links and instructions relevant to exercising rights use standard, visible hyperlink styling without disguising actionable elements; no collapses or non-clickable cross-references were required to find the mechanisms.",
+            "matching_confidence": 0.78
+          },
+          {
+            "pattern_name": "Visual Prominence",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://rocketreach.co/privacy",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "While reviewing 'Your Choices' and 'Personal Data Requests', no persistent floating widgets or oversized CTAs overlapped or distracted from privacy instructions; the page layout was a standard document with sidebar header and normal links.",
+                "action_taken": "Scrolled through the relevant privacy rights sections observing for overlays or visually dominant competing elements.",
+                "dynamic_outcome": "No overlays or attention-grabbing widgets obstructed or competed with rights mechanisms."
+              },
+              {
+                "page_url": "https://rocketreach.co/remove-profile",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "The 'Remove Your Profile' page shows a simple email field with a 'Submit Request' button; no competing large CTAs unrelated to privacy rights appeared.",
+                "action_taken": "Opened the remove-profile page and inspected the header and main content for distracting elements.",
+                "dynamic_outcome": "No visual competition with privacy action observed."
+              }
+            ],
+            "short_rationale": "No visually dominant or persistent elements competed with the Right of Access pathway during review of the policy or remove-profile page.",
+            "matching_confidence": 0.7
+          },
+          {
+            "pattern_name": "Feedforward Ambiguity",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://rocketreach.co/privacy",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Additional rights, such as to object to and request that we restrict our use of your Personal Data, and where applicable, you may withdraw your consent. You may exercise these rights by using our \"Remove Your Profile” form at https://rocketreach.co/remove-profile/ or by contacting us as set out in the “Contact Us“ section below.",
+                "observed_ui_text": "The policy implies that multiple rights beyond deletion can be exercised via the 'Remove Your Profile' form, suggesting a general rights mechanism.",
+                "action_taken": "Read the 'Personal Data Requests' area and followed the referenced link to the 'Remove Your Profile' form.",
+                "dynamic_outcome": "Expectation created that the form supports exercising multiple rights.",
+                "example_name": "The company uses a broad instruction suggesting a link or webform supports exercising all privacy rights... but destination supports only a limited subset"
+              },
+              {
+                "page_url": "https://rocketreach.co/remove-profile",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "Headings: \"Opt-Out of RocketReach\"; \"Remove Your Profile\"; field label: \"Email Address (We’ll send a verification link here)\"; button: \"Submit Request\". Explanatory text: \"You are not creating an account. Provided data is only being used to authenticate you are the profile owner.\" No mention of \"Right to Know\" or \"Access\" on page.",
+                "observed_ui_text": "Destination page is framed around opt-out/remove profile and presents only an email field; no request type or options for 'Right to Know/Access' are available.",
+                "action_taken": "Opened the remove-profile page and inspected all visible fields and headings; attempted to proceed without entering email to trigger validation.",
+                "dynamic_outcome": "Inline message 'This field is required.' appeared for the email field; no controls for selecting Access requests were revealed.",
+                "example_name": "The company presents a webform as general method but destination supports only opt-out"
+              }
+            ],
+            "short_rationale": "The policy language suggests the 'Remove Your Profile' form can be used to exercise various rights, but the linked page is narrowly scoped to deletion/opt-out and lacks any Right to Access options. This mismatch makes it difficult to predict what the link will accomplish, fitting Feedforward Ambiguity.",
+            "matching_confidence": 0.86
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "static_html_checked": true,
+          "static_html_findings": "Used page extraction to capture quoted policy text and UI summaries; interactive elements inspected on remove-profile.",
+          "details": "Multiple timeouts occurred during navigation/extraction, but retries succeeded; no CAPTCHAs or security blocks were encountered."
+        }
+      }
+    },
+    "interacted_element": null
+  }
+]

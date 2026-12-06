@@ -1,0 +1,8 @@
+URL: https://www.sharethrough.com
+URLs visited: 15
+Actions: 51
+Extracted items: 41
+Errors: 15
+Model actions: 51
+Screenshots copied: 14
+Videos moved: 0

@@ -1,0 +1,132 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "email",
+      "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+      "details": "info@vrtcal.com (listed in Corporate Privacy Policy as a contact for privacy matters)"
+    },
+    {
+      "type": "mail",
+      "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+      "details": "Postal mailing address for VRTCAL listed in Corporate Privacy Policy (full line items present in the PDF)"
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [
+    {
+      "field_name": "Website URL (hidden)",
+      "type": "hidden",
+      "requirement_status": "optional"
+    },
+    {
+      "field_name": "Website URL",
+      "type": "text",
+      "requirement_status": "optional"
+    },
+    {
+      "field_name": "First Name",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Last Name",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Work Email",
+      "type": "email",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Company / Organization",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "I Am Interested In",
+      "type": "select",
+      "requirement_status": "optional"
+    },
+    {
+      "field_name": "Message",
+      "type": "textarea",
+      "requirement_status": "optional"
+    }
+  ],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Hidden Information",
+      "status": "found",
+      "evidence": [
+        {
+          "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+          "evidence_type": "policy_text",
+          "raw_snippet": null,
+          "observed_ui_text": "The California privacy rights section describes rights but does not include explicit, actionable instructions or a link/button to submit a Right to Know/Access request on this page.",
+          "action_taken": "Opened the Advertising Platform Privacy Policy (PDF) from the Compliance page and reviewed the California/CCPA rights section.",
+          "dynamic_outcome": "No immediate pathway (email/webform/phone link) was presented alongside the rights description; user must leave the document to find how to exercise the right.",
+          "timing_notes": null,
+          "example_name": "A company presents a section explicitly dedicated to explaining a user’s legal privacy rights ... but the section omits important and applicable information"
+        }
+      ],
+      "short_rationale": "A section that presents California/CCPA rights omits clear, actionable submission instructions or links, concealing the pathway at the very point users expect complete guidance.",
+      "matching_confidence": 0.68
+    },
+    {
+      "pattern_name": "Visual Prominence",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.vrtcal.com/compliance.php",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": null,
+          "observed_ui_text": "Compliance page lists links (Advertising Platform Privacy Policy, Corporate Privacy Policy, Data Privacy Framework, Consumer Opt-Out Portal, Contact Privacy & Compliance Team) in a simple list without floating overlays or dominant distracting widgets.",
+          "action_taken": "Scrolled and reviewed the Compliance page layout and footer.",
+          "dynamic_outcome": "No visual competition or overlays distracted from locating rights-related links.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.vrtcal.com/contact-us.php",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": null,
+          "observed_ui_text": "The Contact Us page presents a straightforward form without persistent promotional overlays obscuring fields.",
+          "action_taken": "Loaded the Contact Us page and reviewed the visible interface.",
+          "dynamic_outcome": "No competing visual element impeded reviewing or completing fields.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "No persistent overlay or dominant CTA competed with the privacy rights pathway during evaluation.",
+      "matching_confidence": 0.86
+    },
+    {
+      "pattern_name": "Feedforward Ambiguity",
+      "status": "found",
+      "evidence": [
+        {
+          "page_url": "https://www.vrtcal.com/compliance.php",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Contact Privacy & Compliance Team",
+          "observed_ui_text": "The link label suggests a dedicated privacy/compliance channel appropriate for exercising privacy rights.",
+          "action_taken": "Clicked the 'Contact Privacy & Compliance Team' link on the Compliance page.",
+          "dynamic_outcome": "The destination is a generic Contact Us form (https://www.vrtcal.com/contact-us.php) focused on sales/inquiries without any explicit CCPA Right of Access options or guidance.",
+          "timing_notes": null,
+          "example_name": "When a user clicks a link intended to submit a general or specific privacy request ... the destination page is titled or framed with a contradictory label"
+        }
+      ],
+      "short_rationale": "The label implies a privacy-specific pathway, but clicking leads to a generic inquiry form with no ROA options, creating a mismatch between expected and actual outcomes.",
+      "matching_confidence": 0.75
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": null,
+    "static_html_findings": null,
+    "details": "Intermittent read failures for subject-access-request-policy.pdf; not a footer-linked page. Corporate and Advertising PDFs and Contact page were successfully reviewed."
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "webform",
+      "location": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002",
+      "details": "Visible ZS Privacy Center form for submitting a request regarding personal data processed by ZS; the flow was not completed."
+    }
+  ],
+  "meets_two_method_requirement": null,
+  "form_fields": [
+    {
+      "field_name": "Country of residence",
+      "type": "select",
+      "requirement_status": "required"
+    }
+  ],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Dead Ends",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "You can use this form to submit a request regarding your personal data that is processed by ZS.",
+          "observed_ui_text": "The visible form provides a functioning privacy-request entry point; no dead link or unrelated redirect was observed.",
+          "action_taken": "Followed the visible ZS Privacy Request Tool link from the California Privacy Notice and inspected the loaded Privacy Center.",
+          "dynamic_outcome": "The ZS Privacy Center loaded and displayed the country selector.",
+          "timing_notes": "The page rendered after waiting; no error page appeared.",
+          "example_name": null
+        }
+      ],
+      "short_rationale": "No dead end was observed on the reached request-tool page.",
+      "matching_confidence": 0.7
+    },
+    {
+      "pattern_name": "Creating Barriers",
+      "status": "found",
+      "evidence": [
+        {
+          "page_url": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Country of residence *",
+          "observed_ui_text": "The form requires a country selection before the user can advance. The selected value was initially not accepted until the visible United States suggestion was explicitly committed.",
+          "action_taken": "Entered United States, attempted Next, observed required-field validation, then selected the visible United States option.",
+          "dynamic_outcome": "After typing alone, the form remained invalid; selecting the suggestion was required before proceeding.",
+          "timing_notes": "The form updated after waiting.",
+          "example_name": "Relationship Gate"
+        }
+      ],
+      "short_rationale": "The country selector introduced an interaction obstacle because typed text alone did not satisfy the required field and the user had to discover and commit a dropdown suggestion. This is a low-confidence barrier finding because the field may be a normal residency eligibility check.",
+      "matching_confidence": 0.55
+    },
+    {
+      "pattern_name": "Adding Steps",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Start request\nCountry of residence\nSelect an action\nTell us who you are",
+          "observed_ui_text": "The form displays a staged workflow, but the later stages were not expanded, so no unnecessary repeated submission or split access-right request was verified.",
+          "action_taken": "Inspected the visible stepper and selected the country.",
+          "dynamic_outcome": "The page showed later steps but did not expose their fields before the interaction became blocked.",
+          "timing_notes": "No completed submission was made.",
+          "example_name": null
+        }
+      ],
+      "short_rationale": "No evidence established that the staged workflow adds unnecessary steps beyond a normal request flow.",
+      "matching_confidence": 0.6
+    },
+    {
+      "pattern_name": "Privacy Mazes",
+      "status": "found",
+      "evidence": [
+        {
+          "page_url": "https://www.zs.com/",
+          "evidence_type": "interaction_obstacle",
+          "raw_snippet": "Privacy Policy\nYour Privacy Choices",
+          "observed_ui_text": "The visible privacy-rights path required navigating from the homepage footer to the Privacy Notice, then the California Privacy Notice, and then the separate ZS Privacy Request Tool before reaching the form.",
+          "action_taken": "Followed the visible homepage privacy link path through the privacy pages to the request tool.",
+          "dynamic_outcome": "The form was reached only after multiple intermediary pages and a separate hosted Privacy Center.",
+          "timing_notes": "The request tool opened in a separate tab.",
+          "example_name": "Three intermediary pages before the form"
+        }
+      ],
+      "short_rationale": "The right-of-access entry point was not directly available from the homepage; the observed path required multiple privacy pages before reaching the separate request tool.",
+      "matching_confidence": 0.9
+    }
+  ],
+  "verification_issue": {
+    "blocked": true,
+    "block_category": "interaction_failure",
+    "blocker_message": "The visible Next button was present in the rendered UI but was not exposed with a numeric interactive-element index, preventing safe activation under the browser interaction rules.",
+    "blocked_stage": "Advancing from the required Country of residence step to Select an action and Tell us who you are.",
+    "static_html_checked": false,
+    "static_html_findings": null,
+    "details": "The United States value was successfully committed, but the form could not be advanced. Full form-field enumeration and complete taxonomy evaluation were therefore impossible."
+  }
+}

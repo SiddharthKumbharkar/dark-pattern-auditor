@@ -1,0 +1,27 @@
+None
+None
+None
+Step 2 timed out after 180 seconds
+Step 3 timed out after 180 seconds
+None
+None
+Failed to click element <a index=3034>. The element may not be interactable or visible. If the page changed after navigation/interaction, the index [3034] may be stale. Get fresh browser state before retrying.
+None
+None
+None
+None
+None
+None
+None
+None
+None
+None
+None
+None
+None
+None
+None
+None
+None
+None
+None

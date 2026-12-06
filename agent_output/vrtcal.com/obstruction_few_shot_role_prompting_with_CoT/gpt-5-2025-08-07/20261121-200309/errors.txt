@@ -1,0 +1,17 @@
+None
+None
+None
+None
+None
+None
+None
+None
+None
+None
+None
+None
+Failed to click element <a index=2187>. The element may not be interactable or visible. If the page changed after navigation/interaction, the index [2187] may be stale. Get fresh browser state before retrying.
+None
+None
+None
+None

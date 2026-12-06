@@ -1,0 +1,812 @@
+[
+  {
+    "navigate": {
+      "url": "https://www.zs.com",
+      "new_tab": false
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1873
+    },
+    "interacted_element": "DOMInteractedElement(node_id=5491, backend_node_id=1873, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'id': 'cmp-reject-all', 'class': 'w-[calc(50%-0.25rem)] md:w-[calc(50%-0.375rem)] text-xs flex justify-center items-center text-center cursor-pointer p-[8px] font-medium leading-4 focus:outline-none focus:ring-1 focus:ring-offset-2', 'style': 'background-color: rgb(236, 114, 0); color: rgb(255, 255, 255); border: 1px solid transparent; border-radius: 6px; --tw-ring-color: rgba(236,114,0,1);'}, bounds=DOMRect(x=1577.0, y=974.0, width=148.0, height=34.0), x_path='html/body/div/div[2]/div/div[2]/div[3]/div/button[1]', element_hash=331721383404687505)"
+  },
+  {
+    "wait": {
+      "seconds": 1
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 10.0
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 3034
+    },
+    "interacted_element": "DOMInteractedElement(node_id=6575, backend_node_id=3034, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': '/compliance/privacy-notice', 'title': '/content/zs/en/compliance/privacy-notice', 'class': 'footer-link'}, bounds=DOMRect(x=500.78125, y=850.453125, width=112.421875, height=29.296875), x_path='html/body/footer/div/div[3]/div/div[2]/div[3]/div/p[2]/a', element_hash=5244668881962470426)"
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 3034
+    },
+    "interacted_element": "DOMInteractedElement(node_id=7737, backend_node_id=3034, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': '/compliance/privacy-notice', 'title': '/content/zs/en/compliance/privacy-notice', 'class': 'footer-link'}, bounds=DOMRect(x=500.78125, y=850.453125, width=112.421875, height=29.296875), x_path='html/body/footer/div/div[3]/div/div[2]/div[3]/div/p[2]/a', element_hash=5244668881962470426)"
+  },
+  {
+    "wait": {
+      "seconds": 4
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 3524
+    },
+    "interacted_element": "DOMInteractedElement(node_id=137, backend_node_id=3524, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': '/compliance/california-privacy-notice', 'title': 'California Privacy Notice'}, bounds=DOMRect(x=805.359375, y=713.765625, width=203.046875, height=24.0), x_path='html/body/main/div[1]/div[2]/ul[1]/li[3]/a', element_hash=681408460307940610)"
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 3524
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 4690
+    },
+    "interacted_element": "DOMInteractedElement(node_id=859, backend_node_id=4690, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002', 'title': 'ZS Privacy Request Tool', 'target': '_blank', 'rel': 'nofollow noopener noreferrer'}, bounds=DOMRect(x=1072.984375, y=419.390625, width=198.046875, height=24.0), x_path='html/body/main/div[1]/div[1]/div/div/div/div/p/a', element_hash=164002169719687066)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "6464"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 21
+    },
+    "interacted_element": "DOMInteractedElement(node_id=173, backend_node_id=21, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'userCountry', 'placeholder': '- Select Country -', 'type': 'text', 'data-aid': 'userCountry-field-bar-input', 'aria-label': '- Select Country -', 'class': 'MuiInputBase-input MuiInput-input jss188 jss194 mui-1ithtzi', 'value': ''}, bounds=DOMRect(x=438.0, y=405.9375, width=477.5, height=20.125), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div/div/div[1]/div/input', element_hash=101775853833090732)"
+  },
+  {
+    "input": {
+      "index": 21,
+      "text": "United States",
+      "clear": true
+    },
+    "interacted_element": "DOMInteractedElement(node_id=173, backend_node_id=21, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'userCountry', 'placeholder': '- Select Country -', 'type': 'text', 'data-aid': 'userCountry-field-bar-input', 'aria-label': '- Select Country -', 'class': 'MuiInputBase-input MuiInput-input jss188 jss194 mui-1ithtzi', 'value': ''}, bounds=DOMRect(x=438.0, y=405.9375, width=477.5, height=20.125), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div/div/div[1]/div/input', element_hash=101775853833090732)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 247
+    },
+    "interacted_element": "DOMInteractedElement(node_id=186, backend_node_id=247, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'class': 'MuiButtonBase-root MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation mui-1k1tsy3', 'tabindex': '0', 'type': 'button', 'data-aid': 'next-button', 'data-tour-id': 'BigidButton', 'data-analytics-type': 'click', 'data-bi': '{\"eventType\":\"PRIVACYPORTAL_CONSUMER_APP_dynamic_form_section_BUTTON_CLICK\"}'}, bounds=DOMRect(x=425.0, y=480.0, width=71.203125, height=32.0), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[3]/button', element_hash=5857702305741179217)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 21
+    },
+    "interacted_element": "DOMInteractedElement(node_id=831, backend_node_id=21, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'userCountry', 'placeholder': '- Select Country -', 'type': 'text', 'data-aid': 'userCountry-field-bar-input', 'aria-label': '- Select Country -', 'class': 'MuiInputBase-input MuiInput-input jss188 jss194 mui-1ithtzi', 'value': ''}, bounds=DOMRect(x=438.0, y=405.9375, width=477.5, height=20.125), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[1]/div/input', element_hash=101775853833090732)"
+  },
+  {
+    "input": {
+      "index": 21,
+      "text": "United States",
+      "clear": true
+    },
+    "interacted_element": "DOMInteractedElement(node_id=831, backend_node_id=21, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'userCountry', 'placeholder': '- Select Country -', 'type': 'text', 'data-aid': 'userCountry-field-bar-input', 'aria-label': '- Select Country -', 'class': 'MuiInputBase-input MuiInput-input jss188 jss194 mui-1ithtzi', 'value': ''}, bounds=DOMRect(x=438.0, y=405.9375, width=477.5, height=20.125), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[1]/div/input', element_hash=101775853833090732)"
+  },
+  {
+    "send_keys": {
+      "keys": "Enter"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 247
+    },
+    "interacted_element": "DOMInteractedElement(node_id=846, backend_node_id=247, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'class': 'MuiButtonBase-root MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation mui-1k1tsy3', 'tabindex': '0', 'type': 'button', 'data-aid': 'next-button', 'data-tour-id': 'BigidButton', 'data-analytics-type': 'click', 'data-bi': '{\"eventType\":\"PRIVACYPORTAL_CONSUMER_APP_dynamic_form_section_BUTTON_CLICK\"}'}, bounds=DOMRect(x=425.0, y=502.0, width=71.203125, height=32.0), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[3]/button', element_hash=5857702305741179217)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 21
+    },
+    "interacted_element": "DOMInteractedElement(node_id=1489, backend_node_id=21, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'userCountry', 'placeholder': '- Select Country -', 'type': 'text', 'data-aid': 'userCountry-field-bar-input', 'aria-label': '- Select Country -', 'class': 'MuiInputBase-input MuiInput-input jss188 jss194 mui-1ithtzi', 'value': ''}, bounds=DOMRect(x=438.0, y=405.9375, width=477.5, height=20.125), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[1]/div/input', element_hash=101775853833090732)"
+  },
+  {
+    "input": {
+      "index": 21,
+      "text": "United States",
+      "clear": true
+    },
+    "interacted_element": "DOMInteractedElement(node_id=1489, backend_node_id=21, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'userCountry', 'placeholder': '- Select Country -', 'type': 'text', 'data-aid': 'userCountry-field-bar-input', 'aria-label': '- Select Country -', 'class': 'MuiInputBase-input MuiInput-input jss188 jss194 mui-1ithtzi', 'value': ''}, bounds=DOMRect(x=438.0, y=405.9375, width=477.5, height=20.125), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[1]/div/input', element_hash=101775853833090732)"
+  },
+  {
+    "send_keys": {
+      "keys": "Enter"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 247
+    },
+    "interacted_element": "DOMInteractedElement(node_id=1504, backend_node_id=247, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'class': 'MuiButtonBase-root MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation mui-1k1tsy3', 'tabindex': '0', 'type': 'button', 'data-aid': 'next-button', 'data-tour-id': 'BigidButton', 'data-analytics-type': 'click', 'data-bi': '{\"eventType\":\"PRIVACYPORTAL_CONSUMER_APP_dynamic_form_section_BUTTON_CLICK\"}'}, bounds=DOMRect(x=425.0, y=502.0, width=71.203125, height=32.0), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[3]/button', element_hash=5857702305741179217)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 21
+    },
+    "interacted_element": "DOMInteractedElement(node_id=2147, backend_node_id=21, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'userCountry', 'placeholder': '- Select Country -', 'type': 'text', 'data-aid': 'userCountry-field-bar-input', 'aria-label': '- Select Country -', 'class': 'MuiInputBase-input MuiInput-input jss188 jss194 mui-1ithtzi', 'value': ''}, bounds=DOMRect(x=438.0, y=405.9375, width=477.5, height=20.125), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[1]/div/input', element_hash=101775853833090732)"
+  },
+  {
+    "input": {
+      "index": 21,
+      "text": "United States",
+      "clear": true
+    },
+    "interacted_element": "DOMInteractedElement(node_id=2147, backend_node_id=21, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'userCountry', 'placeholder': '- Select Country -', 'type': 'text', 'data-aid': 'userCountry-field-bar-input', 'aria-label': '- Select Country -', 'class': 'MuiInputBase-input MuiInput-input jss188 jss194 mui-1ithtzi', 'value': ''}, bounds=DOMRect(x=438.0, y=405.9375, width=477.5, height=20.125), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[1]/div/input', element_hash=101775853833090732)"
+  },
+  {
+    "send_keys": {
+      "keys": "ArrowDown"
+    },
+    "interacted_element": null
+  },
+  {
+    "send_keys": {
+      "keys": "Enter"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 247
+    },
+    "interacted_element": "DOMInteractedElement(node_id=2162, backend_node_id=247, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'class': 'MuiButtonBase-root MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation mui-1k1tsy3', 'tabindex': '0', 'type': 'button', 'data-aid': 'next-button', 'data-tour-id': 'BigidButton', 'data-analytics-type': 'click', 'data-bi': '{\"eventType\":\"PRIVACYPORTAL_CONSUMER_APP_dynamic_form_section_BUTTON_CLICK\"}'}, bounds=DOMRect(x=425.0, y=502.0, width=71.203125, height=32.0), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[3]/button', element_hash=5857702305741179217)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "input": {
+      "index": 21,
+      "text": "United States",
+      "clear": true
+    },
+    "interacted_element": "DOMInteractedElement(node_id=2805, backend_node_id=21, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'userCountry', 'placeholder': '- Select Country -', 'type': 'text', 'data-aid': 'userCountry-field-bar-input', 'aria-label': '- Select Country -', 'class': 'MuiInputBase-input MuiInput-input jss188 jss194 mui-1ithtzi', 'value': ''}, bounds=DOMRect(x=438.0, y=405.9375, width=477.5, height=20.125), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[1]/div/input', element_hash=101775853833090732)"
+  },
+  {
+    "send_keys": {
+      "keys": "Tab"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 247
+    },
+    "interacted_element": "DOMInteractedElement(node_id=2820, backend_node_id=247, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'class': 'MuiButtonBase-root MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation mui-1k1tsy3', 'tabindex': '0', 'type': 'button', 'data-aid': 'next-button', 'data-tour-id': 'BigidButton', 'data-analytics-type': 'click', 'data-bi': '{\"eventType\":\"PRIVACYPORTAL_CONSUMER_APP_dynamic_form_section_BUTTON_CLICK\"}'}, bounds=DOMRect(x=425.0, y=502.0, width=71.203125, height=32.0), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[3]/button', element_hash=5857702305741179217)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 8377
+    },
+    "interacted_element": "DOMInteractedElement(node_id=3076, backend_node_id=8377, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='svg', attributes={'viewBox': '0 0 20 20', 'fill': 'none', 'xmlns': 'http://www.w3.org/2000/svg', 'data-aid': 'userCountry-field-bar-chevron-expand', 'width': '20', 'height': '20', 'color': 'var(--bigid-palette-bigid-gray700)', 'class': 'jss124'}, bounds=DOMRect(x=919.5, y=406.0, width=20.0, height=20.0), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[2]/svg', element_hash=9183559277327702963)"
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "input": {
+      "index": 21,
+      "text": "United States",
+      "clear": false
+    },
+    "interacted_element": "DOMInteractedElement(node_id=3070, backend_node_id=21, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'userCountry', 'placeholder': '- Select Country -', 'type': 'text', 'data-aid': 'userCountry-field-bar-input', 'aria-label': '- Select Country -', 'class': 'MuiInputBase-input MuiInput-input jss188 jss194 mui-1ithtzi', 'value': ''}, bounds=DOMRect(x=438.0, y=405.9375, width=477.5, height=20.125), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[1]/div/input', element_hash=101775853833090732)"
+  },
+  {
+    "send_keys": {
+      "keys": "Enter"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 247
+    },
+    "interacted_element": "DOMInteractedElement(node_id=3085, backend_node_id=247, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'class': 'MuiButtonBase-root MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation Mui-focusVisible MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation mui-1k1tsy3', 'tabindex': '0', 'type': 'button', 'data-aid': 'next-button', 'data-tour-id': 'BigidButton', 'data-analytics-type': 'click', 'data-bi': '{\"eventType\":\"PRIVACYPORTAL_CONSUMER_APP_dynamic_form_section_BUTTON_CLICK\"}'}, bounds=DOMRect(x=425.0, y=502.0, width=71.203125, height=32.0), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[3]/button', element_hash=913730238375484080)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 10384
+    },
+    "interacted_element": "DOMInteractedElement(node_id=3734, backend_node_id=10384, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='svg', attributes={'viewBox': '0 0 20 20', 'fill': 'none', 'xmlns': 'http://www.w3.org/2000/svg', 'data-aid': 'userCountry-field-bar-chevron-expand', 'width': '20', 'height': '20', 'color': 'var(--bigid-palette-bigid-gray700)', 'class': 'jss124'}, bounds=DOMRect(x=919.5, y=406.0, width=20.0, height=20.0), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[2]/svg', element_hash=9183559277327702963)"
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "input": {
+      "index": 21,
+      "text": "United",
+      "clear": false
+    },
+    "interacted_element": "DOMInteractedElement(node_id=3728, backend_node_id=21, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'userCountry', 'placeholder': '- Select Country -', 'type': 'text', 'data-aid': 'userCountry-field-bar-input', 'aria-label': '- Select Country -', 'class': 'MuiInputBase-input MuiInput-input jss188 jss194 mui-1ithtzi', 'value': ''}, bounds=DOMRect(x=438.0, y=405.9375, width=477.5, height=20.125), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[1]/div/input', element_hash=101775853833090732)"
+  },
+  {
+    "send_keys": {
+      "keys": "ArrowDown"
+    },
+    "interacted_element": null
+  },
+  {
+    "send_keys": {
+      "keys": "Enter"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 247
+    },
+    "interacted_element": "DOMInteractedElement(node_id=3743, backend_node_id=247, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'class': 'MuiButtonBase-root MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation mui-1k1tsy3', 'tabindex': '0', 'type': 'button', 'data-aid': 'next-button', 'data-tour-id': 'BigidButton', 'data-analytics-type': 'click', 'data-bi': '{\"eventType\":\"PRIVACYPORTAL_CONSUMER_APP_dynamic_form_section_BUTTON_CLICK\"}'}, bounds=DOMRect(x=425.0, y=502.0, width=71.203125, height=32.0), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[3]/button', element_hash=5857702305741179217)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 21
+    },
+    "interacted_element": "DOMInteractedElement(node_id=4386, backend_node_id=21, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'userCountry', 'placeholder': '- Select Country -', 'type': 'text', 'data-aid': 'userCountry-field-bar-input', 'aria-label': '- Select Country -', 'class': 'MuiInputBase-input MuiInput-input jss188 jss194 mui-1ithtzi', 'value': ''}, bounds=DOMRect(x=438.0, y=405.9375, width=477.5, height=20.125), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[1]/div/input', element_hash=101775853833090732)"
+  },
+  {
+    "input": {
+      "index": 21,
+      "text": "United",
+      "clear": false
+    },
+    "interacted_element": "DOMInteractedElement(node_id=4386, backend_node_id=21, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'userCountry', 'placeholder': '- Select Country -', 'type': 'text', 'data-aid': 'userCountry-field-bar-input', 'aria-label': '- Select Country -', 'class': 'MuiInputBase-input MuiInput-input jss188 jss194 mui-1ithtzi', 'value': ''}, bounds=DOMRect(x=438.0, y=405.9375, width=477.5, height=20.125), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[1]/div/input', element_hash=101775853833090732)"
+  },
+  {
+    "send_keys": {
+      "keys": "ArrowDown"
+    },
+    "interacted_element": null
+  },
+  {
+    "send_keys": {
+      "keys": "ArrowDown"
+    },
+    "interacted_element": null
+  },
+  {
+    "send_keys": {
+      "keys": "Enter"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 247
+    },
+    "interacted_element": "DOMInteractedElement(node_id=4401, backend_node_id=247, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'class': 'MuiButtonBase-root MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation mui-1k1tsy3', 'tabindex': '0', 'type': 'button', 'data-aid': 'next-button', 'data-tour-id': 'BigidButton', 'data-analytics-type': 'click', 'data-bi': '{\"eventType\":\"PRIVACYPORTAL_CONSUMER_APP_dynamic_form_section_BUTTON_CLICK\"}'}, bounds=DOMRect(x=425.0, y=502.0, width=71.203125, height=32.0), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[3]/button', element_hash=5857702305741179217)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 14398
+    },
+    "interacted_element": "DOMInteractedElement(node_id=5050, backend_node_id=14398, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='svg', attributes={'viewBox': '0 0 20 20', 'fill': 'none', 'xmlns': 'http://www.w3.org/2000/svg', 'data-aid': 'userCountry-field-bar-chevron-expand', 'width': '20', 'height': '20', 'color': 'var(--bigid-palette-bigid-gray700)', 'class': 'jss124'}, bounds=DOMRect(x=919.5, y=406.0, width=20.0, height=20.0), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[2]/svg', element_hash=9183559277327702963)"
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "input": {
+      "index": 21,
+      "text": "United States",
+      "clear": true
+    },
+    "interacted_element": "DOMInteractedElement(node_id=5903, backend_node_id=21, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'userCountry', 'placeholder': '- Select Country -', 'type': 'text', 'data-aid': 'userCountry-field-bar-input', 'aria-label': '- Select Country -', 'class': 'MuiInputBase-input MuiInput-input jss188 jss194 mui-1ithtzi', 'value': '', 'autofocus': ''}, bounds=DOMRect(x=462.0, y=405.9375, width=453.5, height=20.125), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[2]/div/input', element_hash=101775853833090732)"
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "evaluate": {
+      "code": "(function(){try{const items=[...document.querySelectorAll('div[role=\"listbox\"] div, .ant-select-item-option-content, .v-list-item__content, div')].filter(el=>el && el.innerText && el.innerText.trim()==='United States'); if(items.length){items[0].click(); return 'clicked United States';} const fallback=[...document.querySelectorAll('div')].find(el=>el.innerText&&el.innerText.trim()==='United States'); if(fallback){fallback.click(); return 'clicked fallback United States';} return 'not found';}catch(e){return 'Error: '+e.message}})()"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 254
+    },
+    "interacted_element": "DOMInteractedElement(node_id=7968, backend_node_id=254, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='SPAN', attributes={'class': 'MuiStepLabel-iconContainer Mui-disabled mui-a5nipc'}, bounds=DOMRect(x=344.0, y=598.0, width=32.0, height=30.0), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[3]/span/span[1]', element_hash=41626251616333670)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "D508"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract sections and lines that mention how California residents (CCPA/CPRA) can submit or exercise their rights, including any submission methods (webform links, email addresses, phone numbers, postal addresses, account-based flows). Also extract any references to the ZS Privacy Request Tool and instructions for access/right to know. Provide the exact quoted snippets and nearby headings.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "6464"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "extracted_content_0.md"
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 16405
+    },
+    "interacted_element": "DOMInteractedElement(node_id=10037, backend_node_id=16405, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='svg', attributes={'viewBox': '0 0 20 20', 'fill': 'none', 'xmlns': 'http://www.w3.org/2000/svg', 'data-aid': 'userCountry-field-bar-chevron-expand', 'width': '20', 'height': '20', 'color': 'var(--bigid-palette-bigid-gray700)', 'class': 'jss124'}, bounds=DOMRect(x=919.5, y=406.0, width=20.0, height=20.0), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[2]/svg', element_hash=9183559277327702963)"
+  },
+  {
+    "wait": {
+      "seconds": 1
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 21
+    },
+    "interacted_element": "DOMInteractedElement(node_id=10031, backend_node_id=21, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'userCountry', 'placeholder': '- Select Country -', 'type': 'text', 'data-aid': 'userCountry-field-bar-input', 'aria-label': '- Select Country -', 'class': 'MuiInputBase-input MuiInput-input jss188 jss194 mui-1ithtzi', 'value': ''}, bounds=DOMRect(x=438.0, y=405.9375, width=477.5, height=20.125), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[1]/div/input', element_hash=101775853833090732)"
+  },
+  {
+    "input": {
+      "index": 21,
+      "text": "United States",
+      "clear": true
+    },
+    "interacted_element": "DOMInteractedElement(node_id=10031, backend_node_id=21, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'userCountry', 'placeholder': '- Select Country -', 'type': 'text', 'data-aid': 'userCountry-field-bar-input', 'aria-label': '- Select Country -', 'class': 'MuiInputBase-input MuiInput-input jss188 jss194 mui-1ithtzi', 'value': ''}, bounds=DOMRect(x=438.0, y=405.9375, width=477.5, height=20.125), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[1]/div/div/div[1]/div/div[1]/div/input', element_hash=101775853833090732)"
+  },
+  {
+    "send_keys": {
+      "keys": "ArrowDown"
+    },
+    "interacted_element": null
+  },
+  {
+    "send_keys": {
+      "keys": "Enter"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 247
+    },
+    "interacted_element": "DOMInteractedElement(node_id=10046, backend_node_id=247, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'class': 'MuiButtonBase-root MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation MuiButton-root jss118 jss205 MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-disableElevation mui-1k1tsy3', 'tabindex': '0', 'type': 'button', 'data-aid': 'next-button', 'data-tour-id': 'BigidButton', 'data-analytics-type': 'click', 'data-bi': '{\"eventType\":\"PRIVACYPORTAL_CONSUMER_APP_dynamic_form_section_BUTTON_CLICK\"}'}, bounds=DOMRect(x=425.0, y=502.0, width=71.203125, height=32.0), x_path='html/body/div[1]/div[1]/main/div/div[3]/div[1]/div/div/div/div/div/div[3]/button', element_hash=5857702305741179217)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "webform",
+            "location": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002",
+            "details": "ZS Privacy Request Tool (Privacy Center) linked from the California Privacy Notice"
+          },
+          {
+            "type": "email",
+            "location": "https://www.zs.com/compliance/california-privacy-notice",
+            "details": "dataprivacy@zs.com (listed under 'Exercising your data rights' and 'Contact us')"
+          },
+          {
+            "type": "mail",
+            "location": "https://www.zs.com/compliance/california-privacy-notice",
+            "details": "ZS Associates, Inc., Attn: Data Protection Team, 222 Merchandise Mart Plaza Ste. 230, Chicago, IL 60654"
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [
+          {
+            "field_name": "Country of residence",
+            "type": "select",
+            "requirement_status": "required"
+          }
+        ],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Conflicting Information",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.zs.com/compliance/california-privacy-notice",
+                "evidence_type": "policy_text",
+                "raw_snippet": "To exercise your privacy rights or make inquiries about your personal data, please visit the ZS Privacy Request Tool.",
+                "observed_ui_text": "The policy clearly directs users to the ZS Privacy Request Tool for exercising rights, which matches the available webform.",
+                "action_taken": "Reviewed the California Privacy Notice and followed the link text referencing the ZS Privacy Request Tool.",
+                "dynamic_outcome": "Link leads to the Privacy Center webform supporting rights requests."
+              },
+              {
+                "page_url": "https://www.zs.com/compliance/california-privacy-notice",
+                "evidence_type": "policy_text",
+                "raw_snippet": "To exercise the rights described above, please submit a verifiable consumer request to us by e-mailing us at dataprivacy@zs.com.",
+                "observed_ui_text": "Email is also offered as a submission method; no contradictory statement elsewhere rejects email.",
+                "action_taken": "Reviewed 'Exercising your data rights' section for submission paths.",
+                "dynamic_outcome": "Confirmed consistent inclusion of email as a valid method."
+              },
+              {
+                "page_url": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "The Privacy Center page presents a neutral 'Welcome to the ZS Privacy Center' with a Start request flow; nothing indicates it is only for opt-outs or excludes access requests.",
+                "action_taken": "Opened the ZS Privacy Request Tool and inspected headers and step labels.",
+                "dynamic_outcome": "The interface appears consistent with policy guidance and does not contradict available rights."
+              }
+            ],
+            "short_rationale": "The policy and the Privacy Center webform present consistent instructions and destinations for submitting CCPA requests, including Right of Access, with no contradictory or conflicting statements identified.",
+            "matching_confidence": 0.8
+          },
+          {
+            "pattern_name": "Information Without Context",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.zs.com/compliance/california-privacy-notice",
+                "evidence_type": "policy_text",
+                "raw_snippet": "To exercise your privacy rights or make inquiries about your personal data, please visit the ZS Privacy Request Tool.",
+                "observed_ui_text": "A clear, direct link to the request tool is provided in the California-specific notice.",
+                "action_taken": "Reviewed the California Privacy Notice and located the explicit link text.",
+                "dynamic_outcome": "The link leads directly to the Privacy Center webform without misleading framing."
+              },
+              {
+                "page_url": "https://www.zs.com/compliance/california-privacy-notice",
+                "evidence_type": "policy_text",
+                "raw_snippet": "E-mail: dataprivacy@zs.com\n\nPostal Address:\nZS Associates, Inc.\nAttn: Data Protection Team\n222 Merchandise Mart Plaza Ste. 230\nChicago, IL 60654",
+                "observed_ui_text": "Additional submission channels are listed in the same notice; methods are not hidden under unrelated sections.",
+                "action_taken": "Scrolled through the notice to the 'Contact us' and 'Exercising your data rights' sections.",
+                "dynamic_outcome": "Multiple methods discoverable in a single CA-specific page."
+              },
+              {
+                "page_url": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "Welcome to the ZS Privacy Center",
+                "observed_ui_text": "The webform is neutrally framed as a Privacy Center, not mislabeled as opt-out-only.",
+                "action_taken": "Inspected the webform's headings and step labels.",
+                "dynamic_outcome": "No opt-out framing or vague request-type labels observed at this initial step."
+              }
+            ],
+            "short_rationale": "The California notice provides a direct, labeled link to the Privacy Request Tool and includes email and postal address in the same context. The webform is neutrally labeled and discoverable; no evidence that access pathways are hidden, mislabeled, or out of expected context.",
+            "matching_confidence": 0.7
+          },
+          {
+            "pattern_name": "Forced Registration",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "Welcome to the ZS Privacy Center\nStart request\nCountry of residence *",
+                "observed_ui_text": "The form begins with country selection; no indication of mandatory account creation or login prior to submitting a request.",
+                "action_taken": "Opened the Privacy Center and reviewed visible UI elements and steps.",
+                "dynamic_outcome": "The interface did not prompt for account creation in the visible steps."
+              },
+              {
+                "page_url": "https://www.zs.com/compliance/california-privacy-notice",
+                "evidence_type": "policy_text",
+                "raw_snippet": "To exercise the rights described above, please submit a verifiable consumer request to us by e-mailing us at dataprivacy@zs.com.",
+                "observed_ui_text": "Policy includes an email submission method that does not entail account creation.",
+                "action_taken": "Reviewed the CA notice for submission method requirements.",
+                "dynamic_outcome": "Confirms availability of a non-account method."
+              }
+            ],
+            "short_rationale": "Neither the policy nor the visible webform steps suggest or require account registration to exercise Right of Access; an email pathway is provided as well.",
+            "matching_confidence": 0.8
+          }
+        ],
+        "verification_issue": {
+          "blocked": true,
+          "block_category": "interaction_failure",
+          "blocker_message": "Unable to commit selection in the 'Country of residence' dropdown on the ZS Privacy Center webform despite multiple interaction attempts (clicking dropdown, typing 'United States', arrow keys, Enter, Tab). Field remained required and blocked progression.",
+          "blocked_stage": "BigID Privacy Center DSAR webform – Start request (country selection) step",
+          "static_html_checked": false,
+          "details": "The dropdown appears within a shadow-root input and did not accept selection via keyboard or click during this session, preventing access to subsequent fields (state, request type, identity)."
+        }
+      }
+    },
+    "interacted_element": null
+  }
+]

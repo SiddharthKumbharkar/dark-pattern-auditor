@@ -1,0 +1,210 @@
+🔗 Navigated to https://www.sharethrough.com
+Waited for 5 seconds
+Requested screenshot for next observation
+Clicked a "Privacy Center 
+↗"
+Waited for 5 seconds
+Requested screenshot for next observation
+Switched to tab #A983
+Waited for 3 seconds
+Requested screenshot for next observation
+Clicked a "User Rights: Access and Deleti..."
+Waited for 5 seconds
+Requested screenshot for next observation
+🔍 Scrolled down 0.8 pages
+Requested screenshot for next observation
+Clicked a "View" id=access-personal-data
+Waited for 5 seconds
+🔍 Scrolled down 2.0 pages
+Waited for 2 seconds
+Clicked a "Privacy Notice for Users"
+Waited for 5 seconds
+Scrolled to text: 11. Your Rights
+Waited for 1 seconds
+Requested screenshot for next observation
+<url>
+https://privacy-center.sharethrough.com/en/consumer-privacy-notice/
+</url>
+<query>
+Extract exact quotes and any contact instructions for exercising access/right to know from sections 11 (Your Rights), 16 (Contact Information), and 17 (California Residents Addendum). Include any email addresses, phone numbers, mailing addresses, and links/buttons (with their visible text).
+</query>
+<result>
+Section 11 (Your Rights) — exact quotes and contact instructions relevant to Access/Right to Know:
+- "Applicable data protection laws may provide you with certain rights with regards to our Processing of your Personal Data."
+- "1. Access. You can review and access your Personal Data by visiting Sharethrough’s User Rights Page."
+  - Link/button (visible text and URL): "Sharethrough’s User Rights Page." — https://privacy-center.sharethrough.com/en/user-rights/
+- "3. Portability. The Personal Data you access by visiting Sharethrough’s User Rights Page will be provided to you in a portable format. If you have any questions, please Contact Us."
+  - Link/button (visible text and URL): "Sharethrough’s User Rights Page" — https://privacy-center.sharethrough.com/en/user-rights/
+  - Link/button (visible text and URL): "Contact Us" — https://www.sharethrough.com/contact
+- "4. Correction. Due to the technical nature of the data we collect (i.e., cookies and online technical identifiers), it may be impossible/impractical for us to correct or change your Personal Data. If you believe the Personal Data we have about you is incorrect and would like us to rectify it, please Contact Us and we will do our best to accommodate."
+  - Link/button (visible text and URL): "Contact Us" — https://www.sharethrough.com/contact
+- "5. Restrictions/ Right to be Forgotten/Opt-Out of Processing. ... Please Contact Us if you require additional information."
+  - Link/button (visible text and URL): "Contact Us" — https://www.sharethrough.com/contact
+- "In addition to the above, you may exercise any of the above rights by contacting us through any of the methods listed under Contact Information below. If you contact us to exercise any of the foregoing rights, we may ask you for additional information to verify your identity. We reserve the right to limit or deny your request if you have failed to provide sufficient information to verify your identity or to satisfy our legal and business requirements. Please note that if you make unfounded, repetitive, or excessive requests (as determined in our reasonable discretion) to access your Personal Data, you may be charged a fee subject to a maximum set by applicable law."
+  - Link/button (visible text and URL in preceding sentence): "Contact Information" — https://www.sharethrough.com/privacy-center/consumer-privacy-notice#17
+
+Section 16 (Contact Information) — emails, phone numbers, mailing addresses:
+- "To Contact the Data Protection Team at Sharethrough (Controller)"
+  - Mailing address:
+    - "Sharethrough
+      5455 Gaspe Avenue, Suite 730
+      Montréal, Quebec,
+      Canada H2T 3B3
+      Attn: Legal Department"
+  - Email: dataprotection@sharethrough.com
+- "To Contact Our Data Protection Officer"
+  - Mailing address:
+    - "Equativ
+      44-48 Rue Châteaudun
+      75009 Paris – France"
+  - Email: dpo@sharethrough.com
+- "To Contact Our Data Protection Officer/ Privacy officer under Quebec’s Law 25"
+  - Name and mailing address:
+    - "Chantal Bernier
+      99 Bank Street
+      Suite 1420
+      Ottawa, Ontario K1P 1H4
+      Canada"
+  - Phone: +1 (613) 783-9600
+  - Email: chantal.bernier@dentons.com
+
+Section 17 (California Residents Addendum) — access/right to know instructions:
+- The content appears truncated after the heading and initial introduction. Specific "Right to Know" instructions are not present in the provided excerpt. To retrieve them, continue the page from where truncation occurred (use start_from_char=30000).
+</result>
+Scrolled to text: 17. Addendum: Sharethrough Consumer Privacy Notice Addendum for California Residents
+Waited for 1 seconds
+Requested screenshot for next observation
+<url>
+https://privacy-center.sharethrough.com/en/consumer-privacy-notice/
+</url>
+<query>
+From the currently visible section, capture all CCPA submission method instructions (e.g., email, phone, webform, mailing). Quote exact lines and list identifiers mentioned (cookie ID, device ID, MAID) with any instructions like uploading screenshots or downloading apps.
+</query>
+<result>
+CCPA submission method instructions:
+- Unavailable in the currently visible section. The “Sharethrough Consumer Privacy Notice Addendum for California Residents” is truncated; use start_from_char=30000 to continue.
+
+Identifiers mentioned (exact quotes):
+- “- Cookie identifiers – A cookie is a small file placed on the browser of your computer.”
+- “We may collect and store cookie identifiersfrom a variety of domains, and store such identifiers at either our domain or our partners’ domains.”
+- “Mobile device information includes standard mobile advertising identifiers located on every mobile device. These are:”
+- “- IDFA – advertising identifier used on Apple’s iOS devices; and”
+- “- Google Advertising ID (AAID or GAID) – advertising identifier used on Android devices, to track your use of mobile apps on your device(s).”
+
+Instructions such as uploading screenshots or downloading apps:
+- None mentioned in the currently visible section.
+</result>
+Clicked a "11. Your Rights"
+Waited for 2 seconds
+<url>
+https://privacy-center.sharethrough.com/en/consumer-privacy-notice/
+</url>
+<query>
+From Section 11 'Your Rights', capture the exact bullet for 'Access' and the link text/URL to the User Rights Page; also capture any instruction lines about exercising rights via Contact Information and any mention of verification or fees.
+</query>
+<result>
+- Exact “Access” bullet from Section 11:
+  1. **Access.**You can review and access your Personal Data by visiting [Sharethrough’s User Rights Page.](https://privacy-center.sharethrough.com/en/user-rights/)
+
+- User Rights Page link:
+  - Link text: Sharethrough’s User Rights Page.
+  - URL: https://privacy-center.sharethrough.com/en/user-rights/
+
+- Instruction lines about exercising rights via Contact Information, verification, and fees (from Section 11):
+  In addition to the above, you may exercise any of the above rights by contacting us through any of the methods listed under [Contact Information](https://www.sharethrough.com/privacy-center/consumer-privacy-notice#17) below. If you contact us to exercise any of the foregoing rights, we may ask you for additional information to verify your identity. We reserve the right to limit or deny your request if you have failed to provide sufficient information to verify your identity or to satisfy our legal and business requirements. Please note that if you make unfounded, repetitive, or excessive requests (as determined in our reasonable discretion) to access your Personal Data, you may be charged a fee subject to a maximum set by applicable law.
+</result>
+Scrolled to text: 17. Addendum: Sharethrough Consumer Privacy Notice Addendum for California Residents
+<url>
+https://privacy-center.sharethrough.com/en/consumer-privacy-notice/
+</url>
+<query>
+Within Section 17 (California Residents Addendum), extract all explicit instructions for exercising Right to Know/Access: submission methods (webform/tools, email, phone, mail), any device identifier requirements (cookie ID, MAID, device ID), and any instructions to upload screenshots or download apps. Include exact quotes and visible link texts with URLs.
+</query>
+<result>
+Submission methods for exercising Right to Know/Access:
+- Webform/online tool:
+  - Exact quote: "You can make a Right to Know Request by visiting the Sharethrough’s User Rights Page."
+  - Visible link text and URL: "Sharethrough’s User Rights Page." — https://privacy-center.sharethrough.com/en/user-rights/
+
+- Email: Not provided in Section 17 (California Residents Addendum).
+- Phone: Not provided in Section 17 (California Residents Addendum).
+- Mail: Not provided in Section 17 (California Residents Addendum).
+
+Device identifier requirements (e.g., cookie ID, MAID, device ID): None specified in Section 17 (California Residents Addendum).
+
+Instructions to upload screenshots or download apps: None specified in Section 17 (California Residents Addendum).
+</result>
+Scrolled to text: Sharethrough’s User Rights Page
+Clicked a "Back to Privacy Center"
+Waited for 2 seconds
+Scrolled to text: User Rights
+Waited for 2 seconds
+Requested screenshot for next observation
+Clicked a "User Rights: Access and Deleti..."
+Waited for 4 seconds
+Requested screenshot for next observation
+Clicked a "View" id=access-personal-data
+Waited for 5 seconds
+Requested screenshot for next observation
+<url>
+https://privacy-center.sharethrough.com/en/user-rights/
+</url>
+<query>
+From the Access Your Personal Data tool area, capture the exact visible messages after clicking 'View' (e.g., cookie ID found/not found, ad blocker note, per-browser/device scope). Quote the sentences around the tool including any instructions to contact by email.
+</query>
+<result>
+- "This page allows you to access or delete the Personal Data we may have about you (i.e., your cookie ID). You can find the ways to access, delete, and opt-out of your Personal Data below."
+- "By clicking “View”, you certify that you are the owner and the sole controller of the browser and device(s) about which you are requesting information or making privacy elections."
+- "This tool allows us to facilitate your requests in real-time. Please note, the tool will not work if you have ad blocking technology enabled."
+- "Please also note, this request only applies to the browser and/or device to which you are currently connected. To access or delete Personal Data on other browsers or devices, please follow the prescribed process for each browser/device."
+- "You also have the right to request the correction of any inaccurate Data that may be provided here, as well as the right to restrict and/or object to the processing of your Personal Data (to opt-out of such processing)."
+- "To exercise these rights, if you have any questions, or if you experience technical difficulties, please contact us at: dataprotection@sharethrough.com."
+
+Information not present in the provided page:
+- Any on-page message shown after clicking “View” that indicates whether a cookie ID was found or not found.
+</result>
+Clicked a "Privacy Notice for Users"
+Waited for 4 seconds
+Scrolled to text: 16. Contact Information
+<url>
+https://privacy-center.sharethrough.com/en/consumer-privacy-notice/
+</url>
+<query>
+From the Contact Information section, list all explicit submission/contact methods relevant to privacy rights: emails, phone numbers, postal addresses. Quote exact lines and include section numbers/titles if present. Also capture any instruction language about how to exercise rights or verification.
+</query>
+<result>
+Section: ## Exercising Your Rights
+- "By clicking “View”, you certify that you are the owner and the sole controller of the browser and device(s) about which you are requesting information or making privacy elections."
+- "This tool allows us to facilitate your requests in real-time. Please note, the tool will not work if you have ad blocking technology enabled. Please also note, this request only applies to the browser and/or device to which you are currently connected. To access or delete Personal Data on other browsers or devices, please follow the prescribed process for each browser/device. You also have the right to request the correction of any inaccurate Data that may be provided here, as well as the right to restrict and/or object to the processing of your Personal Data (to opt-out of such processing). To exercise these rights, if you have any questions, or if you experience technical difficulties, please contact us at: dataprotection@sharethrough.com."
+- "By clicking “Delete”, you certify that you are the owner and the sole controller of the browser and device(s) about which you are requesting information or making privacy elections."
+- "Once you click the delete button, we may still retain your data  in our system for up to 48 hours, after which it will be permanently deleted. Please also note, as you continue to browse other webpages, you may see the Sharethrough cookie once again (or when you hit the refresh button). To stop the processing of your Personal Data all together (as opposed to deletion of your personal data), you may choose to https://privacy-center.sharethrough.comen/do-not-sell-my-personal-information/. Kindly note, opting-out of personalized advertising does not mean you will no longer see online ads, it simply means you will not see ads tailored to your personal interests."
+- Section: ### Opting-Out of the Processing of Your Personal Data
+  - "To restrict, object to, or “opt-out” of the processing of your Personal Data by Sharethrough, please follow the instructions here: https://www.sharethrough.com/privacy-center/do-not-sell-my-personal-information."
+
+Section: ## Contact Us
+- "If you have any questions, please contact us using one of the methods below."
+
+Section: ### To Contact Sharethrough (Controller)
+> "Sharethrough"  
+> "5455 Gaspe Avenue, Suite 730"  
+> "Montreal, Quebec,"  
+> "Canada H2T 3B3"  
+> "Attn: Legal Department"  
+> "Email: dataprotection@sharethrough.com"
+
+Section: ### To Contact Our Data Protection Officer in Canada
+> "Chantal Bernier"  
+> "99 Bank Street"  
+> "Suite 1420"  
+> "Ottawa, Ontario K1P 1H4"  
+> "Canada"  
+> "+1 (613) 783-9600"  
+> "Email: chantal.bernier@dentons.com"
+
+Section: ### To Contact Our Data Protection Officer
+> "Equativ"  
+> "44-48 Rue Châteaudun"  
+> "75009 Paris – France"  
+> "Email: dpo@sharethrough.com"
+</result>
+{"observed_submission_methods": [{"type": "webform", "location": "https://privacy-center.sharethrough.com/en/user-rights/", "details": "Access Your Personal Data tool ('View' button) to access/delete data scoped to current browser/device."}, {"type": "email", "location": "https://privacy-center.sharethrough.com/en/consumer-privacy-notice/", "details": "Email dataprotection@sharethrough.com explicitly provided under 'Exercising Your Rights' to exercise rights or for technical difficulties."}], "meets_two_method_requirement": true, "form_fields": [], "dark_patterns_detected": [{"pattern_name": "Dead Ends", "status": "not found", "evidence": [{"page_url": "https://privacy-center.sharethrough.com/en/consumer-privacy-notice/", "evidence_type": "policy_text", "raw_snippet": "11. Your Rights", "observed_ui_text": "The 'Your Rights' section contained a working link to the User Rights Page; navigation succeeded without errors.", "action_taken": "Clicked '11. Your Rights' and followed the link back to the User Rights tool.", "dynamic_outcome": "Arrived on the User Rights page successfully; no 404s or redirects to unrelated content.", "timing_notes": null, "example_name": null}, {"page_url": "https://privacy-center.sharethrough.com/en/user-rights/", "evidence_type": "ui_behavior", "raw_snippet": "View", "observed_ui_text": "The 'View' button loads the access tool area; no broken interaction observed.", "action_taken": "Clicked 'View' on the User Rights page.", "dynamic_outcome": "Tool area loaded and displayed instructions; no inactivity or dead link behavior.", "timing_notes": null, "example_name": null}], "short_rationale": "All inspected privacy-rights links and buttons functioned and led to relevant destinations; no inactive or broken pathways observed.", "matching_confidence": 0.82}, {"pattern_name": "Creating Barriers", "status": "found", "evidence": [{"page_url": "https://privacy-center.sharethrough.com/en/user-rights/", "evidence_type": "policy_text", "raw_snippet": "“This tool allows us to facilitate your requests in real-time. Please note, the tool will not work if you have ad blocking technology enabled.”", "observed_ui_text": "The access tool is non-functional unless users disable ad-blocking, creating a technical hurdle to using the primary submission tool.", "action_taken": "Opened the User Rights page and clicked 'View' to reveal tool instructions.", "dynamic_outcome": "The interface states ad blockers prevent the tool from working, potentially blocking users relying on such tools.", "timing_notes": null, "example_name": null}], "short_rationale": "Requiring users to disable ad-blocking technology to use the real-time access tool imposes an avoidable technical hurdle that can deter or complicate exercising the Right of Access, fitting 'Creating Barriers'.", "matching_confidence": 0.74}, {"pattern_name": "Adding Steps", "status": "found", "evidence": [{"page_url": "https://privacy-center.sharethrough.com/en/user-rights/", "evidence_type": "policy_text", "raw_snippet": "“Please also note, this request only applies to the browser and/or device to which you are currently connected. To access or delete Personal Data on other browsers or devices, please follow the prescribed process for each browser/device.”", "observed_ui_text": "The tool scopes the request to the current browser/device and instructs users to repeat the process per browser/device to cover all data.", "action_taken": "Read the Access tool instructions after clicking 'View'.", "dynamic_outcome": "Users must perform multiple separate requests to cover all their devices/browsers.", "timing_notes": null, "example_name": "The company structures the CCPA request process so that each submission is scoped to a single identifier"}], "short_rationale": "By limiting requests to the current browser/device and directing users to repeat the process for each, the interface adds unnecessary repeated steps to achieve a comprehensive Right of Access.", "matching_confidence": 0.86}, {"pattern_name": "Privacy Mazes", "status": "not found", "evidence": [{"page_url": "https://privacy-center.sharethrough.com/en/consumer-privacy-notice/", "evidence_type": "policy_text", "raw_snippet": "“To exercise these rights, if you have any questions, or if you experience technical difficulties, please contact us at: dataprotection@sharethrough.com.”", "observed_ui_text": "The Consumer Privacy Notice centralizes an email contact and links to the User Rights tool via 'Your Rights', providing a reasonably direct path.", "action_taken": "Reviewed 'Your Rights' and 'Contact Information' sections and navigated to the User Rights page.", "dynamic_outcome": "Reached the tool within one click from Privacy Center; not spread across many disconnected pages.", "timing_notes": null, "example_name": null}], "short_rationale": "Submission paths were not fragmented across numerous disconnected pages; the path from Privacy Center to the User Rights tool and the email in the notice was straightforward.", "matching_confidence": 0.72}], "verification_issue": {"blocked": false, "block_category": "no_blocking", "blocker_message": null, "blocked_stage": null, "static_html_checked": null, "static_html_findings": null, "details": null}}

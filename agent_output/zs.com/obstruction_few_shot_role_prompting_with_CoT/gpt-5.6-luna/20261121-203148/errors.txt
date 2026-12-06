@@ -1,0 +1,13 @@
+None
+None
+None
+Failed to click element <a index=255>. The element may not be interactable or visible. If the page changed after navigation/interaction, the index [255] may be stale. Get fresh browser state before retrying.
+None
+None
+None
+None
+None
+None
+None
+None
+None

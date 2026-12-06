@@ -1,0 +1,481 @@
+[
+  {
+    "navigate": {
+      "url": "https://www.sharethrough.com",
+      "new_tab": false
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1054
+    },
+    "interacted_element": "DOMInteractedElement(node_id=1190, backend_node_id=1054, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://privacy-center.sharethrough.com', 'target': '_blank', 'class': 'link white'}, bounds=DOMRect(x=200.0, y=1589.421875, width=361.25, height=22.0), x_path='html/body/div[4]/div/div[2]/div[1]/a[3]', element_hash=5729785267432216558)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "A5CA"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 545
+    },
+    "interacted_element": "DOMInteractedElement(node_id=350, backend_node_id=545, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'id': 'unic-agree', 'tabindex': '0', 'role': 'button', 'class': 'button is-small', 'style': 'background-color: rgb(255, 255, 255); color: rgb(0, 0, 0); border: 1px solid rgb(219, 219, 219);'}, bounds=DOMRect(x=227.46875, y=900.0, width=107.65625, height=38.0), x_path='html/body/div[2]/div[1]/div/div/button[2]', element_hash=729442751723338351)"
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 66
+    },
+    "interacted_element": "DOMInteractedElement(node_id=216, backend_node_id=66, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://privacy-center.sharethrough.com/user-rights/', 'style': 'font-size: 17px;'}, bounds=DOMRect(x=443.5, y=1532.0, width=425.3125, height=21.0), x_path='html/body/div[1]/div/div/article/div/div/div/div[2]/div[2]/div[1]/div[1]/div/p[3]/a', element_hash=2160534036103873931)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 661
+    },
+    "interacted_element": "DOMInteractedElement(node_id=266, backend_node_id=661, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': '#', 'id': 'access-personal-data', 'class': 'privacy-button'}, bounds=DOMRect(x=412.5, y=1584.0, width=96.1875, height=42.0), x_path='html/body/div[1]/div/div/article/div/div/div/div[4]/div/div/div[3]/div/a', element_hash=2246834838763544528)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 661
+    },
+    "interacted_element": "DOMInteractedElement(node_id=825, backend_node_id=661, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': '#', 'id': 'access-personal-data', 'class': 'privacy-button'}, bounds=DOMRect(x=412.5, y=475.0, width=205.78125, height=42.0), x_path='html/body/div[1]/div/div/article/div/div/div/div[4]/div/div/div[3]/div/a', element_hash=2246834838763544528)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 621
+    },
+    "interacted_element": "DOMInteractedElement(node_id=1288, backend_node_id=621, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://privacy-center.sharethrough.com', 'style': 'color: #3de0c8; font-weight: 600; font-size: 15px;'}, bounds=DOMRect(x=870.109375, y=-801.0, width=164.765625, height=20.0), x_path='html/body/div[1]/div/div/article/div/div/div/div[1]/div/div/div/div/p[2]/a', element_hash=342129140718221043)"
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 621
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1735
+    },
+    "interacted_element": "DOMInteractedElement(node_id=547, backend_node_id=1735, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://privacy-center.sharethrough.com/user-rights/', 'style': 'font-size: 17px;'}, bounds=DOMRect(x=443.5, y=1532.0, width=425.3125, height=21.0), x_path='html/body/div[1]/div/div/article/div/div/div/div[2]/div[2]/div[1]/div[1]/div/p[3]/a', element_hash=2160534036103873931)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract any submission methods or instructions for exercising privacy rights, especially Right of Access/Right to Know, including emails, phone numbers, webforms, links, and any UI tools described. Also extract any text describing how to view or access personal data and any mentions of cookie ID or identifiers.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1735
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract any submission methods or instructions for exercising privacy rights, especially Right of Access/Right to Know, including emails, phone numbers, webforms, links, and any UI tools described. Also extract any text describing how to view or access personal data and any mentions of cookie ID or identifiers.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 1.5
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract all visible instructions and methods for exercising privacy rights (especially Access/Right to Know), including any emails, phone numbers, webforms, and descriptions of tools (e.g., View). Capture exact phrases around submission and any references to cookie ID or identifiers.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 2049
+    },
+    "interacted_element": "DOMInteractedElement(node_id=801, backend_node_id=2049, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://www.sharethrough.com/privacy-center/consumer-privacy-notice'}, bounds=DOMRect(x=412.5, y=1186.0, width=1034.1875, height=53.0), x_path='html/body/div[1]/div/div/article/div/div/div/div[3]/div/div/div[2]/div/p[2]/a', element_hash=2328231249583503292)"
+  },
+  {
+    "wait": {
+      "seconds": 4
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 3134
+    },
+    "interacted_element": "DOMInteractedElement(node_id=209, backend_node_id=3134, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': '#11'}, bounds=DOMRect(x=412.5, y=964.0, width=115.078125, height=21.0), x_path='html/body/div/div/div/article/div/div/div/div[2]/div/div/div/div/p/a[11]', element_hash=1626894961418232920)"
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract all instructions on exercising privacy rights, focusing on Right to Access/Right to Know. Capture any submission methods (webform, email, phone, mail, account) and exact quoted text around how to submit requests, any eligibility/verification notes, and any references to California or CPRA in this section. Include any links text and whether a form is mentioned.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 3152
+    },
+    "interacted_element": "DOMInteractedElement(node_id=227, backend_node_id=3152, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': '#17'}, bounds=DOMRect(x=412.5, y=1156.0, width=724.09375, height=21.0), x_path='html/body/div/div/div/article/div/div/div/div[2]/div/div/div/div/p/a[17]', element_hash=5696711446382174921)"
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "From the California Residents addendum, extract exact quoted instructions for exercising CCPA/CPRA rights, especially Right to Know/Access. List all submission methods (email, phone, webform, mail, account) with exact phrases, any verification identity requirements, scope limitations (e.g., cookie ID only), timelines, and any links/URLs mentioned.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 3149
+    },
+    "interacted_element": "DOMInteractedElement(node_id=224, backend_node_id=3149, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': '#16'}, bounds=DOMRect(x=412.5, y=1124.0, width=186.09375, height=21.0), x_path='html/body/div/div/div/article/div/div/div/div[2]/div/div/div/div/p/a[16]', element_hash=1080534952591586381)"
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract all contact methods listed (email addresses, phone numbers, mailing addresses) that are designated for privacy requests or rights under CCPA/California, quoting exact labels and context. Identify if they explicitly mention submitting access/right-to-know requests.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 3152
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "From the California Residents addendum, extract exact quoted instructions for exercising CCPA/CPRA rights, especially Right to Know/Access. List all submission methods (email, phone, webform, mail, account) with exact phrases, any verification identity requirements, scope limitations (e.g., cookie ID only), timelines, and any links/URLs mentioned.",
+        "extract_links": true,
+        "start_from_char": 30000
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "navigate": {
+      "url": "https://privacy-center.sharethrough.com/en/user-rights/",
+      "new_tab": true
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 421
+    },
+    "interacted_element": "DOMInteractedElement(node_id=266, backend_node_id=421, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': '#', 'id': 'access-personal-data', 'class': 'privacy-button'}, bounds=DOMRect(x=412.5, y=1584.0, width=96.1875, height=42.0), x_path='html/body/div[1]/div/div/article/div/div/div/div[4]/div/div/div[3]/div/a', element_hash=2246834838763544528)"
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "webform",
+            "location": "https://privacy-center.sharethrough.com/en/user-rights/",
+            "details": "User Rights Center 'View' tool for accessing or deleting personal data (limited to cookie ID)."
+          },
+          {
+            "type": "email",
+            "location": "https://privacy-center.sharethrough.com/en/user-rights/",
+            "details": "dataprotection@sharethrough.com listed for questions/technical issues and to exercise other rights like correction."
+          }
+        ],
+        "meets_two_method_requirement": false,
+        "form_fields": [],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Conflicting Information",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://privacy-center.sharethrough.com/en/consumer-privacy-notice/#16",
+                "evidence_type": "policy_text",
+                "raw_snippet": "You can make a Right to Know Request by visiting the[Sharethrough’s User Rights Page.](https://privacy-center.sharethrough.com/en/user-rights/)",
+                "observed_ui_text": "The California addendum instructs users to exercise the Right to Know via the User Rights Page.",
+                "action_taken": "Opened the Consumer Privacy Notice and navigated to the California Residents addendum; extracted submission instruction text.",
+                "dynamic_outcome": "Instruction points exclusively to the User Rights Page for Right to Know submissions.",
+                "example_name": "When attempting to submit a CCPA Right to Access request, the user is directed to a submission path ... but the webform explicitly supports only a limited subset of rights requests"
+              },
+              {
+                "page_url": "https://privacy-center.sharethrough.com/en/user-rights/",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "This page allows you to access or delete the Personal Data we may have about you (i.e., your cookie ID).",
+                "observed_ui_text": "The 'Right to Know' path leads to a page that only displays or deletes a cookie ID rather than providing a mechanism to submit an access request for the categories and specific pieces of personal information over the past 12 months.",
+                "action_taken": "Navigated to the User Rights page from Privacy Center and reviewed the access tool and explanatory text; clicked 'View' to attempt access.",
+                "dynamic_outcome": "The interface provides a 'View' button for cookie ID display and a 'Delete' button, with no DSAR submission options for broader access.",
+                "example_name": "When a user clicks a link to exercise CCPA Right to Access, they are directed to a page titled/ or labeled as “Opt-Out” or “Do Not Sell” ... (closest analogous mismatch: destination does not support access submission)."
+              }
+            ],
+            "short_rationale": "The California addendum frames the User Rights Page as the method to exercise the Right to Know, yet the destination provides only a tool to display/delete a cookie ID without enabling a comprehensive Right to Know/Access request. This contradiction between policy instruction and available interface options creates uncertainty about how to exercise the access right.",
+            "matching_confidence": 0.82
+          },
+          {
+            "pattern_name": "Information Without Context",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://privacy-center.sharethrough.com/en/consumer-privacy-notice/#16",
+                "evidence_type": "policy_text",
+                "raw_snippet": "You have the right to request certain information about our collection and use of your Personal Information over the past 12 months (a “Right to Know” request).",
+                "observed_ui_text": "The policy describes a comprehensive Right to Know covering the past 12 months.",
+                "action_taken": "Reviewed the California addendum's definition of the Right to Know.",
+                "dynamic_outcome": "Sets expectation that users can obtain broader information than a single identifier."
+              },
+              {
+                "page_url": "https://privacy-center.sharethrough.com/en/user-rights/",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "This page allows you to access or delete the Personal Data we may have about you (i.e., your cookie ID).",
+                "observed_ui_text": "The linked 'User Rights' page provides only an identifier lookup (cookie ID) and deletion, which is unsuitable as a mechanism to exercise a full Right to Know request.",
+                "action_taken": "Opened the linked User Rights page and inspected available controls and explanatory text; attempted to use 'View'.",
+                "dynamic_outcome": "No form or method to request the categories/sources or specific pieces of personal information; only the cookie ID is shown or may return 'No cookie ID found'.",
+                "example_name": "The privacy policy directs users to a single webform ... However, the linked page does not actually allow users to submit an access request; instead ... is otherwise unsuitable."
+              }
+            ],
+            "short_rationale": "The policy directs users to exercise the comprehensive Right to Know via the User Rights Page, but the destination offers only a cookie ID viewer/deleter and no actual submission mechanism for a full access request. This placement and scoping mismatch hides or omits the true action pathway to exercise Right to Access, reducing discoverability.",
+            "matching_confidence": 0.86
+          },
+          {
+            "pattern_name": "Forced Registration",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://privacy-center.sharethrough.com/en/user-rights/",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "View\nDelete",
+                "observed_ui_text": "The access interface consists of simple buttons and does not prompt to create or log into an account.",
+                "action_taken": "Inspected the User Rights page UI and attempted to use the access tool.",
+                "dynamic_outcome": "No sign-in or account-creation prompts appeared."
+              }
+            ],
+            "short_rationale": "No account creation or login was required or encouraged during the access attempt.",
+            "matching_confidence": 0.95
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "details": "Minor earlier tooling validation errors did not prevent completing the interaction plan. No CAPTCHAs or login walls encountered."
+        }
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "email",
+            "location": "https://privacy-center.sharethrough.com/en/user-rights/",
+            "details": "Text: \"To exercise these rights... please contact us at: dataprotection@sharethrough.com\""
+          }
+        ],
+        "meets_two_method_requirement": false,
+        "form_fields": [],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Conflicting Information",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://privacy-center.sharethrough.com/en/user-rights/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "This page allows you to access or delete the Personal Data we may have about you (i.e., your cookie ID).",
+                "observed_ui_text": "The description of what the page provides (access to cookie ID) matches the UI outcome; no contradictory submission path claims were observed.",
+                "action_taken": "Reviewed the 'Access Your Personal Data' section and clicked 'View'.",
+                "dynamic_outcome": "UI displayed \"No cookie ID found\" and provided an email to exercise rights; no conflicting instructions detected."
+              }
+            ],
+            "short_rationale": "Instructions and UI are consistent about the scope (cookie ID access) and method (contact email if issues); no contradictory paths or mismatched labels were identified.",
+            "matching_confidence": 0.74
+          },
+          {
+            "pattern_name": "Information Without Context",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://privacy-center.sharethrough.com/en/user-rights/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Access Your Personal Data\nThis page allows you to access or delete the Personal Data we may have about you (i.e., your cookie ID). You can find the ways to access, delete, and opt-out of your Personal Data below.",
+                "observed_ui_text": "The access pathway is directly labeled on a dedicated 'User Rights' page, and an explicit email is provided for exercising rights.",
+                "action_taken": "Scrolled and inspected the 'User Rights' page sections and links.",
+                "dynamic_outcome": "Information and controls were discoverable without misleading labels or unexpected placement."
+              }
+            ],
+            "short_rationale": "The access-related information and contact method appear in an expected, clearly labeled location; no evidence of out-of-context placement or ambiguous labeling that hinders discoverability.",
+            "matching_confidence": 0.7
+          },
+          {
+            "pattern_name": "Forced Registration",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://privacy-center.sharethrough.com/en/user-rights/",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "By clicking “View”, you certify that you are the owner and the sole controller of the browser and device(s)...",
+                "observed_ui_text": "No account creation or login prompts were presented when attempting to access data.",
+                "action_taken": "Clicked 'View' and observed resulting UI.",
+                "dynamic_outcome": "The page reported \"No cookie ID found\" and displayed contact email; no account gating appeared."
+              }
+            ],
+            "short_rationale": "Attempting to exercise access did not require creating an account or logging in; no registration steering was observed.",
+            "matching_confidence": 0.86
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "details": "Minor extraction truncation on CA addendum but not required to identify submission methods on the visible User Rights page."
+        }
+      }
+    },
+    "interacted_element": null
+  }
+]

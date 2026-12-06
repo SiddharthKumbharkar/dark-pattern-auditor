@@ -1,0 +1,28 @@
+None
+None
+None
+None
+None
+None
+None
+None
+None
+None
+1 validation error for AgentOutput
+  Invalid JSON: EOF while parsing a value at line 1 column 0 [type=json_invalid, input_value='', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid
+None
+None
+None
+None
+Failed to click element <a index=2069>. The element may not be interactable or visible. If the page changed after navigation/interaction, the index [2069] may be stale. Get fresh browser state before retrying.
+JavaScript Execution Failed:
+JavaScript execution error: Uncaught
+
+Validated Code (after quote fixing):
+(function(){try{const out={fields:[],options:{},buttons:[]}; const root=document.body; // collect inputs/selects/textareas
+ const getLabel=(el)=>{let label=null; if(el.id){const l=document.querySelector('label[for="'+el.id+'"]'); if(l){label=l.innerText.trim();}} if(!label){const p=el.closest('label'); if(p){label=p.innerText.trim();}} if(!label){let n=el.previousElementSibling; if(n && (n.tagName==='LABEL' || n.getAttribute('role')==='label' || n.matches('[class*="label" i]'))){label=n.innerTex...
+
+None
+None
+None

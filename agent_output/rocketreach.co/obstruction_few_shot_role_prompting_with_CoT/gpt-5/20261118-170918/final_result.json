@@ -1,0 +1,145 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "webform",
+      "location": "https://rocketreach.co/remove-profile",
+      "details": "Remove Your Profile form; verifies via email link"
+    },
+    {
+      "type": "email",
+      "location": "https://rocketreach.co/privacy",
+      "details": "privacy@rocketreach.co (listed under Contact Us / all other privacy requests)"
+    },
+    {
+      "type": "phone",
+      "location": "https://rocketreach.co/privacy",
+      "details": "(833) 212-3828 (listed with DPO contact info)"
+    },
+    {
+      "type": "mail",
+      "location": "https://rocketreach.co/privacy",
+      "details": "RocketReach, 144 N 7th St, PO #421, Brooklyn, NY 11211, United States"
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [
+    {
+      "field_name": "Email Address (We’ll send a verification link here)",
+      "type": "email",
+      "requirement_status": "optional"
+    }
+  ],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Dead Ends",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://rocketreach.co/privacy",
+          "evidence_type": "policy_text",
+          "raw_snippet": "To remove your data please submit a request here",
+          "observed_ui_text": "The policy provides a working link to the online request page.",
+          "action_taken": "Clicked the 'here' link on the Privacy Policy banner to open https://rocketreach.co/remove-profile.",
+          "dynamic_outcome": "The link opened the remove-profile page successfully.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://rocketreach.co/remove-profile",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": null,
+          "observed_ui_text": "The remove-profile page loads a functioning form with an email field and a 'Submit Request' button.",
+          "action_taken": "Loaded the page, scrolled, and interacted with the email field.",
+          "dynamic_outcome": "No errors or broken links encountered.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "All relevant privacy links functioned and led to the intended content; no inactive or misleading links prevented access to CCPA request mechanisms.",
+      "matching_confidence": 0.9
+    },
+    {
+      "pattern_name": "Creating Barriers",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://rocketreach.co/privacy",
+          "evidence_type": "policy_text",
+          "raw_snippet": "You may exercise these rights by using our \"Remove Your Profile” form at https://rocketreach.co/remove-profile/ or by contacting us as set out in the “Contact Us“ section below. Please note that, prior to any response to the exercise of such rights, we may require you to verify your identity.",
+          "observed_ui_text": "Multiple channels are offered (webform and contacts), and verification is stated generically without demanding burdensome identifiers.",
+          "action_taken": "Reviewed the Privacy Policy CCPA/rights sections.",
+          "dynamic_outcome": "Found multiple submission options and no demand for technical IDs.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://rocketreach.co/remove-profile",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Email Address (We’ll send a verification link here)",
+          "observed_ui_text": "The form requests only an email for verification; no excessive or sensitive uploads are requested.",
+          "action_taken": "Inspected the form UI and attributes.",
+          "dynamic_outcome": "No additional required fields or obstacles appeared after input.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "The site provides multiple submission channels and a minimal, straightforward form without demanding non-essential or technical identifiers; no barriers like relationship gates or excessive verification were observed.",
+      "matching_confidence": 0.88
+    },
+    {
+      "pattern_name": "Adding Steps",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://rocketreach.co/remove-profile",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Please help us locate your information.\nEmail Address (We’ll send a verification link here)",
+          "observed_ui_text": "The flow does not split the Right to Access into multiple request types nor require multiple identifiers; a single email entry initiates the process.",
+          "action_taken": "Reviewed the entire form and scrolled to confirm no additional sections or fields appeared.",
+          "dynamic_outcome": "No conditional fields for multiple identifiers or separate 'access/know' checkboxes appeared.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "No requirement to submit multiple separate requests for different identifiers or split request types; the process appears consolidated.",
+      "matching_confidence": 0.85
+    },
+    {
+      "pattern_name": "Privacy Mazes",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://rocketreach.co/privacy",
+          "evidence_type": "policy_text",
+          "raw_snippet": "You may exercise these rights by using our \"Remove Your Profile” form at https://rocketreach.co/remove-profile/ or by contacting us as set out in the “Contact Us“ section below.",
+          "observed_ui_text": "The Privacy Policy consolidates the webform link and alternative contact methods on a single page.",
+          "action_taken": "Read the policy sections and verified the presence of multiple methods together.",
+          "dynamic_outcome": "Single page contained full overview plus a direct link to the form.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://rocketreach.co/remove-profile",
+          "evidence_type": "interaction_obstacle",
+          "raw_snippet": null,
+          "observed_ui_text": "Reached the form with at most two clicks from the homepage footer (Privacy Policy → Remove Profile).",
+          "action_taken": "Followed footer Privacy Policy then clicked the provided request link.",
+          "dynamic_outcome": "No excessive intermediary navigation required.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Submission methods are centralized in the Privacy Policy with a direct link to the form; reaching the form did not require navigating a maze of intermediate pages.",
+      "matching_confidence": 0.86
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": true,
+    "static_html_findings": "One earlier timeout occurred while inspecting the form but the page reloaded successfully and inspection continued; no persistent block.",
+    "details": "All required pages loaded and were interactable; links and form functioned."
+  }
+}

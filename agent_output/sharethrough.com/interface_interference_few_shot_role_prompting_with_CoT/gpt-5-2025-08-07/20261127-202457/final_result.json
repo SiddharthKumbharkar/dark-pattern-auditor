@@ -1,0 +1,131 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "webform",
+      "location": "https://privacy-center.sharethrough.com/en/user-rights/",
+      "details": "On-page tool with 'View' to access cookie ID and 'Delete' to delete it; dynamic message displayed (e.g., 'No cookie ID found')."
+    },
+    {
+      "type": "email",
+      "location": "https://privacy-center.sharethrough.com/en/user-rights/",
+      "details": "\"dataprotection@sharethrough.com\" (mailto link) listed under Exercising Your Rights for questions/technical issues and to exercise rights."
+    },
+    {
+      "type": "other",
+      "location": "https://privacy-center.sharethrough.com/en/consumer-privacy-notice/",
+      "details": "Policy states: \"In addition to the above, you may exercise any of the above rights by contacting us through any of the methods listed under Contact Information below.\" (indicates contact methods may be used to exercise rights)."
+    },
+    {
+      "type": "mail",
+      "location": "https://privacy-center.sharethrough.com/en/consumer-privacy-notice/",
+      "details": "\"Sharethrough 5455 Gaspe Avenue, Suite 730 Montréal, Quebec, Canada H2T 3B3 Attn: Legal Department\" listed under Contact Information."
+    },
+    {
+      "type": "email",
+      "location": "https://privacy-center.sharethrough.com/en/consumer-privacy-notice/",
+      "details": "\"Email: dataprotection@sharethrough.com\" listed under Contact Information."
+    },
+    {
+      "type": "phone",
+      "location": "https://privacy-center.sharethrough.com/en/consumer-privacy-notice/",
+      "details": "\"+1 (613) 783-9600\" appears within the Quebec Privacy Officer contact block; policy indicates rights may be exercised via Contact Information methods."
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Hidden Information",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://privacy-center.sharethrough.com/en/consumer-privacy-notice/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "1. Access. You can review and access your Personal Data by visiting Sharethrough’s User Rights Page.",
+          "observed_ui_text": "Rights instruction is explicit and includes a clearly visible hyperlink to the User Rights Page.",
+          "action_taken": "Reviewed Section 11 'Your Rights' and verified the presence and styling of the link.",
+          "dynamic_outcome": "Clickable link navigates to the User Rights page where the tool is available.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://privacy-center.sharethrough.com/en/user-rights/",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "To exercise these rights, if you have any questions, or if you experience technical difficulties, please contact us at: dataprotection@sharethrough.com",
+          "observed_ui_text": "The email address appears as a standard mailto link with normal hyperlink styling and is not hidden behind collapsibles.",
+          "action_taken": "Scrolled the User Rights page and inspected the 'Exercising Your Rights' section.",
+          "dynamic_outcome": "Link is visible by default; no extra interactions required to reveal it.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Instructions and links to exercise access rights are clearly presented with standard hyperlink affordances and not hidden behind collapsible elements or ambiguous cross-references.",
+      "matching_confidence": 0.86
+    },
+    {
+      "pattern_name": "Visual Prominence",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://privacy-center.sharethrough.com/en/user-rights/",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Exercising Your Rights\n\nAccess Your Personal Data\n\nThis page allows you to access or delete the Personal Data we may have about you (i.e., your cookie ID).",
+          "observed_ui_text": "The page uses a clean layout with simple headings and buttons ('View'/'Delete'); no floating widgets or overpowering CTAs that compete with the access mechanism.",
+          "action_taken": "Reviewed the full viewport and scrolled the User Rights page to observe persistent overlays or distracting elements.",
+          "dynamic_outcome": "No overlays or visually dominant distractions observed; access tool remains primary focus.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://privacy-center.sharethrough.com/en/consumer-privacy-notice/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "11. Your Rights",
+          "observed_ui_text": "Policy content is standard text without popups or UI elements competing with access instructions.",
+          "action_taken": "Read the 'Your Rights' section and scanned layout for distracting elements.",
+          "dynamic_outcome": "No interfering widgets were present during review.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "No UI elements were observed that visually distract from or overshadow the access mechanism; the access pathway is prominent and straightforward.",
+      "matching_confidence": 0.85
+    },
+    {
+      "pattern_name": "Feedforward Ambiguity",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://privacy-center.sharethrough.com/en/user-rights/",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "This page allows you to access or delete the Personal Data we may have about you (i.e., your cookie ID).",
+          "observed_ui_text": "The page explicitly scopes 'Access Your Personal Data' to cookie ID, setting clear expectations about the outcome of clicking 'View'.",
+          "action_taken": "Reviewed explanatory text above the 'View' control to determine expected outcome.",
+          "dynamic_outcome": "Clicking 'View' results in a dynamic message area stating the cookie ID status (e.g., 'No cookie ID found'), consistent with the explained scope.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://privacy-center.sharethrough.com/en/user-rights/",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Please note, the tool will not work if you have ad blocking technology enabled. Please also note, this request only applies to the browser and/or device to which you are currently connected.",
+          "observed_ui_text": "Qualifiers explain conditions affecting results, reducing ambiguity about what 'View' will return.",
+          "action_taken": "Read the qualifiers below the 'View' control.",
+          "dynamic_outcome": "The dynamic area displayed 'No cookie ID found', which aligns with qualifiers if cookies are unavailable.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Labels and supporting text clarify that access is limited to cookie ID for the current browser/device and may not work with ad blockers; observed behavior matched the stated outcomes, avoiding misleading or contradictory flows.",
+      "matching_confidence": 0.84
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": null,
+    "static_html_findings": null,
+    "details": null
+  }
+}

@@ -1,0 +1,15 @@
+navigate
+wait
+scroll
+click
+click
+click
+click
+click
+switch
+input
+click
+input
+wait
+click
+done

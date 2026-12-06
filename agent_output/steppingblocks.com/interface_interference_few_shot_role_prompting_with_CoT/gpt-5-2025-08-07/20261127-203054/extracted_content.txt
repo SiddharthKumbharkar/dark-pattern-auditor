@@ -1,0 +1,125 @@
+🔗 Navigated to https://www.steppingblocks.com
+🔍 Scrolled down 3.8 pages
+Requested screenshot for next observation
+Clicked a role=menuitem "Privacy Policy"
+Clicked a "click here"
+Waited for 5 seconds
+Requested screenshot for next observation
+Switched to tab #E979
+Waited for 3 seconds
+Requested screenshot for next observation
+🔍 Scrolled down 1.5 pages
+Requested screenshot for next observation
+Clicked a "personal information request f..."
+Waited for 5 seconds
+Requested screenshot for next observation
+Switched to tab #08F3
+Waited for 3 seconds
+Requested screenshot for next observation
+Switched to tab #E979
+Waited for 2 seconds
+Requested screenshot for next observation
+Switched to tab #08F3
+Requested screenshot for next observation
+Switched to tab #E979
+Waited for 2 seconds
+<url>
+https://www.steppingblocks.com/privacy-ccpa
+</url>
+<query>
+Return all paragraphs or list items that mention request, submit, rights, CCPA, California, email, phone, form, 'personal information request form', 'Privacy Form', or instructions for exercising rights. Include the exact visible text around these mentions.
+</query>
+<result>
+California and Other Applicable State Laws
+
+This section provides additional information for residents of certain states regarding their privacy rights under the consumer privacy laws enacted in those states that grant their residents certain rights and require additional disclosures (“State Laws”). If you are a resident of one of these states, this section applies to you.
+
+2. We may collect information from you from various sources, including you and our service providers.  
+   1. Directly from you when you access or use our services, request to receive information about our services, contact our sales team or customer support, attend one of our marketing events or webinars.
+
+3. We may collect your personal information for business purposes.
+   8. To respond to law enforcement, governmental, or other legal requests and as required by applicable law.
+
+4. We may disclose your personal information for our business purposes if you are a customer or end user.
+   4. To respond to law enforcement, governmental, or other legal requests and as required by applicable law.
+
+3. Depending on where you reside, you may have rights regarding your personal information.
+
+3.1. Right to Notice. The right to notice about our collection, use, disclosure, sale, or sharing of information about you.
+
+3.2. Right to Know. The right to know if Steppingblocks possesses your personal information; and the right to know your personal information, including the specific pieces of personal information that we have about you and information about any automated decision-making, including profiling, about you made by steppingblocks.com. You may use this [personal information request form](/personal-information-inquiry) to request access to your personal information. Connecticut, Minnesota, and Oregon residents may request a list of the specific third parties to whom we have disclosed their personal data.
+
+3.3. Right to Correct. The right to request that we correct your personal information. You may use this [personal information request form](/personal-information-inquiry) to request correction of your personal information.
+
+3.4. Right to Restrict Use and Processing. You can request that we restrict the processing of your personal information. You may use this [personal information request form](/personal-information-inquiry) to request restrictions on your profile processing.
+
+3.5. Right to Delete. The right to request that we delete the personal information we have collected about you. You may use this [personal information request form](/personal-information-inquiry) to request the deletion of your personal information. In certain circumstances, laws may require that we retain personal information.
+
+3.6. Right to opt-out of sale/sharing/targeted advertising. You can opt out of the “sale,” “share,” or use of your personal information for targeted advertising. You may do so by using this [personal information request form](/personal-information-inquiry). In certain states, you may opt out of profiling in furtherance of decisions that produce legal or similarly significant effects and solely automated decisions. We honor universal opt-out preference signals, such as Global Privacy Control, where required by law.
+
+3.7. Limit the use of personal information and use of sensitive personal information. If you live in California, the right to ask us to limit our use of your personal and sensitive personal information. You may do so by using this [personal information request form](/personal-information-inquiry).
+
+3.8. Right to Data Portability. The right to obtain a copy of your personal information and profiling information that you may also request be transmitted to another entity. You may request information using this [personal information request form.](/personal-information-inquiry)
+
+3.9. Non-Discrimination. You have the right not to receive discriminatory treatment for the exercise of your privacy rights under applicable law.
+
+3.10. Appeals. You have the right to request an appeal to Steppingblocks’ decision regarding your above rights by emailing [privacy@steppingblocks.com](mailto:privacy@steppingblocks.com). We will respond to appeals within 45 days of receipt. If you have concerns about the result of an appeal, you may contact the attorney general in the state where you reside.
+
+3.11. Non-retaliation. The right to be free from retaliation for exercising any of these rights.
+
+If you wish to exercise any of these privacy rights, please submit a request via the [Privacy Form](/personal-information-inquiry) or via email at [privacy@steppingblocks.com](mailto:privacy@steppingblocks.com). We respond to verifiable consumer privacy requests within 45 days, with one possible 45-day extension where reasonably necessary and with notice.  
+In order to protect your personal information from unauthorized access or deletion, we may require you to verify your identity before we can process a privacy request related to your personal information. If we cannot verify your identity, we may be unable to comply with your request to provide, correct, or delete your personal information.
+
+1. You may have the right to designate an authorized agent to act on your behalf.  
+   1. You may have the right to designate an authorized agent to make a request on your behalf. We must receive a signed letter from you that describes you, your designated authorized agent, and the purpose of the designation. Your designated agent may then use the access, correction, deletion, and opt-out links described above to make a request on your behalf. In addition, we must still be able to verify your identity before you may access, correct, or delete your personal information.
+
+2. Disputes Regarding Our Privacy Practices  
+   1. If you have a dispute relating to our privacy practices, please email us at [privacy@steppingblocks.com](mailto:privacy@steppingblocks.com).
+
+5. [CCPA Rights Request Metrics](/privacy-ccpa-0)
+
+6. You may contact us.  
+   1. If you have any questions or concerns about this policy or your rights, you may contact us by emailing us at [privacy@steppingblocks.com](mailto:privacy@steppingblocks.com) or at the mailing address Steppingblocks, Inc. 3423 Piedmont Road NE, Suite R17, Atlanta, Georgia 30305.
+</result>
+Switched to tab #08F3
+Waited for 2 seconds
+<url>
+https://www.steppingblocks.com/personal-information-inquiry
+</url>
+<query>
+Return all visible form field labels, placeholders, helper text, and any asterisk or '(required)' indicators on https://www.steppingblocks.com/personal-information-inquiry. For each field, provide: label text as shown, input type (text/email/checkbox/select/textarea/date/phone/file), whether an asterisk or required note is visible, and the button text at the bottom. Include any reCAPTCHA mention.
+</query>
+<result>
+- General helper text: In order to complete this process, we are required to verify your request. Please provide your name and email for verification. Additional instructions will be emailed to you. Are you an Authorized Agent? Complete this form instead.
+
+- Field: First name*
+  - Input type: text
+  - Placeholder: none visible
+  - Helper text: none
+  - Required indicator visible: yes (asterisk)
+
+- Field: Last name*
+  - Input type: text
+  - Placeholder: none visible
+  - Helper text: none
+  - Required indicator visible: yes (asterisk)
+
+- Field: Email*
+  - Input type: email
+  - Placeholder: none visible
+  - Helper text: none
+  - Required indicator visible: yes (asterisk)
+
+- Field: I hereby certify that the information provided on this form is correct to the best of my knowledge and that I am the person to whom it relates. I certify that this request is not being made through an agent or bot on behalf of the data subject.*
+  - Input type: checkbox
+  - Placeholder: n/a
+  - Helper text: none
+  - Required indicator visible: yes (asterisk)
+
+- reCAPTCHA mention:
+  - Recaptcha requires verification.
+  - protected by reCAPTCHA
+
+- Button text at the bottom: not shown in the provided content.
+</result>
+{"observed_submission_methods": [{"type": "webform", "location": "https://www.steppingblocks.com/personal-information-inquiry", "details": "Links from the CCPA page labeled 'personal information request form' open this Data Privacy Request webform."}, {"type": "email", "location": "https://www.steppingblocks.com/privacy-ccpa", "details": "Email address displayed: privacy@steppingblocks.com"}], "meets_two_method_requirement": true, "form_fields": [{"field_name": "First name", "type": "text", "requirement_status": "required"}, {"field_name": "Last name", "type": "text", "requirement_status": "required"}, {"field_name": "Email", "type": "email", "requirement_status": "required"}, {"field_name": "Certification: 'I hereby certify that the information provided on this form is correct to the best of my knowledge and that I am the person to whom it relates. I certify that this request is not being made through an agent or bot on behalf of the data subject.'", "type": "checkbox", "requirement_status": "unsure"}], "dark_patterns_detected": [{"pattern_name": "Hidden Information", "status": "not found", "evidence": [{"page_url": "https://www.steppingblocks.com/privacy-ccpa", "evidence_type": "policy_text", "raw_snippet": "personal information request form", "observed_ui_text": "Multiple inline links labeled 'personal information request form' are plainly visible within the CCPA page body and are clickable to open the webform.", "action_taken": "Scrolled the CCPA page and clicked the visible 'personal information request form' link.", "dynamic_outcome": "The link opened the webform in a new tab.", "timing_notes": null, "example_name": null}, {"page_url": "https://www.steppingblocks.com/privacy-ccpa", "evidence_type": "policy_text", "raw_snippet": "privacy@steppingblocks.com", "observed_ui_text": "The email address for privacy requests is displayed directly on the page body text.", "action_taken": "Reviewed the CCPA page text around submission instructions.", "dynamic_outcome": "Email method was clearly disclosed without requiring expansion or special interactions.", "timing_notes": null, "example_name": null}], "short_rationale": "Submission methods (webform link and email) were directly visible and actionable; no evidence of hiding links behind non-clickable references, collapses, or low-visibility disguises.", "matching_confidence": 0.84}, {"pattern_name": "Visual Prominence", "status": "not found", "evidence": [{"page_url": "https://www.steppingblocks.com/personal-information-inquiry", "evidence_type": "ui_behavior", "raw_snippet": "Data Privacy Request ... First name ... Last name ... Email ... protected by reCAPTCHA", "observed_ui_text": "The page presents a simple vertical form with no floating promotional overlays or visually dominant distractions competing with the request task.", "action_taken": "Viewed the entire form and surrounding UI and scrolled within the page viewport.", "dynamic_outcome": "No overlapping or persistent promotional widgets appeared; the reCAPTCHA remained in the form area and did not cover submission elements.", "timing_notes": null, "example_name": null}], "short_rationale": "No elements were observed that competed for attention or obscured the rights-request flow; the interface focuses on the form without distracting overlays.", "matching_confidence": 0.82}, {"pattern_name": "Feedforward Ambiguity", "status": "not found", "evidence": [{"page_url": "https://www.steppingblocks.com/privacy-ccpa", "evidence_type": "policy_text", "raw_snippet": "personal information request form", "observed_ui_text": "The CCPA page instructs users to use the 'personal information request form' and clicking it leads to a 'Data Privacy Request' form as expected.", "action_taken": "Clicked the 'personal information request form' link.", "dynamic_outcome": "Opened a general Data Privacy Request form without contradictory 'opt-out only' framing.", "timing_notes": null, "example_name": null}, {"page_url": "https://www.steppingblocks.com/personal-information-inquiry", "evidence_type": "ui_behavior", "raw_snippet": "In order to complete this process, we are required to verify your request. Please provide your name and email for verification. Additional instructions will be emailed to you.", "observed_ui_text": "The helper text sets the expectation that further steps will follow via email; no misleading labels or contradictory titles were observed.", "action_taken": "Reviewed helper text and overall form framing and compared with source link context.", "dynamic_outcome": "Form behavior matched the described process (collecting info for verification and sending further instructions).", "timing_notes": null, "example_name": null}], "short_rationale": "The navigation and labels matched outcomes (CCPA page to a general data privacy request form), with no contradictory titling or misleading promises regarding request type.", "matching_confidence": 0.78}], "verification_issue": {"blocked": false, "block_category": "no_blocking", "blocker_message": null, "blocked_stage": null, "static_html_checked": true, "static_html_findings": "Used page text extraction on /privacy-ccpa and /personal-information-inquiry to confirm submission methods and form fields.", "details": "reCAPTCHA was visible on the form but did not block observation since submission was not attempted."}}

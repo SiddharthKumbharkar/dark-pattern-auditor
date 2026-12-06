@@ -1,0 +1,19 @@
+None
+None
+1 validation error for AgentOutput
+  Invalid JSON: EOF while parsing a value at line 1 column 0 [type=json_invalid, input_value='', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid
+None
+None
+None
+None
+None
+None
+None
+None
+Failed to click element <a index=2287>. The element may not be interactable or visible. If the page changed after navigation/interaction, the index [2287] may be stale. Get fresh browser state before retrying.
+Failed to click element <a index=2287>. The element may not be interactable or visible. If the page changed after navigation/interaction, the index [2287] may be stale. Get fresh browser state before retrying.
+None
+None
+None
+None

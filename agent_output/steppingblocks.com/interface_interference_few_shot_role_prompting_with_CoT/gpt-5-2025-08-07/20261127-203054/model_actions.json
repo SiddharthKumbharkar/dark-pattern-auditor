@@ -1,0 +1,545 @@
+[
+  {
+    "navigate": {
+      "url": "https://www.steppingblocks.com",
+      "new_tab": false
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 3.8
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1956
+    },
+    "interacted_element": "DOMInteractedElement(node_id=2544, backend_node_id=1956, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://www.steppingblocks.com/privacy-policy', 'role': 'menuitem', 'target': '_self'}, bounds=DOMRect(x=930.46875, y=937.25, width=156.765625, height=24.0), x_path='html/body/div[3]/div/div/div/div/div/div/div/div/div[1]/div/div/div/div/div[2]/div/div/div[2]/div[2]/div/div/div/span/div/ul/li[4]/a', element_hash=1757400956186086623)"
+  },
+  {
+    "click": {
+      "index": 2559
+    },
+    "interacted_element": "DOMInteractedElement(node_id=301, backend_node_id=2559, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': '/privacy-ccpa', 'rel': 'noopener', 'target': '_blank'}, bounds=DOMRect(x=840.53125, y=756.40625, width=69.578125, height=18.0), x_path='html/body/div[2]/div/div/div/div/div/div/div/div[2]/div/div/div/span/div[1]/p[3]/em/a', element_hash=1593023169003139793)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "E979"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "E979"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 1.5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 646
+    },
+    "interacted_element": "DOMInteractedElement(node_id=2163, backend_node_id=646, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': '/personal-information-inquiry', 'rel': 'noopener', 'target': '_blank'}, bounds=DOMRect(x=691.5, y=1370.40625, width=244.234375, height=18.0), x_path='html/body/div[3]/div/div/div/div/div/div/div/div[2]/div/div/div/span/ol[2]/li[3]/ol/li[2]/a', element_hash=4253364345741010113)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "08F3"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "E979"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "08F3"
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "webform",
+            "location": "https://www.steppingblocks.com/privacy-ccpa (links labeled 'personal information request form' and 'Privacy Form' leading to /personal-information-inquiry)",
+            "details": "Multiple inline links labeled 'personal information request form' for different rights and a 'Privacy Form' link route to the same request webform."
+          },
+          {
+            "type": "email",
+            "location": "https://www.steppingblocks.com/privacy-ccpa",
+            "details": "privacy@steppingblocks.com listed for exercising rights and for appeals."
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [
+          {
+            "field_name": "First name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Last name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Email",
+            "type": "email",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Certification checkbox (e.g., 'I certify that I am the person or authorized')",
+            "type": "checkbox",
+            "requirement_status": "unsure"
+          },
+          {
+            "field_name": "reCAPTCHA",
+            "type": "other",
+            "requirement_status": "unsure"
+          }
+        ],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Hidden Information",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.steppingblocks.com/privacy-ccpa",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Right to Know... You may use this personal information request form to request access to your personal information.",
+                "observed_ui_text": "Inline links labeled 'personal information request form' are clearly visible within the rights section and appear multiple times; a separate 'Privacy Form' link and an email are also plainly listed.",
+                "action_taken": "Scrolled the California Privacy Statement page to the rights section and visually inspected link styling and availability.",
+                "dynamic_outcome": "Links were discoverable and functional; no collapses or hidden anchors required to access them."
+              },
+              {
+                "page_url": "https://www.steppingblocks.com/privacy-ccpa",
+                "evidence_type": "policy_text",
+                "raw_snippet": "If you wish to exercise any of these privacy rights, please submit a request via the Privacy Form or via email at privacy@steppingblocks.com.",
+                "observed_ui_text": "Submission options are stated plainly with a clickable 'Privacy Form' link and a visible email address.",
+                "action_taken": "Reviewed the submission instructions section below the rights list.",
+                "dynamic_outcome": "Submission channels were clearly presented without hidden or disguised controls."
+              }
+            ],
+            "short_rationale": "Rights exercise links and instructions were clearly visible and accessible without disguising interactive elements or hiding content behind expandable sections.",
+            "matching_confidence": 0.82
+          },
+          {
+            "pattern_name": "Visual Prominence",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.steppingblocks.com/privacy-ccpa",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "No floating overlays or dominant promotional widgets overlapped or competed with the privacy rights content or form links during scrolling.",
+                "action_taken": "Scrolled and reviewed the rights and submission sections for overlays or distracting CTAs.",
+                "dynamic_outcome": "No persistent or overlapping UI elements interfered with discovering or using the access pathway."
+              },
+              {
+                "page_url": "https://www.steppingblocks.com/personal-information-inquiry",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "The form layout is simple with standard fields and a submit button; no larger competing CTAs (e.g., account creation) overshadow the request flow.",
+                "action_taken": "Opened the webform and inspected layout for competing CTAs.",
+                "dynamic_outcome": "User attention is not diverted from completing the request form."
+              }
+            ],
+            "short_rationale": "No visually dominant or overlapping elements competed with the privacy request pathway on the rights page or the form.",
+            "matching_confidence": 0.78
+          },
+          {
+            "pattern_name": "Feedforward Ambiguity",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.steppingblocks.com/privacy-ccpa",
+                "evidence_type": "policy_text",
+                "raw_snippet": "You may use this personal information request form to request access to your personal information.",
+                "observed_ui_text": "The text and link labeling align with the expected outcome of initiating a rights request, including Right to Know.",
+                "action_taken": "Clicked the 'personal information request form' link to verify destination.",
+                "dynamic_outcome": "Destination opened a general Personal Info request form; no contradictory 'opt-out' framing observed."
+              }
+            ],
+            "short_rationale": "Labels and destinations were consistent; the form did not present contradictory titles or misleading flows relative to an access request.",
+            "matching_confidence": 0.72
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking"
+        }
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "08F3"
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "webform",
+            "location": "https://www.steppingblocks.com/privacy-ccpa (links labeled 'personal information request form' and 'Privacy Form' leading to /personal-information-inquiry)",
+            "details": "Multiple inline links labeled 'personal information request form' for different rights and a 'Privacy Form' link route to the same request webform."
+          },
+          {
+            "type": "email",
+            "location": "https://www.steppingblocks.com/privacy-ccpa",
+            "details": "privacy@steppingblocks.com listed for exercising rights and for appeals."
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [
+          {
+            "field_name": "First name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Last name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Email",
+            "type": "email",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Certification checkbox (e.g., 'I certify that I am the person or authorized')",
+            "type": "checkbox",
+            "requirement_status": "unsure"
+          },
+          {
+            "field_name": "reCAPTCHA",
+            "type": "other",
+            "requirement_status": "unsure"
+          }
+        ],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Hidden Information",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.steppingblocks.com/privacy-ccpa",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Right to Know... You may use this personal information request form to request access to your personal information.",
+                "observed_ui_text": "Inline links labeled 'personal information request form' are clearly visible within the rights section and appear multiple times; a separate 'Privacy Form' link and an email are also plainly listed.",
+                "action_taken": "Scrolled the California Privacy Statement page to the rights section and visually inspected link styling and availability.",
+                "dynamic_outcome": "Links were discoverable and functional; no collapses or hidden anchors required to access them."
+              },
+              {
+                "page_url": "https://www.steppingblocks.com/privacy-ccpa",
+                "evidence_type": "policy_text",
+                "raw_snippet": "If you wish to exercise any of these privacy rights, please submit a request via the Privacy Form or via email at privacy@steppingblocks.com.",
+                "observed_ui_text": "Submission options are stated plainly with a clickable 'Privacy Form' link and a visible email address.",
+                "action_taken": "Reviewed the submission instructions section below the rights list.",
+                "dynamic_outcome": "Submission channels were clearly presented without hidden or disguised controls."
+              }
+            ],
+            "short_rationale": "Rights exercise links and instructions were clearly visible and accessible without disguising interactive elements or hiding content behind expandable sections.",
+            "matching_confidence": 0.82
+          },
+          {
+            "pattern_name": "Visual Prominence",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.steppingblocks.com/privacy-ccpa",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "No floating overlays or dominant promotional widgets overlapped or competed with the privacy rights content or form links during scrolling.",
+                "action_taken": "Scrolled and reviewed the rights and submission sections for overlays or distracting CTAs.",
+                "dynamic_outcome": "No persistent or overlapping UI elements interfered with discovering or using the access pathway."
+              },
+              {
+                "page_url": "https://www.steppingblocks.com/personal-information-inquiry",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "The form layout is simple with standard fields and a submit button; no larger competing CTAs (e.g., account creation) overshadow the request flow.",
+                "action_taken": "Opened the webform and inspected layout for competing CTAs.",
+                "dynamic_outcome": "User attention is not diverted from completing the request form."
+              }
+            ],
+            "short_rationale": "No visually dominant or overlapping elements competed with the privacy request pathway on the rights page or the form.",
+            "matching_confidence": 0.78
+          },
+          {
+            "pattern_name": "Feedforward Ambiguity",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.steppingblocks.com/privacy-ccpa",
+                "evidence_type": "policy_text",
+                "raw_snippet": "You may use this personal information request form to request access to your personal information.",
+                "observed_ui_text": "The text and link labeling align with the expected outcome of initiating a rights request, including Right to Know.",
+                "action_taken": "Clicked the 'personal information request form' link to verify destination.",
+                "dynamic_outcome": "Destination opened a general Personal Info request form; no contradictory 'opt-out' framing observed."
+              }
+            ],
+            "short_rationale": "Labels and destinations were consistent; the form did not present contradictory titles or misleading flows relative to an access request.",
+            "matching_confidence": 0.72
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking"
+        }
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "E979"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Return all paragraphs or list items that mention request, submit, rights, CCPA, California, email, phone, form, 'personal information request form', 'Privacy Form', or instructions for exercising rights. Include the exact visible text around these mentions.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "08F3"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Return all visible form field labels, placeholders, helper text, and any asterisk or '(required)' indicators on https://www.steppingblocks.com/personal-information-inquiry. For each field, provide: label text as shown, input type (text/email/checkbox/select/textarea/date/phone/file), whether an asterisk or required note is visible, and the button text at the bottom. Include any reCAPTCHA mention.",
+        "extract_links": false,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "webform",
+            "location": "https://www.steppingblocks.com/personal-information-inquiry",
+            "details": "Links from the CCPA page labeled 'personal information request form' open this Data Privacy Request webform."
+          },
+          {
+            "type": "email",
+            "location": "https://www.steppingblocks.com/privacy-ccpa",
+            "details": "Email address displayed: privacy@steppingblocks.com"
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [
+          {
+            "field_name": "First name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Last name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Email",
+            "type": "email",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Certification: 'I hereby certify that the information provided on this form is correct to the best of my knowledge and that I am the person to whom it relates. I certify that this request is not being made through an agent or bot on behalf of the data subject.'",
+            "type": "checkbox",
+            "requirement_status": "unsure"
+          }
+        ],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Hidden Information",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.steppingblocks.com/privacy-ccpa",
+                "evidence_type": "policy_text",
+                "raw_snippet": "personal information request form",
+                "observed_ui_text": "Multiple inline links labeled 'personal information request form' are plainly visible within the CCPA page body and are clickable to open the webform.",
+                "action_taken": "Scrolled the CCPA page and clicked the visible 'personal information request form' link.",
+                "dynamic_outcome": "The link opened the webform in a new tab."
+              },
+              {
+                "page_url": "https://www.steppingblocks.com/privacy-ccpa",
+                "evidence_type": "policy_text",
+                "raw_snippet": "privacy@steppingblocks.com",
+                "observed_ui_text": "The email address for privacy requests is displayed directly on the page body text.",
+                "action_taken": "Reviewed the CCPA page text around submission instructions.",
+                "dynamic_outcome": "Email method was clearly disclosed without requiring expansion or special interactions."
+              }
+            ],
+            "short_rationale": "Submission methods (webform link and email) were directly visible and actionable; no evidence of hiding links behind non-clickable references, collapses, or low-visibility disguises.",
+            "matching_confidence": 0.84
+          },
+          {
+            "pattern_name": "Visual Prominence",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.steppingblocks.com/personal-information-inquiry",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "Data Privacy Request ... First name ... Last name ... Email ... protected by reCAPTCHA",
+                "observed_ui_text": "The page presents a simple vertical form with no floating promotional overlays or visually dominant distractions competing with the request task.",
+                "action_taken": "Viewed the entire form and surrounding UI and scrolled within the page viewport.",
+                "dynamic_outcome": "No overlapping or persistent promotional widgets appeared; the reCAPTCHA remained in the form area and did not cover submission elements."
+              }
+            ],
+            "short_rationale": "No elements were observed that competed for attention or obscured the rights-request flow; the interface focuses on the form without distracting overlays.",
+            "matching_confidence": 0.82
+          },
+          {
+            "pattern_name": "Feedforward Ambiguity",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.steppingblocks.com/privacy-ccpa",
+                "evidence_type": "policy_text",
+                "raw_snippet": "personal information request form",
+                "observed_ui_text": "The CCPA page instructs users to use the 'personal information request form' and clicking it leads to a 'Data Privacy Request' form as expected.",
+                "action_taken": "Clicked the 'personal information request form' link.",
+                "dynamic_outcome": "Opened a general Data Privacy Request form without contradictory 'opt-out only' framing."
+              },
+              {
+                "page_url": "https://www.steppingblocks.com/personal-information-inquiry",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "In order to complete this process, we are required to verify your request. Please provide your name and email for verification. Additional instructions will be emailed to you.",
+                "observed_ui_text": "The helper text sets the expectation that further steps will follow via email; no misleading labels or contradictory titles were observed.",
+                "action_taken": "Reviewed helper text and overall form framing and compared with source link context.",
+                "dynamic_outcome": "Form behavior matched the described process (collecting info for verification and sending further instructions)."
+              }
+            ],
+            "short_rationale": "The navigation and labels matched outcomes (CCPA page to a general data privacy request form), with no contradictory titling or misleading promises regarding request type.",
+            "matching_confidence": 0.78
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "static_html_checked": true,
+          "static_html_findings": "Used page text extraction on /privacy-ccpa and /personal-information-inquiry to confirm submission methods and form fields.",
+          "details": "reCAPTCHA was visible on the form but did not block observation since submission was not attempted."
+        }
+      }
+    },
+    "interacted_element": null
+  }
+]

@@ -1,0 +1,223 @@
+[
+  {
+    "navigate": {
+      "url": "https://www.tunnldata.com",
+      "new_tab": false
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 10.0
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 333
+    },
+    "interacted_element": "DOMInteractedElement(node_id=2469, backend_node_id=333, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': '/privacy-policy'}, bounds=DOMRect(x=550.453125, y=976.03125, width=77.25, height=16.0), x_path='html/body/div[2]/footer/div[2]/div/div/div[2]/div/div[2]/p/a[1]', element_hash=4581664442665543771)"
+  },
+  {
+    "click": {
+      "index": 3477
+    },
+    "interacted_element": "DOMInteractedElement(node_id=582, backend_node_id=3477, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': '#Notice-To-California-Residents', 'rel': 'noopener'}, bounds=DOMRect(x=480.5, y=1232.1875, width=230.921875, height=22.0), x_path='html/body/div/main/div/div/div/div/div[2]/div/div/div/div/div/div/span/ol[1]/li[10]/a', element_hash=2047287740991414787)"
+  },
+  {
+    "click": {
+      "index": 3943
+    },
+    "interacted_element": "DOMInteractedElement(node_id=2563, backend_node_id=3943, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://privacy.tunnldata.com/', 'rel': 'noopener', 'target': '_blank'}, bounds=DOMRect(x=1155.765625, y=-299.640625, width=35.234375, height=22.0), x_path='html/body/div[2]/main/div/div/div/div/div[2]/div/div/div/div/div/div/span/p[43]/a[1]', element_hash=2206361437847778328)"
+  },
+  {
+    "click": {
+      "index": 3943
+    },
+    "interacted_element": "DOMInteractedElement(node_id=4277, backend_node_id=3943, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://privacy.tunnldata.com/', 'rel': 'noopener', 'target': '_blank'}, bounds=DOMRect(x=1155.765625, y=529.359375, width=35.234375, height=22.0), x_path='html/body/div[2]/main/div/div/div/div/div[2]/div/div/div/div/div/div/span/p[43]/a[1]', element_hash=2206361437847778328)"
+  },
+  {
+    "switch": {
+      "tab_id": "6342"
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 17
+    },
+    "interacted_element": "DOMInteractedElement(node_id=125, backend_node_id=17, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'class': 'pc-card css-1a15coy', 'data-testid': 'card'}, bounds=DOMRect(x=328.0, y=315.1875, width=304.0, height=178.0), x_path='html/body/div[2]/div[1]/main/div/div[2]/button[1]', element_hash=2029926581355400902)"
+  },
+  {
+    "click": {
+      "index": 17
+    },
+    "interacted_element": "DOMInteractedElement(node_id=289, backend_node_id=17, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'class': 'pc-card css-1a15coy', 'data-testid': 'card'}, bounds=DOMRect(x=328.0, y=315.1875, width=304.0, height=178.0), x_path='html/body/div[2]/div[1]/main/div/div[2]/button[1]', element_hash=2029926581355400902)"
+  },
+  {
+    "input": {
+      "index": 195,
+      "text": "California",
+      "clear": true
+    },
+    "interacted_element": "DOMInteractedElement(node_id=635, backend_node_id=195, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'state', 'placeholder': 'State', 'aria-label': 'State', 'aria-describedby': 'state-error', 'aria-required': 'true', 'class': 'ant-input css-14qdxqb ant-input-outlined fidesui ant-input-css-var', 'type': 'text', 'value': '', 'name': 'state'}, bounds=DOMRect(x=768.5, y=795.4375, width=368.0, height=24.0), x_path='html/body/div[2]/div/div/div/div/div[2]/div/div/div/div/div/div/div/form/div[7]/div/div[2]/div/div/input', element_hash=2978915656646961873)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "webform",
+            "location": "https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k",
+            "details": "Privacy Center access pathway labeled \"Access your data\"; form states \"We will provide you a report of all your personal data.\""
+          },
+          {
+            "type": "phone",
+            "location": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+            "details": "Toll-free phone number 1-866-498-2784 disclosed in the Notice to California Residents for privacy requests."
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [
+          {
+            "field_name": "Email",
+            "type": "email",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "First name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Last name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Address line 1",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Address line 2",
+            "type": "text",
+            "requirement_status": "optional"
+          },
+          {
+            "field_name": "City",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "State",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Zip code",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Phone number (ex: +11234567890)",
+            "type": "phone",
+            "requirement_status": "optional"
+          }
+        ],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Dead Ends",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://privacy.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+                "evidence_type": "interaction_obstacle",
+                "raw_snippet": "You may submit a request through our interactive webform here or by calling 1-866-498-2784.",
+                "observed_ui_text": "The policy presents a functioning webform link and a phone method; the webform ultimately opened in a separate privacy-request tab.",
+                "action_taken": "Followed the visible Privacy Policy California-resident instructions and activated the visible interactive webform link, then switched to the resulting privacy request tab.",
+                "dynamic_outcome": "The Privacy Center and access form loaded successfully; no 404, unrelated redirect, or missing submission mechanism was observed.",
+                "timing_notes": "The first activation did not visibly change the original tab, but a separate privacy-request tab was available and successfully opened."
+              }
+            ],
+            "short_rationale": "The stated Right of Access submission pathway was reachable and functional. The temporary lack of visible change in the original tab was resolved by switching to the separate privacy-request tab, so it does not establish a dead end.",
+            "matching_confidence": 0.9
+          },
+          {
+            "pattern_name": "Creating Barriers",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "We will provide you a report of all your personal data. Email First name Last name Address line 1 Address line 2 City State Zip code Phone number (ex: +11234567890) Continue",
+                "observed_ui_text": "The form contains ordinary identity and contact fields. Required fields are visibly marked with asterisks; Address line 2 and Phone number are optional. No government ID, cookie ID, MAID, file upload, rigid relationship selector, or app-installation instruction was observed.",
+                "action_taken": "Opened Access your data, entered California in State, waited five seconds, and inspected all visible fields and the surrounding form UI without submitting.",
+                "dynamic_outcome": "The form remained a straightforward contact-and-address form; no disproportionate verification demand or conditional technical-identifer field appeared.",
+                "timing_notes": "Five-second wait after entering California produced no additional fields."
+              }
+            ],
+            "short_rationale": "Although the form requires several standard identity and mailing-address fields, the taxonomy excludes ordinary name, email, phone, and postal-address fields unless they clearly exceed what is necessary. No qualifying relationship gate, excessive identity-verification burden, technical-identifier burden, forced upload, app-installation requirement, or manual data lookup was observed.",
+            "matching_confidence": 0.85
+          },
+          {
+            "pattern_name": "Adding Steps",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "We will provide you a report of all your personal data.",
+                "observed_ui_text": "The access entry point describes one report of all personal data and does not visibly split the right into separate access-versus-know checkboxes, identifier-specific forms, browser-specific submissions, or multiple database mechanisms.",
+                "action_taken": "Opened the Access your data pathway and inspected the complete visible first-step form after the California state input and wait period.",
+                "dynamic_outcome": "One access form was displayed and no additional request-type selection or separate identifier workflow was revealed.",
+                "timing_notes": "No dynamic fields appeared after the state value was entered and the page was allowed to update."
+              }
+            ],
+            "short_rationale": "The observed interface did not require multiple submissions, separate request types, multiple identifier entries, or repeated browser/device steps. The existence of multiple navigation clicks to reach the form alone does not satisfy the Adding Steps definitions.",
+            "matching_confidence": 0.8
+          },
+          {
+            "pattern_name": "Privacy Mazes",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Notice to California Residents ... You may submit a request through our interactive webform here or by calling 1-866-498-2784.",
+                "observed_ui_text": "The California notice identifies the relevant access-request methods in one section, including the webform link and toll-free phone number. The webform destination then directly presents the Access your data flow.",
+                "action_taken": "Reviewed the homepage footer privacy links, opened Privacy Policy, opened Notice to California Residents, and followed the visible webform link to the privacy request interface.",
+                "dynamic_outcome": "The path consisted of the homepage footer, privacy policy section, and request interface, with the actionable methods clearly disclosed in the California notice; no fragmented or contradictory submission-method presentation was established.",
+                "timing_notes": "The webform opened in a separate tab, which was discoverable in the browser tab list."
+              }
+            ],
+            "short_rationale": "The user did navigate through more than one page, but the observed evidence does not meet the taxonomy’s qualifying maze criteria because the California notice consolidated the observed phone and webform methods and led to a functioning access form. No separate disconnected request mechanisms or contradictory instructions were observed during the scoped path.",
+            "matching_confidence": 0.75
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "static_html_checked": true,
+          "static_html_findings": "Visible form controls exposed required attributes for First name, Last name, Address line 1, City, State, and Zip code; Address line 2 and Phone number lacked required attributes. Email was visibly marked with an asterisk in the rendered UI although the exposed control did not show a required attribute.",
+          "details": "A temporary tab-navigation ambiguity occurred when activating the webform link, but the separate privacy request tab was successfully located and inspected. The request was intentionally not submitted."
+        }
+      }
+    },
+    "interacted_element": null
+  }
+]

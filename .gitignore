@@ -4,5 +4,5 @@ others
 env
 OPENAI_API_KEY
 GOOGLE_API_KEY
-agent_output
+agent_output/chromedata
 .env

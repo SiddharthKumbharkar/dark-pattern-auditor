@@ -1,0 +1,122 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "webform",
+      "location": "https://www.steppingblocks.com/personal-information-inquiry",
+      "details": "Privacy Form / Personal Information Inquiry linked multiple times on the California Privacy Statement as 'personal information request form' and 'Privacy Form'."
+    },
+    {
+      "type": "email",
+      "location": "https://www.steppingblocks.com/privacy-ccpa",
+      "details": "privacy@steppingblocks.com as listed on the California Privacy Statement."
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [
+    {
+      "field_name": "First name",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Last name",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Email",
+      "type": "email",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "reCAPTCHA",
+      "type": "other",
+      "requirement_status": "unsure"
+    }
+  ],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Conflicting Information",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.steppingblocks.com/privacy-ccpa",
+          "evidence_type": "policy_text",
+          "raw_snippet": "If you wish to exercise any of these privacy rights, please submit a request via the [Privacy Form](/personal-information-inquiry) or via email at [privacy@steppingblocks.com](mailto:privacy@steppingblocks.com).",
+          "observed_ui_text": "The page clearly and consistently presents both the Privacy Form and an email address as accepted methods to exercise rights, including Right to Know/Access.",
+          "action_taken": "Reviewed the California Privacy Statement and extracted the submission instructions.",
+          "dynamic_outcome": "Clear, non-contradictory guidance; links function to open the form.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.steppingblocks.com/personal-information-inquiry",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Data Privacy Request\nIn order to complete this process, we are required to verify your request.  Please provide your name and email for verification. Additional instructions will be emailed to you.",
+          "observed_ui_text": "The form purpose and required data are straightforward and align with the policy's instructions; no contradictory statements found.",
+          "action_taken": "Opened the webform via the CA Statement link and reviewed visible fields and copy.",
+          "dynamic_outcome": "Form accepts inputs for contact information consistent with access request initiation.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "The California Privacy Statement and the webform provide consistent instructions and scope for exercising privacy rights, including access, without contradictory numbers, labels, or exclusionary statements.",
+      "matching_confidence": 0.9
+    },
+    {
+      "pattern_name": "Information Without Context",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.steppingblocks.com/privacy-ccpa",
+          "evidence_type": "policy_text",
+          "raw_snippet": "3.2. Right to Know. ... You may use this [personal information request form](/personal-information-inquiry) to request access to your personal information.",
+          "observed_ui_text": "The CA Statement places the access right and a direct link to the exact form in the same section, minimizing discoverability issues.",
+          "action_taken": "Read the Right to Know section and followed the inline form link.",
+          "dynamic_outcome": "Direct navigation to the correct form; no misleading or out-of-scope labels.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.steppingblocks.com/personal-information-inquiry",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "First name\nLast name\nEmail\nSubmit",
+          "observed_ui_text": "Simple, clearly labeled fields with no ambiguous request-type labels or opt-out-only framing.",
+          "action_taken": "Scrolled and inspected the visible fields on the form page.",
+          "dynamic_outcome": "No obstacles or hidden placement; footer also repeats 'Your Privacy Choices' link to the same form.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Access request mechanisms are clearly labeled and directly linked from the California privacy page; the destination form matches expectations and is not framed as opt-out or otherwise mis-scoped.",
+      "matching_confidence": 0.85
+    },
+    {
+      "pattern_name": "Forced Registration",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.steppingblocks.com/personal-information-inquiry",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "In order to complete this process, we are required to verify your request.  Please provide your name and email for verification. Additional instructions will be emailed to you.",
+          "observed_ui_text": "The form collects basic contact details and does not prompt the user to create an account or log in.",
+          "action_taken": "Inspected the form UI elements and surrounding copy.",
+          "dynamic_outcome": "No account creation or login flow presented; only reCAPTCHA and a Submit button.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "The access request can be initiated via a simple webform without any requirement or prompt to register or log in.",
+      "matching_confidence": 0.9
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": true,
+    "static_html_findings": "CA privacy page text was extracted verbatim confirming submission methods; form page rendered with visible required attributes.",
+    "details": null
+  }
+}

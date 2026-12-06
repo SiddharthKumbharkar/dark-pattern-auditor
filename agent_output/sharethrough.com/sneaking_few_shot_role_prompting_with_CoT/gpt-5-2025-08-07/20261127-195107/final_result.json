@@ -1,0 +1,76 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "email",
+      "location": "https://privacy-center.sharethrough.com/en/user-rights/",
+      "details": "Text: \"To exercise these rights... please contact us at: dataprotection@sharethrough.com\""
+    }
+  ],
+  "meets_two_method_requirement": false,
+  "form_fields": [],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Conflicting Information",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://privacy-center.sharethrough.com/en/user-rights/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "This page allows you to access or delete the Personal Data we may have about you (i.e., your cookie ID).",
+          "observed_ui_text": "The description of what the page provides (access to cookie ID) matches the UI outcome; no contradictory submission path claims were observed.",
+          "action_taken": "Reviewed the 'Access Your Personal Data' section and clicked 'View'.",
+          "dynamic_outcome": "UI displayed \"No cookie ID found\" and provided an email to exercise rights; no conflicting instructions detected.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Instructions and UI are consistent about the scope (cookie ID access) and method (contact email if issues); no contradictory paths or mismatched labels were identified.",
+      "matching_confidence": 0.74
+    },
+    {
+      "pattern_name": "Information Without Context",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://privacy-center.sharethrough.com/en/user-rights/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "Access Your Personal Data\nThis page allows you to access or delete the Personal Data we may have about you (i.e., your cookie ID). You can find the ways to access, delete, and opt-out of your Personal Data below.",
+          "observed_ui_text": "The access pathway is directly labeled on a dedicated 'User Rights' page, and an explicit email is provided for exercising rights.",
+          "action_taken": "Scrolled and inspected the 'User Rights' page sections and links.",
+          "dynamic_outcome": "Information and controls were discoverable without misleading labels or unexpected placement.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "The access-related information and contact method appear in an expected, clearly labeled location; no evidence of out-of-context placement or ambiguous labeling that hinders discoverability.",
+      "matching_confidence": 0.7
+    },
+    {
+      "pattern_name": "Forced Registration",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://privacy-center.sharethrough.com/en/user-rights/",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "By clicking “View”, you certify that you are the owner and the sole controller of the browser and device(s)...",
+          "observed_ui_text": "No account creation or login prompts were presented when attempting to access data.",
+          "action_taken": "Clicked 'View' and observed resulting UI.",
+          "dynamic_outcome": "The page reported \"No cookie ID found\" and displayed contact email; no account gating appeared.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Attempting to exercise access did not require creating an account or logging in; no registration steering was observed.",
+      "matching_confidence": 0.86
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": null,
+    "static_html_findings": null,
+    "details": "Minor extraction truncation on CA addendum but not required to identify submission methods on the visible User Rights page."
+  }
+}

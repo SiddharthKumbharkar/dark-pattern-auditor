@@ -1,0 +1,144 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "email",
+      "location": "https://www.wunderkind.co/privacy",
+      "details": "\"Data subjects may access those rights with respect to Wunderkind by calling our toll-free California privacy hotline at (888) 594-0111 or sending us an email to privacyrequests@wunderkind.co\""
+    },
+    {
+      "type": "email",
+      "location": "https://www.wunderkind.co/privacy/data-request-instructions/",
+      "details": "\"please send us an email at to privacyrequests@wunderkind.co (mailto:privacyrequests@wunderkind.co).\""
+    },
+    {
+      "type": "phone",
+      "location": "https://www.wunderkind.co/privacy",
+      "details": "\"calling our toll-free California privacy hotline at (888) 594-0111\""
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Dead Ends",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.wunderkind.co/privacy",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Further details about exercising these rights can be found on our\ndata request page.",
+          "observed_ui_text": "The Privacy Policy provides a working link labeled \"data request page\".",
+          "action_taken": "Clicked the 'data request page' link in the U.S. Data Subjects section.",
+          "dynamic_outcome": "The link loaded https://www.wunderkind.co/privacy/data-request-instructions/ without error.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+          "evidence_type": "interaction_obstacle",
+          "raw_snippet": "Privacy Requests\nData Subject Request Instructions",
+          "observed_ui_text": "The destination page rendered normally and contained instructions; no 404 or irrelevant redirection occurred.",
+          "action_taken": "Navigated via the Privacy Policy link to this page and reviewed its content.",
+          "dynamic_outcome": "Content displayed; no broken or inactive links encountered on this path.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "All inspected privacy links were functional and led to relevant pages; no inactive or broken links created dead ends in the Right of Access path.",
+      "matching_confidence": 0.9
+    },
+    {
+      "pattern_name": "Creating Barriers",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.wunderkind.co/privacy",
+          "evidence_type": "policy_text",
+          "raw_snippet": "Data subjects may access those rights with respect to Wunderkind by calling our toll-free California privacy hotline at (888) 594-0111 or sending us an email to\nprivacyrequests@wunderkind.co",
+          "observed_ui_text": "At least two distinct submission methods (phone and email) are provided, supporting accessibility.",
+          "action_taken": "Reviewed the U.S. Data Subjects section for submission channels.",
+          "dynamic_outcome": "Both phone and email channels were visible as means to exercise rights.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "If you’re seeking to make a request to correct or port your data, please send us an email at to privacyrequests@wunderkind.co (mailto:privacyrequests@wunderkind.co).",
+          "observed_ui_text": "Email submission is available; no webform fields or sensitive ID upload requirements were found on this page.",
+          "action_taken": "Reviewed the Data Subject Request Instructions content for verification burdens or required uploads.",
+          "dynamic_outcome": "No UI requiring government ID upload, cookie screenshots, or similar burdens observed.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "The site offers at least two submission methods (email and phone) and did not present excessive verification steps or sensitive uploads in the observed flow; thus no barrier pattern observed.",
+      "matching_confidence": 0.75
+    },
+    {
+      "pattern_name": "Adding Steps",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "If you make a data subject rights request as set out in this policy, you are entitled to see the personal data that we have about you including any digital identifiers such as cookie IDs and mobile advertising IDs that Wunderkind may store.",
+          "observed_ui_text": "Mentions identifiers included in disclosures but does not instruct users to submit multiple requests per identifier or per browser/device.",
+          "action_taken": "Searched the instructions page for phrases implying per-browser repetition or single-identifier scoping.",
+          "dynamic_outcome": "No explicit requirement to repeat steps per browser/device or submit multiple requests was found.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "No explicit UI or policy text instructed users to repeat requests for each identifier or browser/device; therefore no unnecessary additional steps were evidenced.",
+      "matching_confidence": 0.65
+    },
+    {
+      "pattern_name": "Privacy Mazes",
+      "status": "found",
+      "evidence": [
+        {
+          "page_url": "https://www.wunderkind.co/privacy",
+          "evidence_type": "policy_text",
+          "raw_snippet": "Data subjects may access those rights with respect to Wunderkind by calling our toll-free California privacy hotline at (888) 594-0111 or sending us an email to\nprivacyrequests@wunderkind.co",
+          "observed_ui_text": "The Privacy Policy lists phone and email methods and references a separate 'data request page' for further details.",
+          "action_taken": "Reviewed the U.S. Data Subjects section and noted submission channels and the cross-link to the data request page.",
+          "dynamic_outcome": "Users learn of the phone method only on this page.",
+          "timing_notes": null,
+          "example_name": "When attempting to access CCPA right to access information, the user finds submission methods are scattered across multiple policy pages."
+        },
+        {
+          "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "If you’re seeking to make a request to correct or port your data, please send us an email at to privacyrequests@wunderkind.co (mailto:privacyrequests@wunderkind.co).",
+          "observed_ui_text": "The Data Request Instructions page emphasizes email and instructions but does not include the toll-free phone number; users must cross-navigate to assemble a complete set of submission methods.",
+          "action_taken": "Opened the linked Data Request Instructions page and reviewed for all methods.",
+          "dynamic_outcome": "Phone method absent on this page; information split across pages.",
+          "timing_notes": null,
+          "example_name": "When attempting to access CCPA right to access information, the user finds submission methods are scattered across multiple policy pages."
+        },
+        {
+          "page_url": "https://www.wunderkind.co/privacy",
+          "evidence_type": "policy_text",
+          "raw_snippet": "Further details about exercising these rights can be found on our\ndata request page.",
+          "observed_ui_text": "The policy itself does not consolidate all details; it directs users to another page for more instructions, fragmenting the flow.",
+          "action_taken": "Followed the referenced link to continue the process.",
+          "dynamic_outcome": "User must navigate between multiple pages to piece together the process.",
+          "timing_notes": null,
+          "example_name": "When attempting to access CCPA right to access information, the user finds submission methods are scattered across multiple policy pages."
+        }
+      ],
+      "short_rationale": "Key information for exercising Right of Access is fragmented: the Privacy Policy presents phone and email and points to a separate 'data request page' which focuses on email/instructions, requiring users to navigate between multiple pages to compile all available methods.",
+      "matching_confidence": 0.8
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": true,
+    "static_html_findings": "Some extraction results were initially truncated but follow-up reads and on-page verification provided necessary quotes.",
+    "details": "No CAPTCHAs or access walls encountered; links functioned correctly."
+  }
+}

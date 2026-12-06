@@ -1,0 +1,688 @@
+[
+  {
+    "navigate": {
+      "url": "https://www.tunnldata.com",
+      "new_tab": false
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 2331
+    },
+    "interacted_element": "DOMInteractedElement(node_id=2575, backend_node_id=2331, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'id': 'hs-eu-decline-button', 'aria-label': 'Decline', 'tabindex': '0'}, bounds=DOMRect(x=1202.6875, y=967.203125, width=190.8125, height=52.796875), x_path='html/body/div[6]/div/div/div[3]/div/div/button[2]', element_hash=5257312243085861107)"
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 4.0
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 1.5
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 1
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 2719
+    },
+    "interacted_element": "DOMInteractedElement(node_id=2468, backend_node_id=2719, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': '/privacy-policy'}, bounds=DOMRect(x=550.453125, y=976.03125, width=77.25, height=16.0), x_path='html/body/div[2]/footer/div[2]/div/div/div[2]/div/div[2]/p/a[1]', element_hash=4581664442665543771)"
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 5870
+    },
+    "interacted_element": "DOMInteractedElement(node_id=585, backend_node_id=5870, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': '#Notice-To-California-Residents', 'rel': 'noopener'}, bounds=DOMRect(x=480.5, y=1232.1875, width=230.921875, height=22.0), x_path='html/body/div[2]/main/div/div/div/div/div[2]/div/div/div/div/div/div/span/ol[1]/li[10]/a', element_hash=2047287740991414787)"
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 6336
+    },
+    "interacted_element": "DOMInteractedElement(node_id=2564, backend_node_id=6336, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://privacy.tunnldata.com/', 'rel': 'noopener', 'target': '_blank'}, bounds=DOMRect(x=1155.765625, y=-299.640625, width=35.234375, height=22.0), x_path='html/body/div[2]/main/div/div/div/div/div[2]/div/div/div/div/div/div/span/p[43]/a[1]', element_hash=2206361437847778328)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "4D0B"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 4
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 17
+    },
+    "interacted_element": "DOMInteractedElement(node_id=124, backend_node_id=17, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'class': 'pc-card css-1a15coy', 'data-testid': 'card'}, bounds=DOMRect(x=328.0, y=315.1875, width=304.0, height=178.0), x_path='html/body/div[2]/div[1]/main/div/div[2]/button[1]', element_hash=2029926581355400902)"
+  },
+  {
+    "wait": {
+      "seconds": 4
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "evaluate": {
+      "code": "(function(){try{const ids=['email','first_name','last_name','addr1','addr2','city','state','zip','phone_num'];const out={};ids.forEach(id=>{const el=document.getElementById(id);if(el){out[id]={required:!!el.required,ariaRequired:el.getAttribute('aria-required')||null,type:el.type||el.tagName,placeholder:el.getAttribute('placeholder')||null,labelText:(function(){const label=[...document.querySelectorAll('label')].find(l=> (l.htmlFor===id) || (l.getAttribute('for')===id) || (l.textContent.toLowerCase().includes(id.replace('_',' '))));return label?label.textContent.trim():null;})()};}else{out[id]=null}});return out;}catch(e){return 'Error: '+e.message}})()"
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 357
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "247C"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract the 'Notice to California Residents' section text verbatim including any submission methods, phone numbers, and webform link anchor text; also capture any guidance on verification or scope of rights.",
+        "extract_links": false,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Capture verbatim text from the 'Notice to California Residents' section including the sentences that specify how to exercise rights (submission methods), any phone numbers, the webform anchor text (e.g., 'here'), and any guidance on verification and appeal; include surrounding lines for context.",
+        "extract_links": true,
+        "start_from_char": 29961
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "4D0B"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 4
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "input": {
+      "index": 229,
+      "text": "test.user@example.com",
+      "clear": true
+    },
+    "interacted_element": "DOMInteractedElement(node_id=700, backend_node_id=229, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'email', 'placeholder': 'your-email@example.com', 'class': 'ant-input css-14qdxqb ant-input-outlined ant-input-status-error fidesui ant-input-css-var', 'type': 'email', 'value': '', 'name': 'email'}, bounds=DOMRect(x=768.5, y=125.4375, width=368.0, height=24.0), x_path='html/body/div[2]/div/div/div/div/div[2]/div/div/div/div/div/div/div/form/div[1]/div[1]/div[2]/div[1]/div/input', element_hash=1800221687510727759)"
+  },
+  {
+    "input": {
+      "index": 189,
+      "text": "Test",
+      "clear": true
+    },
+    "interacted_element": "DOMInteractedElement(node_id=720, backend_node_id=189, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'first_name', 'placeholder': 'First name', 'aria-label': 'First name', 'aria-describedby': 'first_name-error', 'aria-required': 'true', 'class': 'ant-input css-14qdxqb ant-input-outlined ant-input-status-error fidesui ant-input-css-var', 'type': 'text', 'value': '', 'name': 'first_name'}, bounds=DOMRect(x=768.5, y=211.4375, width=368.0, height=24.0), x_path='html/body/div[2]/div/div/div/div/div[2]/div/div/div/div/div/div/div/form/div[2]/div[1]/div[2]/div[1]/div/input', element_hash=1373967725272834035)"
+  },
+  {
+    "input": {
+      "index": 190,
+      "text": "User",
+      "clear": true
+    },
+    "interacted_element": "DOMInteractedElement(node_id=740, backend_node_id=190, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'last_name', 'placeholder': 'Last name', 'aria-label': 'Last name', 'aria-describedby': 'last_name-error', 'aria-required': 'true', 'class': 'ant-input css-14qdxqb ant-input-outlined ant-input-status-error fidesui ant-input-css-var', 'type': 'text', 'value': '', 'name': 'last_name'}, bounds=DOMRect(x=768.5, y=297.4375, width=368.0, height=24.0), x_path='html/body/div[2]/div/div/div/div/div[2]/div/div/div/div/div/div/div/form/div[3]/div[1]/div[2]/div[1]/div/input', element_hash=7939558382823151784)"
+  },
+  {
+    "input": {
+      "index": 191,
+      "text": "123 Test St",
+      "clear": true
+    },
+    "interacted_element": "DOMInteractedElement(node_id=760, backend_node_id=191, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'addr1', 'placeholder': 'Address line 1', 'aria-label': 'Address line 1', 'aria-describedby': 'addr1-error', 'aria-required': 'true', 'class': 'ant-input css-14qdxqb ant-input-outlined ant-input-status-error fidesui ant-input-css-var', 'type': 'text', 'value': '', 'name': 'addr1'}, bounds=DOMRect(x=768.5, y=383.4375, width=368.0, height=24.0), x_path='html/body/div[2]/div/div/div/div/div[2]/div/div/div/div/div/div/div/form/div[4]/div[1]/div[2]/div[1]/div/input', element_hash=870490627187506003)"
+  },
+  {
+    "input": {
+      "index": 193,
+      "text": "Los Angeles",
+      "clear": true
+    },
+    "interacted_element": "DOMInteractedElement(node_id=794, backend_node_id=193, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'city', 'placeholder': 'City', 'aria-label': 'City', 'aria-describedby': 'city-error', 'aria-required': 'true', 'class': 'ant-input css-14qdxqb ant-input-outlined ant-input-status-error fidesui ant-input-css-var', 'type': 'text', 'value': '', 'name': 'city'}, bounds=DOMRect(x=768.5, y=555.4375, width=368.0, height=24.0), x_path='html/body/div[2]/div/div/div/div/div[2]/div/div/div/div/div/div/div/form/div[6]/div[1]/div[2]/div[1]/div/input', element_hash=9160757099455182811)"
+  },
+  {
+    "input": {
+      "index": 194,
+      "text": "California",
+      "clear": true
+    },
+    "interacted_element": "DOMInteractedElement(node_id=814, backend_node_id=194, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'state', 'placeholder': 'State', 'aria-label': 'State', 'aria-describedby': 'state-error', 'aria-required': 'true', 'class': 'ant-input css-14qdxqb ant-input-outlined ant-input-status-error fidesui ant-input-css-var', 'type': 'text', 'value': '', 'name': 'state'}, bounds=DOMRect(x=768.5, y=641.4375, width=368.0, height=24.0), x_path='html/body/div[2]/div/div/div/div/div[2]/div/div/div/div/div/div/div/form/div[7]/div[1]/div[2]/div[1]/div/input', element_hash=910826011358362849)"
+  },
+  {
+    "input": {
+      "index": 195,
+      "text": "90001",
+      "clear": true
+    },
+    "interacted_element": "DOMInteractedElement(node_id=834, backend_node_id=195, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='INPUT', attributes={'id': 'zip', 'placeholder': 'Zip code', 'aria-label': 'Zip code', 'aria-describedby': 'zip-error', 'aria-required': 'true', 'class': 'ant-input css-14qdxqb ant-input-outlined ant-input-status-error fidesui ant-input-css-var', 'type': 'text', 'value': '', 'name': 'zip'}, bounds=DOMRect(x=768.5, y=727.4375, width=368.0, height=24.0), x_path='html/body/div[2]/div/div/div/div/div[2]/div/div/div/div/div/div/div/form/div[8]/div[1]/div[2]/div[1]/div/input', element_hash=3150180894399470087)"
+  },
+  {
+    "click": {
+      "index": 357
+    },
+    "interacted_element": "DOMInteractedElement(node_id=862, backend_node_id=357, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'type': 'submit', 'class': 'ant-btn css-14qdxqb fidesui ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-block'}, bounds=DOMRect(x=960.5, y=865.4375, width=176.0, height=32.0), x_path='html/body/div[2]/div/div/div/div/div[2]/div/div/div/div/div/div/div/form/div[10]/button[2]', element_hash=739238097203903471)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "247C"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract verbatim the entire 'Notice to California Residents' section including any sentences that specify how to exercise rights, submission methods (webform, phone, email, mail), any phone numbers, anchor texts (e.g., 'here'), and any guidance on verification, timing, denial reasons, or appeal. Include headings and surrounding context.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "4D0B"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "go_back": {},
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "247C"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract verbatim all lines in the 'Notice to California Residents' section that describe how to exercise rights, including submission methods (webform, phone, email, mail), phone numbers, anchor texts like 'here', and any verification/timing/denial/appeal guidance. Include 10 lines before and after.",
+        "extract_links": false,
+        "start_from_char": 30000
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "4D0B"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 700
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 700
+    },
+    "interacted_element": "DOMInteractedElement(node_id=1724, backend_node_id=700, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='BUTTON', attributes={'type': 'submit', 'class': 'ant-btn css-14qdxqb fidesui ant-btn-primary ant-btn-color-primary ant-btn-variant-solid ant-btn-block'}, bounds=DOMRect(x=960.5, y=1019.4375, width=176.0, height=32.0), x_path='html/body/div[2]/div/div/div/div/div[2]/div/div/div/div/div/div/div/form/div[10]/button[2]', element_hash=739238097203903471)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "webform",
+            "location": "https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k",
+            "details": "Interactive webform linked from Privacy Policy 'Notice to California Residents' via anchor text 'here' for requests to know/delete/correct."
+          },
+          {
+            "type": "phone",
+            "location": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+            "details": "Toll-free number: 1-866-498-2784 listed under '*How to Submit a Request to Know, Delete, and/or Correct*'."
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [
+          {
+            "field_name": "Email",
+            "type": "email",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "First name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Last name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Address line 1",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Address line 2",
+            "type": "text",
+            "requirement_status": "optional"
+          },
+          {
+            "field_name": "City",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "State",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Zip code",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Phone number (ex: +11234567890)",
+            "type": "phone",
+            "requirement_status": "optional"
+          }
+        ],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Conflicting Information",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+                "evidence_type": "policy_text",
+                "raw_snippet": "You may submit a request to know, delete, and/or correct through our interactive webform available here or by calling us toll free at 1-866-498-2784.",
+                "observed_ui_text": "Policy clearly lists webform and phone as methods to exercise Right to Know/Access without contradicting instructions elsewhere on the page.",
+                "action_taken": "Reviewed the 'Notice to California Residents' section and captured the submission method sentence verbatim.",
+                "dynamic_outcome": "Links and phone instructions are consistent with the DSAR webform behavior."
+              },
+              {
+                "page_url": "https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "Webform opened via 'here' supports access requests and is labeled 'We will provide you a report of all your personal data.' matching the Right to Know/Access.",
+                "action_taken": "Clicked the 'here' link in the CA section to load the DSAR webform and inspected the form header and fields.",
+                "dynamic_outcome": "Form presents access flow without contradictory labels (e.g., not framed as 'Opt-Out')."
+              }
+            ],
+            "short_rationale": "The policy instructions and the DSAR webform are consistent; no conflicting numbers, methods, or contradictory page framings were observed.",
+            "matching_confidence": 0.86
+          },
+          {
+            "pattern_name": "Information Without Context",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+                "evidence_type": "policy_text",
+                "raw_snippet": "*How to Submit a Request to Know, Delete, and/or Correct*\nYou may submit a request to know, delete, and/or correct through our interactive webform available here or by calling us toll free at 1-866-498-2784.",
+                "observed_ui_text": "Submission methods are presented directly within the California section using standard terminology for access ('request to know') with a direct link.",
+                "action_taken": "Scrolled and read the California section headings and method sentence; verified presence of the interactive webform link.",
+                "dynamic_outcome": "The link opened a relevant form; discoverability was straightforward."
+              },
+              {
+                "page_url": "https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "We will provide you a report of all your personal data.",
+                "observed_ui_text": "The form is clearly labeled for Access; no opt-out-only framing or ambiguous request-type labels were observed.",
+                "action_taken": "Opened the webform and reviewed the top-of-form text and available fields.",
+                "dynamic_outcome": "No hidden or mislabeled access mechanism; access flow is explicit."
+              }
+            ],
+            "short_rationale": "The access pathway is directly linked and clearly labeled; no scope mismatch or ambiguous request-type labels reducing discoverability were observed.",
+            "matching_confidence": 0.83
+          },
+          {
+            "pattern_name": "Forced Registration",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "We will provide you a report of all your personal data.",
+                "observed_ui_text": "The access form presents fields without requesting account creation or sign-in; progression moved to verification code in a later step but did not require registration.",
+                "action_taken": "Clicked 'Access your data' and proceeded to form; attempted to continue to observe subsequent steps.",
+                "dynamic_outcome": "A verification code step appeared but no account creation prompt was observed."
+              }
+            ],
+            "short_rationale": "No requirement or steering into account creation was observed during the access request flow.",
+            "matching_confidence": 0.78
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "static_html_checked": true,
+          "static_html_findings": "Extracted verbatim CA section text including submission methods and metrics.",
+          "details": "At one point the flow displayed a verification code step after continuing; as submission was out of scope, no further progression was needed."
+        }
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "247C"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract verbatim the lines in the 'Notice to California Residents' section that specify HOW to exercise California rights, including any phone numbers and the webform link anchor text (e.g., 'here'). Include the surrounding 5-10 lines before and after the instruction. Return the exact sentences that contain: 'To exercise', 'submit', 'request', 'phone', 'toll-free', 'webform', 'here'.",
+        "extract_links": false,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "webform",
+            "location": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents (link text: here → opens https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k)",
+            "details": "Policy states: 'To exercise your rights, please submit a request through our interactive webform available here ...'"
+          },
+          {
+            "type": "phone",
+            "location": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+            "details": "Policy lists: '... or by calling us toll-free at 1-866-498-2784.'"
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [
+          {
+            "field_name": "Email",
+            "type": "email",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "First name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Last name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Address line 1",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Address line 2",
+            "type": "text",
+            "requirement_status": "optional"
+          },
+          {
+            "field_name": "City",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "State",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Zip code",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Phone number (ex: +11234567890)",
+            "type": "text",
+            "requirement_status": "optional"
+          }
+        ],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Conflicting Information",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+                "evidence_type": "policy_text",
+                "raw_snippet": "To exercise your rights, please submit a request through our interactive webform available here or by calling us toll-free at 1-866-498-2784. If legally required, we will comply with your request upon verification of your identity...",
+                "observed_ui_text": "The policy clearly lists a webform and a toll-free phone as valid methods to exercise rights, including access.",
+                "action_taken": "Scrolled to 'Your State Privacy Rights and Additional Disclosures' above the California section and read the submission instructions.",
+                "dynamic_outcome": "Clear, non-contradictory instructions visible with link and phone number."
+              },
+              {
+                "page_url": "https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "Webform presents an 'Access your data' tile and an access request flow consistent with the policy’s method.",
+                "action_taken": "Clicked the 'here' link from the policy; opened the DSAR portal and selected 'Access your data'.",
+                "dynamic_outcome": "Access form loaded as expected with personal information fields; no contradictory scoping.",
+                "timing_notes": "Waited for page load after navigation."
+              }
+            ],
+            "short_rationale": "The policy’s listed methods (webform and phone) match the actual interface provided by the linked webform, with no conflicting instructions or mismatched pages.",
+            "matching_confidence": 0.9
+          },
+          {
+            "pattern_name": "Information Without Context",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+                "evidence_type": "policy_text",
+                "raw_snippet": "To exercise your rights, please submit a request through our interactive webform available here or by calling us toll-free at 1-866-498-2784. ... If we refuse to take action regarding your request, you may appeal our decision through our interactive webform available here.",
+                "observed_ui_text": "Submission methods and appeal path are provided in-line, immediately above the California section; hyperlink is visible and functional.",
+                "action_taken": "Reviewed the Privacy Policy sections around 'Your State Privacy Rights' and verified that the link is clickable.",
+                "dynamic_outcome": "Link opened to the DSAR portal; methods were easy to discover via the footer Privacy Policy link."
+              },
+              {
+                "page_url": "https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "The DSAR portal clearly exposes an 'Access your data' entry point; no opt-out-only framing or vague labels obscuring access.",
+                "action_taken": "Opened the DSAR portal and inspected the initial request tiles and step labels.",
+                "dynamic_outcome": "User path to access request type is straightforward and labeled.",
+                "timing_notes": "Waited 4–5 seconds after clicking to load."
+              }
+            ],
+            "short_rationale": "Access submission path is clearly presented and discoverable: the policy includes a working webform link and phone number; the linked page directly exposes an 'Access your data' option without misleading framing.",
+            "matching_confidence": 0.85
+          },
+          {
+            "pattern_name": "Forced Registration",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "Access flow proceeded from personal info to a verification code step without any requirement to create or log into an account.",
+                "action_taken": "Selected 'Access your data', filled placeholder info, clicked Continue to advance to the next step.",
+                "dynamic_outcome": "Verification step requested a code; no account creation prompts or login gating appeared.",
+                "timing_notes": "Waited after each continue to allow UI to update."
+              }
+            ],
+            "short_rationale": "The DSAR process did not require or steer into account creation; progression was possible as a guest up to verification.",
+            "matching_confidence": 0.85
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "static_html_checked": true,
+          "static_html_findings": "Policy section visible with explicit submission methods; DSAR portal reachable and interactive. Some earlier extraction attempts returned truncated text but the visible UI contained the full instruction lines.",
+          "details": "No CAPTCHA or login walls encountered; form validation worked normally."
+        }
+      }
+    },
+    "interacted_element": null
+  }
+]

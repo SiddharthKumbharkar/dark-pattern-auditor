@@ -1,0 +1,8 @@
+URL: https://www.wunderkind.co/
+URLs visited: 9
+Actions: 9
+Extracted items: 9
+Errors: 9
+Model actions: 9
+Screenshots copied: 8
+Videos moved: 0

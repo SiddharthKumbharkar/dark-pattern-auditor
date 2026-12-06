@@ -1,0 +1,8 @@
+URL: https://www.steppingblocks.com
+URLs visited: 14
+Actions: 37
+Extracted items: 31
+Errors: 14
+Model actions: 37
+Screenshots copied: 13
+Videos moved: 0

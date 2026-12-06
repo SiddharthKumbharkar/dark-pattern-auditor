@@ -1,0 +1,17 @@
+navigate
+wait
+navigate
+navigate
+wait
+screenshot
+search
+search
+click
+search
+click
+wait
+click
+wait
+screenshot
+search
+done

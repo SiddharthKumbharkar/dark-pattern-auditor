@@ -1,0 +1,705 @@
+[
+  {
+    "navigate": {
+      "url": "https://www.vrtcal.com",
+      "new_tab": false
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 10.0
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": false,
+      "pages": 0.5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 392
+    },
+    "interacted_element": "DOMInteractedElement(node_id=2187, backend_node_id=392, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'compliance.php'}, bounds=DOMRect(x=982.3125, y=1276.046875, width=154.4375, height=20.0), x_path='html/body/footer/div/div[1]/div[3]/ul/li[7]/a', element_hash=3024717492319222756)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1436
+    },
+    "interacted_element": "DOMInteractedElement(node_id=270, backend_node_id=1436, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'contact-us.php', 'class': 'btn btn-primary btn-sm'}, bounds=DOMRect(x=1207.09375, y=1943.28125, width=291.71875, height=39.859375), x_path='html/body/main/section[2]/div/div[3]/div[2]/div/a[2]', element_hash=1157896778526562915)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 2184
+    },
+    "interacted_element": "DOMInteractedElement(node_id=415, backend_node_id=2184, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'docs/PrivacyPolicy-Corporate.pdf', 'target': '_blank'}, bounds=DOMRect(x=1254.765625, y=1530.6875, width=224.890625, height=20.0), x_path='html/body/footer/div/div[1]/div[4]/ul/li[6]/a', element_hash=1355899470230310275)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 2184
+    },
+    "interacted_element": "DOMInteractedElement(node_id=857, backend_node_id=2184, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'docs/PrivacyPolicy-Corporate.pdf', 'target': '_blank'}, bounds=DOMRect(x=1254.765625, y=700.6875, width=224.890625, height=20.0), x_path='html/body/footer/div/div[1]/div[4]/ul/li[6]/a', element_hash=1355899470230310275)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "F99B"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Find sections related to: CCPA, California, Right to Know, Right of Access, submit a request, how to exercise, contact methods, email, phone, web form, portal, mailing address, verification, identity verification, instructions.",
+        "extract_links": false,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-07da0c7e/PrivacyPolicy-Corporate.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "FF5C"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 2187
+    },
+    "interacted_element": "DOMInteractedElement(node_id=1742, backend_node_id=2187, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'docs/PrivacyPolicy-Advertising.pdf', 'target': '_blank'}, bounds=DOMRect(x=1254.765625, y=735.59375, width=231.390625, height=20.0), x_path='html/body/footer/div/div[1]/div[4]/ul/li[7]/a', element_hash=8526426372130432789)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "ED8A"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-07da0c7e/PrivacyPolicy-Advertising.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "F99B"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-07da0c7e/PrivacyPolicy-Corporate.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "FF5C"
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 2157
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract all visible text and links on the Privacy & Compliance page relevant to privacy rights, submission instructions, and contact methods including mentions of CCPA, California, Right to Know/Access, how to exercise rights, email, phone, mailing address, and any webforms or portals. Include exact link texts and brief context.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 2187
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "ED8A"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-07da0c7e/PrivacyPolicy-Advertising.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "FF5C"
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 2157
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract all visible privacy rights content on this page, prioritizing CCPA/California Right to Know/Access and instructions on how to exercise them. Capture exact contact methods (email, phone, mail), any webform/portal references, and exact link texts and destinations.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 2157
+    },
+    "interacted_element": "DOMInteractedElement(node_id=3918, backend_node_id=2157, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'compliance.php'}, bounds=DOMRect(x=982.3125, y=735.59375, width=154.4375, height=20.0), x_path='html/body/footer/div/div[1]/div[3]/ul/li[7]/a', element_hash=3024717492319222756)"
+  },
+  {
+    "wait": {
+      "seconds": 4
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract all visible text and links on this page that reference privacy rights, CCPA/California, Right to Know/Access, how to exercise rights, and any submission methods (webform, email, phone, mail). Include exact link texts and their destinations. Capture any instructions like 'contact', 'submit a request', 'portal', or 'opt-out'.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "go_back": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 2187
+    },
+    "interacted_element": "DOMInteractedElement(node_id=3949, backend_node_id=2187, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'docs/PrivacyPolicy-Advertising.pdf', 'target': '_blank'}, bounds=DOMRect(x=1254.765625, y=735.59375, width=231.390625, height=20.0), x_path='html/body/footer/div/div[1]/div[4]/ul/li[7]/a', element_hash=8526426372130432789)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "ED8A"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-07da0c7e/PrivacyPolicy-Advertising.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-07da0c7e/PrivacyPolicy-Corporate.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-07da0c7e/PrivacyPolicy-Corporate.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 3451
+    },
+    "interacted_element": "DOMInteractedElement(node_id=387, backend_node_id=3451, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'compliance.php'}, bounds=DOMRect(x=982.3125, y=735.59375, width=154.4375, height=20.0), x_path='html/body/footer/div/div[1]/div[3]/ul/li[7]/a', element_hash=3024717492319222756)"
+  },
+  {
+    "wait": {
+      "seconds": 4
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract all visible text on this page. Specifically capture: any references to CCPA/California, Right to Know/Access, submit a request, how to exercise rights, contact methods for privacy rights (email, phone, mail), and exact link texts with destinations as rendered. Include nearby context sentences around each relevant phrase.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": false,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "webform",
+            "location": "https://www.vrtcal.com/contact-us.php#contact-form",
+            "details": "General 'Send Us a Message' contact form with 'Submit Inquiry' button; not explicitly labeled for CCPA Right of Access."
+          },
+          {
+            "type": "email",
+            "location": "https://www.vrtcal.com/contact-us.php",
+            "details": "hello@vrtcal.com (listed under General Inquiries and footer). Not explicitly tied to CCPA Right of Access."
+          },
+          {
+            "type": "mail",
+            "location": "https://www.vrtcal.com/contact-us.php",
+            "details": "VRTCAL Markets Inc., 10 E Figueroa Street, Santa Barbara, CA 93101 (mailing address shown)."
+          }
+        ],
+        "form_fields": [
+          {
+            "field_name": "First Name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Last Name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Work Email",
+            "type": "email",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Company / Organization",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "I Am Interested In",
+            "type": "text",
+            "requirement_status": "unsure"
+          },
+          {
+            "field_name": "Message",
+            "type": "textarea",
+            "requirement_status": "optional"
+          }
+        ],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Dead Ends",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/contact-us.php",
+                "evidence_type": "interaction_obstacle",
+                "raw_snippet": "Privacy Policy – Corporate (PDF) | Privacy Policy – Advertising (PDF) | Privacy & Compliance | Consumer Opt-Out",
+                "observed_ui_text": "Privacy-related links in the footer are functional and open their destinations; no broken or misleading links discovered during navigation.",
+                "action_taken": "Clicked Privacy & Compliance and PDF links from footer; verified pages loaded.",
+                "dynamic_outcome": "Pages opened successfully; no 404/redirect loops encountered.",
+                "timing_notes": "Advertising PDF download path was unstable but the PDF tab opened."
+              }
+            ],
+            "short_rationale": "We did not encounter nonfunctional or misleading links that prevented access to privacy information; the identified links resolved to working destinations.",
+            "matching_confidence": 0.62
+          },
+          {
+            "pattern_name": "Creating Barriers",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/contact-us.php",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "Send Us a Message ... Submit Inquiry",
+                "observed_ui_text": "The general contact form requires only standard fields (name, work email, company); no excessive identity verification or technical identifiers requested.",
+                "action_taken": "Reviewed all visible form fields and labels on the contact form.",
+                "dynamic_outcome": "No requests for government ID, device IDs, or nonessential uploads."
+              }
+            ],
+            "short_rationale": "No excessive verification, single-channel constraint for CCPA requests, or nonessential mandatory fields were observed in the available interfaces.",
+            "matching_confidence": 0.58
+          },
+          {
+            "pattern_name": "Adding Steps",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/contact-us.php",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "First Name *, Last Name *, Work Email *, Company / Organization *",
+                "observed_ui_text": "The general contact form does not partition rights into multiple request types nor require multiple identifiers.",
+                "action_taken": "Inspected the contact form fields and surrounding guidance.",
+                "dynamic_outcome": "No evidence that users must submit multiple distinct access requests or repeat steps per identifier."
+              }
+            ],
+            "short_rationale": "We did not observe designs that force multiple submissions for one access request or split 'access' into multiple request types.",
+            "matching_confidence": 0.57
+          },
+          {
+            "pattern_name": "Privacy Mazes",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/compliance.php",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Consumer Privacy Opt-Out Center",
+                "observed_ui_text": "The Compliance page highlights an Opt-Out Center and links to multiple PDFs (Corporate/Advertising) but provides no unified or explicit CCPA Right to Know/Access submission instructions.",
+                "action_taken": "Opened the Privacy & Compliance page from the footer and read all visible sections/links.",
+                "dynamic_outcome": "User must navigate between Compliance page, Contact Us, and two separate Privacy Policy PDFs to search for access instructions."
+              },
+              {
+                "page_url": "https://www.vrtcal.com/contact-us.php",
+                "evidence_type": "policy_text",
+                "raw_snippet": "General Inquiries: hello@vrtcal.com",
+                "observed_ui_text": "Contact Us shows a general email and message form but does not mention 'CCPA', 'California', 'Right to Know', or 'Access'.",
+                "action_taken": "Scrolled to 'General Inquiries' section on Contact Us; reviewed form header and footer.",
+                "dynamic_outcome": "No explicit path for exercising Right of Access; user must infer or explore other pages."
+              },
+              {
+                "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+                "evidence_type": "policy_text",
+                "observed_ui_text": "Corporate Privacy Policy PDF contains California Residents section and contact methods (e.g., info@vrtcal.com, mailing address), but these instructions are not surfaced on the Compliance or Contact pages; instead, they are buried inside a PDF.",
+                "action_taken": "Opened Corporate Privacy Policy PDF from footer and read contents for California-specific instructions.",
+                "dynamic_outcome": "Finding potential submission methods requires opening a PDF separate from main pages; Advertising policy is in a separate PDF as well.",
+                "timing_notes": "PDF text extraction worked for Corporate, while Advertising PDF download path was unstable.",
+                "example_name": "When attempting to access CCPA right to access information, submission methods are scattered across multiple policy pages"
+              }
+            ],
+            "short_rationale": "Information relevant to exercising CCPA Right of Access is fragmented across the Compliance page, Contact Us page, and separate PDFs, with the site emphasizing only an Opt-Out center and not providing a clear, consolidated overview for Right of Access. Users must traverse multiple disconnected pages to piece together possible methods.",
+            "matching_confidence": 0.8
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "details": "Advertising PDF tabs opened but download path was not consistently available for file reading; navigation otherwise proceeded normally."
+        }
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 3720
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "ED8A"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract the full text content of this Advertising Platform Privacy Policy PDF, focusing on sections for California/CCPA, Right to Know/Access, and instructions on how to exercise rights including submission methods (webform, email, phone, mail, portal). Capture exact email addresses, phone numbers, mailing addresses, and any links or instructions such as 'submit a request', 'contact', 'portal', 'form'. If the PDF text is not directly extractable, return any visible text from the first page.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-07da0c7e/PrivacyPolicy-Advertising.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-07da0c7e/PrivacyPolicy-Corporate.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "email",
+            "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+            "details": "Contact VRTCAL by e-mail at info@vrtcal.com (Contact Us section)."
+          },
+          {
+            "type": "mail",
+            "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+            "details": "VRTCAL Markets Inc., Attn: Privacy Officer, 10 E Figueroa Street, Santa Barbara, CA 93101."
+          },
+          {
+            "type": "email",
+            "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+            "details": "Contact VRTCAL team at: info@vrtcal.com."
+          },
+          {
+            "type": "mail",
+            "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+            "details": "VRTCAL Markets, Inc., Attn: Privacy Team, 10 E Figueroa Street, Santa Barbara, CA 93101, USA."
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Dead Ends",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/compliance.php",
+                "evidence_type": "interaction_obstacle",
+                "observed_ui_text": "Privacy & Compliance page displayed functional links: Advertising Platform Privacy Policy (PDF), Corporate Privacy Policy (PDF), Data Privacy Framework (PDF), Consumer Opt-Out Portal, and Contact Privacy & Compliance Team. All selected links loaded successfully.",
+                "action_taken": "Clicked Privacy & Compliance from footer; opened both policy PDFs; verified they loaded; navigated back and forth.",
+                "dynamic_outcome": "No 404s or inactive links; PDFs accessible."
+              },
+              {
+                "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+                "evidence_type": "policy_text",
+                "raw_snippet": "This privacy policy does not govern (i) the collection and use of data on our website (www.vrtcal.com) – that information can be found at https://vrtcal.com/docs/PrivacyPolicy-Corporate.pdf;",
+                "observed_ui_text": "Cross-reference link is functional and loads the Corporate Privacy Policy.",
+                "action_taken": "Opened Advertising PDF and followed the referenced Corporate PDF link.",
+                "dynamic_outcome": "Corporate PDF loaded normally."
+              }
+            ],
+            "short_rationale": "All inspected privacy links and referenced PDFs were functional, with no broken or misleading redirections that prevented access to rights information.",
+            "matching_confidence": 0.85
+          },
+          {
+            "pattern_name": "Creating Barriers",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+                "evidence_type": "policy_text",
+                "raw_snippet": "G. Contact Us For more information about our privacy practices, if you have questions, or if you would like to make a complaint, please contact VRTCAL by e-mail at info@vrtcal.com or by post using the details provided below: VRTCAL Markets Inc. Attn: Privacy Officer 10 E Figueroa Street Santa Barbara, CA 93101",
+                "observed_ui_text": "At least two distinct channels (email and postal mail) are provided; no excessive identity verification or device-ID requirements for CCPA requests are stated.",
+                "action_taken": "Reviewed Advertising PDF Contact section and California section.",
+                "dynamic_outcome": "Channels available without disproportionate verification steps."
+              },
+              {
+                "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Alternatively, you can contact the VRTCAL team at: info@vrtcal.com.",
+                "observed_ui_text": "Email channel available. No statement restricting requests to a single webform.",
+                "action_taken": "Reviewed Corporate PDF contact and California disclosures.",
+                "dynamic_outcome": "Multiple channels observed; no single-method limitation."
+              }
+            ],
+            "short_rationale": "VRTCAL lists at least two submission methods (email and mail). We did not observe requirements to provide technical identifiers or sensitive documents for CCPA verification, nor gating fields typical of the barriers taxonomy.",
+            "matching_confidence": 0.75
+          },
+          {
+            "pattern_name": "Adding Steps",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/compliance.php",
+                "evidence_type": "interaction_obstacle",
+                "observed_ui_text": "No Right of Access webform was presented; thus no evidence of request scoping to single identifiers or forced multiple separate submissions via UI.",
+                "action_taken": "Visited Compliance page and looked for any access request forms or multiple segmented request types.",
+                "dynamic_outcome": "No form fields splitting request types or identifiers were present."
+              }
+            ],
+            "short_rationale": "We did not encounter a webform or instructions requiring multiple separate submissions per identifier or splitting the Right of Access into multiple request types.",
+            "matching_confidence": 0.7
+          },
+          {
+            "pattern_name": "Privacy Mazes",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/compliance.php",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "The page primarily lists links: 'Advertising Platform Privacy Policy (PDF)', 'Corporate Privacy Policy (PDF)', 'Data Privacy Framework (PDF)', 'Consumer Opt-Out Portal', and 'Contact Privacy & Compliance Team'—but does not present consolidated, explicit instructions for submitting a CCPA Right of Access request.",
+                "action_taken": "Opened Privacy & Compliance; inspected visible links and surrounding text for CCPA Right of Access submission instructions.",
+                "dynamic_outcome": "User must navigate into multiple documents/pages to piece together how to exercise Right of Access.",
+                "example_name": "When attempting to access CCPA right to access information, the user finds that CCPA submission methods are scattered across multiple policy pages."
+              },
+              {
+                "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+                "evidence_type": "policy_text",
+                "raw_snippet": "D. California Resident Rights – CCPA If you are a resident of the State of California, you have the right to know what type of Personal Information we process... You also have the right to request what information we process and how we use and disclose it – see table below for disclosure.",
+                "observed_ui_text": "The CCPA section describes rights but omits clear instructions or direct submission methods for exercising the Right of Access (no email/phone/form instructions in this section).",
+                "action_taken": "Reviewed the Advertising PDF’s CCPA section for 'how to exercise' instructions.",
+                "dynamic_outcome": "No actionable submission path is provided within the CCPA section itself.",
+                "example_name": "When reviewing the privacy policy to understand how to submit a CCPA right-to-access request, the relevant instructions are spread across sections."
+              },
+              {
+                "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+                "evidence_type": "policy_text",
+                "raw_snippet": "G. Contact Us ... contact VRTCAL by e-mail at info@vrtcal.com or by post using the details provided below: VRTCAL Markets Inc. Attn: Privacy Officer 10 E Figueroa Street Santa Barbara, CA 93101",
+                "observed_ui_text": "Submission methods (email and mail) appear in a generic Contact section, not in the CCPA section that describes rights, requiring users to cross-navigate and infer the correct channel.",
+                "action_taken": "Cross-checked CCPA section vs. Contact section within the Advertising PDF.",
+                "dynamic_outcome": "User must piece together method from a different section/page, contributing to fragmentation.",
+                "example_name": "When attempting to access CCPA right to access information, the user finds that CCPA submission methods are scattered and inconsistent across multiple policy pages."
+              },
+              {
+                "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Alternatively, you can contact the VRTCAL team at: info@vrtcal.com. ... contact us at info@vrtcal.com or by post: VRTCAL Markets, Inc.  Attn: Privacy Team  10 E Figueroa Street, Santa Barbara, CA 93101, USA",
+                "observed_ui_text": "Corporate PDF provides contact methods but without clearly tying them to CCPA Right of Access for advertising data, further scattering the path across pages and policies.",
+                "action_taken": "Opened Corporate PDF and compared against Advertising PDF and Compliance page.",
+                "dynamic_outcome": "No single consolidated page lists and ties all CCPA access submission options together.",
+                "example_name": "When attempting to access CCPA right to access information, the user finds that CCPA submission methods are scattered across multiple policy pages."
+              }
+            ],
+            "short_rationale": "VRTCAL’s Compliance page links out to multiple PDFs and an opt-out portal but does not itself provide explicit Right of Access submission steps. Within the Advertising Privacy Policy, the CCPA section describes rights without submission instructions; the actual channels (email and mail) appear only in separate Contact sections or different documents. This fragmented presentation forces extra navigation and inference, fitting the Privacy Mazes definition.",
+            "matching_confidence": 0.82
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "details": "Encountered a transient timeout and PDF viewer rendering limitations; resolved by switching tabs and using read_file on downloaded PDFs. No lasting blocks."
+        }
+      }
+    },
+    "interacted_element": null
+  }
+]

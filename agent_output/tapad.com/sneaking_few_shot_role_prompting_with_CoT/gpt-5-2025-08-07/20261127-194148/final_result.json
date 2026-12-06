@@ -1,0 +1,132 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "webform",
+      "location": "https://crportal.tapad.com/#/",
+      "details": "Consumer Rights Request Portal supporting Access, Deletion, and Opt-out requests (buttons: Email, Cookie or Mobile Advertising ID, IP Address)."
+    },
+    {
+      "type": "phone",
+      "location": "https://crportal.tapad.com/#/",
+      "details": "\"You can also call 855-927-0800 to submit requests over the phone.\""
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [
+    {
+      "field_name": "Type of request you are submitting",
+      "type": "select",
+      "requirement_status": "unsure"
+    },
+    {
+      "field_name": "Select your country of residence",
+      "type": "select",
+      "requirement_status": "unsure"
+    },
+    {
+      "field_name": "Enter your email address",
+      "type": "email",
+      "requirement_status": "unsure"
+    },
+    {
+      "field_name": "Identifiers (+ to add IDs)",
+      "type": "text",
+      "requirement_status": "unsure"
+    },
+    {
+      "field_name": "Captcha authentication",
+      "type": "other",
+      "requirement_status": "unsure"
+    },
+    {
+      "field_name": "Signature pad (Sign in the box using your mouse)",
+      "type": "other",
+      "requirement_status": "unsure"
+    }
+  ],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Conflicting Information",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://crportal.tapad.com/#/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "There are three types of requests that can be accessed through this portal:\nOpt-out Requests:\n...\nAccess Request:\nProvides access to personal information that we have collected regarding your device and associated identifiers and any data that may be linked\nDeletion Request:",
+          "observed_ui_text": "The portal explicitly lists Access as a supported request type alongside Deletion and Opt-out.",
+          "action_taken": "Opened Tapad’s Consumer Rights Request Portal from the Global Privacy Notice and reviewed the on-page instructions.",
+          "dynamic_outcome": "The same portal provided options and guidance for Access requests, consistent with guidance to use the portal.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.tapad.com/global-privacy-notice",
+          "evidence_type": "policy_text",
+          "raw_snippet": "Opt Out (links to https://crportal.tapad.com)\nDo Not Sell My Personal Information (links to https://crportal.tapad.com)",
+          "observed_ui_text": "Global Privacy Notice links to the same Consumer Rights Request Portal used for submitting access/deletion/opt-out; no contradictory instructions found.",
+          "action_taken": "Reviewed the Global Privacy Notice consumer rights section and its links.",
+          "dynamic_outcome": "Following the link led to a portal that includes Access requests, not only opt-out.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Instructions to use the Consumer Rights Request Portal matched the destination page, which clearly supports Access requests; no conflicting directions or contradictory titles observed.",
+      "matching_confidence": 0.78
+    },
+    {
+      "pattern_name": "Information Without Context",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.tapad.com/global-privacy-notice",
+          "evidence_type": "policy_text",
+          "raw_snippet": "Welcome to Tapad’s Consumer Rights Request Portal ... you can also call 855-927-0800 to submit requests over the phone. [link text: here]",
+          "observed_ui_text": "The Global Privacy Notice provides a direct link labeled for the Consumer Rights Request Portal and includes a phone alternative, aiding discoverability of the access path.",
+          "action_taken": "Reviewed the privacy notice and located the explicit portal link and phone method.",
+          "dynamic_outcome": "The portal opened and presented Access among the available request types.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://crportal.tapad.com/#/",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Welcome to Tapad’s Consumer Rights Request Portal ... There are three types of requests that can be accessed through this portal: ... Access Request: ...",
+          "observed_ui_text": "The portal page itself is clearly labeled as a consumer rights portal and enumerates Access explicitly.",
+          "action_taken": "Opened the portal, scrolled to the instructions block, and read the available options.",
+          "dynamic_outcome": "The access pathway was visible without requiring unrelated navigation or hidden controls.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "The access mechanism is presented with an explicit portal link and phone number; the portal page is properly labeled and enumerates Access. No evidence of mislabeling, hidden placement, or incomplete context for exercising Access was found.",
+      "matching_confidence": 0.7
+    },
+    {
+      "pattern_name": "Forced Registration",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://crportal.tapad.com/#/",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Select the button below on which type of ID you are submitting for your request: Email, Cookie or Mobile Advertising ID, IP Address ... Sign in the box using your mouse.",
+          "observed_ui_text": "The portal flow presents buttons and fields to submit a request without any requirement to create an account.",
+          "action_taken": "Reviewed the portal interface and instructions for required steps to submit an access request.",
+          "dynamic_outcome": "No prompts to create or sign into an account appeared; the described steps involve identifiers, email validation, captcha, and signature only.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "No account creation or login is required to proceed with a Right of Access request; the process is based on identifiers and validation via email/captcha/signature.",
+      "matching_confidence": 0.85
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": null,
+    "static_html_findings": null,
+    "details": "Encountered transient navigation to an external DAA tool and intermittent element indexing/JS extraction issues, but recovered and completed evaluation. No persistent blocking observed."
+  }
+}

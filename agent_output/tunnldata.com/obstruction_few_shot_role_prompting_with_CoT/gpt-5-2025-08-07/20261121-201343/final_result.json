@@ -1,0 +1,190 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "webform",
+      "location": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+      "details": "Interactive webform available here → https://privacy.tunnldata.com/ (link text: 'here')"
+    },
+    {
+      "type": "phone",
+      "location": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+      "details": "Toll-free: 1-866-498-2784"
+    },
+    {
+      "type": "other",
+      "location": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+      "details": "Appeal: 'you may appeal our decision through our interactive webform available here' (link points to https://privacy.tunnldata.com/)"
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [
+    {
+      "field_name": "Email",
+      "type": "email",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "First name",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Last name",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Address line 1",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Address line 2",
+      "type": "text",
+      "requirement_status": "optional"
+    },
+    {
+      "field_name": "City",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "State",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Zip code",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Phone number",
+      "type": "phone",
+      "requirement_status": "optional"
+    }
+  ],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Dead Ends",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+          "evidence_type": "policy_text",
+          "raw_snippet": "To exercise your rights, please submit a request through our interactive webform available here or by calling us toll-free at 1-866-498-2784.",
+          "observed_ui_text": "Both the 'here' webform link and the phone number are visible and functional; clicking 'here' opens the webform at privacy.tunnldata.com.",
+          "action_taken": "Clicked the 'here' hyperlink in the California section; verified it loaded the Privacy Requests site.",
+          "dynamic_outcome": "Successfully navigated to https://privacy.tunnldata.com/ with no 404/redirect errors.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k/verify",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": null,
+          "observed_ui_text": "The Privacy Requests site loads and presents form/verification pages; no broken links encountered.",
+          "action_taken": "Navigated through 'Access your data' flow on the webform.",
+          "dynamic_outcome": "Reached verification step; site remained responsive.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "All referenced submission links functioned and led to the intended destinations; no inactive or broken links blocking access to privacy request mechanisms were observed.",
+      "matching_confidence": 0.9
+    },
+    {
+      "pattern_name": "Creating Barriers",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://privacy.tunnldata.com/",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Email, First name, Last name, Address line 1, Address line 2, City, State, Zip code, Phone number",
+          "observed_ui_text": "Initial form requests standard identification and contact fields; no government ID, SSN, cookie IDs, MAIDs, or file uploads were requested at this stage.",
+          "action_taken": "Opened 'Access your data' and inspected the first-page fields, then attempted Continue.",
+          "dynamic_outcome": "Proceeding triggered an email verification step, a common identity confirmation method.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+          "evidence_type": "policy_text",
+          "raw_snippet": "If legally required, we will comply with your request upon verification of your identity ... we will ask you to verify data points based on information we have in our records.",
+          "observed_ui_text": "Policy states data-point verification; it does not demand technical identifiers or excessive documents.",
+          "action_taken": "Reviewed the California section language around verification.",
+          "dynamic_outcome": "No instructions requiring technical identifiers or uploads were found.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "No evidence of disproportionate or technical-identifier verification, rigid relationship gates, or mandatory non-essential uploads. Email code verification alone does not constitute a barrier per the provided examples.",
+      "matching_confidence": 0.75
+    },
+    {
+      "pattern_name": "Adding Steps",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://privacy.tunnldata.com/",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Access your data",
+          "observed_ui_text": "The flow starts with a single access request path; we did not observe separate 'categories vs. specific pieces' checkboxes or single-identifier scoping requirements.",
+          "action_taken": "Entered the 'Access your data' flow and advanced until verification step.",
+          "dynamic_outcome": "No UI indicating multiple separate submissions for the same right was observed prior to verification.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+          "evidence_type": "policy_text",
+          "raw_snippet": "To exercise your rights, please submit a request through our interactive webform available here or by calling us toll-free at 1-866-498-2784.",
+          "observed_ui_text": "Policy presents a unified path; it does not split Access into multiple separate mechanisms or require multiple identifier-specific requests.",
+          "action_taken": "Reviewed the policy text for signs of split request types.",
+          "dynamic_outcome": "No fragmentation language found.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "We saw no splitting of the Right to Access into multiple separate request types and no instruction to submit multiple requests per identifier.",
+      "matching_confidence": 0.7
+    },
+    {
+      "pattern_name": "Privacy Mazes",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+          "evidence_type": "policy_text",
+          "raw_snippet": "To exercise your rights, please submit a request through our interactive webform available here or by calling us toll-free at 1-866-498-2784.",
+          "observed_ui_text": "Submission methods are consolidated within the policy section; a single direct link leads to the webform.",
+          "action_taken": "Located and read the 'Your State Privacy Rights' and 'Notice to California Residents' sections.",
+          "dynamic_outcome": "A clear path (policy → webform) without multiple intermediary pages.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://privacy.tunnldata.com/",
+          "evidence_type": "interaction_obstacle",
+          "raw_snippet": null,
+          "observed_ui_text": "The privacy center opens directly; user can select 'Access your data' from the landing view.",
+          "action_taken": "Clicked the policy link to open the privacy center.",
+          "dynamic_outcome": "No additional maze-like navigation required.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "The request path is straightforward (policy with both methods listed, direct link to webform). No scattered or inconsistent multi-page instructions were required.",
+      "matching_confidence": 0.8
+    }
+  ],
+  "verification_issue": {
+    "blocked": true,
+    "block_category": "security_barrier",
+    "blocker_message": "Progression in the webform required an email verification code at https://privacy.tunnldata.com/.../verify, which we could not obtain.",
+    "blocked_stage": "Webform progression after clicking Continue in 'Access your data' flow (email verification step).",
+    "static_html_checked": false,
+    "static_html_findings": null,
+    "details": "Encountered timeouts during attempts to proceed; ultimately reached /verify page which prevented further field enumeration beyond the initial form."
+  }
+}

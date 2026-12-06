@@ -1,0 +1,3 @@
+url,is_url_valid_status
+https://www.thomsonreuters.com,True
+https://www.warmly.ai/,True

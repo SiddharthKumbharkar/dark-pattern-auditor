@@ -1,0 +1,24 @@
+🔗 Navigated to https://www.zs.com
+🔍 Scrolled down 10.0 pages
+Clicked a "Privacy Policy"
+Clicked a "California Privacy Notice"
+Clicked a "ZS Privacy Request Tool"
+Clicked a "ZS Privacy Request Tool"
+Switched to tab #F8EA
+Clicked input type=text id=userCountry aria-label=- Select Country -
+Typed 'United States'
+Waited for 5 seconds
+Clicked div "United States"
+Waited for 5 seconds
+Typed 'California'
+Waited for 5 seconds
+Clicked div
+Waited for 5 seconds
+Typed 'California'
+Sent keys: ArrowDown
+Sent keys: Enter
+Waited for 5 seconds
+Clicked div
+Waited for 5 seconds
+Typed 'California'
+{"observed_submission_methods": [{"type": "webform", "location": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002", "details": "Visible ZS Privacy Center form; California Privacy Notice directs users to this tool for exercising privacy rights."}], "meets_two_method_requirement": null, "form_fields": [{"field_name": "Country of residence", "type": "select", "requirement_status": "required"}, {"field_name": "State", "type": "select", "requirement_status": "required"}], "dark_patterns_detected": [{"pattern_name": "Hidden Information", "status": "not found", "evidence": [{"page_url": "https://www.zs.com/compliance/california-privacy-notice", "evidence_type": "policy_text", "raw_snippet": "To exercise your privacy rights or make inquiries about your personal data, please visit the ZS Privacy Request Tool.", "observed_ui_text": "The California Privacy Notice visibly presents a direct, underlined ZS Privacy Request Tool link; the actionable pathway was not disguised as ordinary text.", "action_taken": "Reviewed the California Privacy Notice and followed the visible privacy-request link.", "dynamic_outcome": "The link opened the ZS Privacy Center webform.", "timing_notes": null, "example_name": null}], "short_rationale": "No Hidden Information was observed because the California notice visibly and directly linked to the privacy request tool.", "matching_confidence": 0.9}, {"pattern_name": "Visual Prominence", "status": "not found", "evidence": [{"page_url": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002", "evidence_type": "ui_behavior", "raw_snippet": "Welcome to the ZS Privacy Center", "observed_ui_text": "The privacy request form is the primary content in the viewport. No competing account-creation or promotional element was observed in the request workflow; a small reCAPTCHA badge was present at the lower-right but did not overlap the form.", "action_taken": "Inspected the initial privacy-center viewport and reviewed the visible form layout.", "dynamic_outcome": "The request form remained visually prominent and accessible.", "timing_notes": null, "example_name": null}], "short_rationale": "No qualifying Visual Prominence pattern was observed in the accessible portion of the Right-to-Access workflow.", "matching_confidence": 0.75}, {"pattern_name": "Feedforward Ambiguity", "status": "not found", "evidence": [{"page_url": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002", "evidence_type": "interaction_obstacle", "raw_snippet": "Country of residence *  State *  Next", "observed_ui_text": "The form clearly labels the required Country and State controls and provides a Next button. Although repeated attempts did not commit the typed California value, the observed behavior is an interaction failure and does not by itself establish that the labels or destination inaccurately describe the request outcome.", "action_taken": "Selected United States, entered California, attempted dropdown selection and keyboard commitment, then waited after each interaction.", "dynamic_outcome": "The State control continued to display typed California and the workflow did not advance; no request was submitted.", "timing_notes": "Multiple waits of approximately 5 seconds were used after state interactions.", "example_name": null}], "short_rationale": "No clear mismatch between a privacy-rights instruction and the resulting destination was established. The unresolved selector is recorded as an interaction obstacle rather than a confirmed taxonomy match.", "matching_confidence": 0.65}], "verification_issue": {"blocked": true, "block_category": "interaction_failure", "blocker_message": "The required State combobox accepted typed text but did not commit California through visible suggestion clicks or keyboard selection, preventing progression to the action-type and identity fields.", "blocked_stage": "ZS Privacy Center initial Start request step, State of residence selection", "static_html_checked": false, "static_html_findings": null, "details": "The interaction plan could not be fully completed; no request was submitted."}}

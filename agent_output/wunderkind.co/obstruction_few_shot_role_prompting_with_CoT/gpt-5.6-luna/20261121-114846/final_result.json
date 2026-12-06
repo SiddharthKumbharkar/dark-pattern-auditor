@@ -1,0 +1,15 @@
+{
+  "observed_submission_methods": [],
+  "meets_two_method_requirement": null,
+  "form_fields": [],
+  "dark_patterns_detected": [],
+  "verification_issue": {
+    "blocked": true,
+    "block_category": "agent_reasoning_failure",
+    "blocker_message": "The interaction ended before the required footer and CCPA Right of Access investigation could be completed.",
+    "blocked_stage": "Homepage footer inspection",
+    "static_html_checked": false,
+    "static_html_findings": null,
+    "details": "No submission method, form, or dark-pattern evidence was verified."
+  }
+}

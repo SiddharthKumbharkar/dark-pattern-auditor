@@ -1,0 +1,8 @@
+URL: https://www.tapad.com
+URLs visited: 20
+Actions: 55
+Extracted items: 50
+Errors: 20
+Model actions: 55
+Screenshots copied: 19
+Videos moved: 0

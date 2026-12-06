@@ -1,0 +1,8 @@
+URL: https://www.upscapital.com
+URLs visited: 11
+Actions: 17
+Extracted items: 17
+Errors: 11
+Model actions: 17
+Screenshots copied: 10
+Videos moved: 0

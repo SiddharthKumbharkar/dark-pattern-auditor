@@ -1,0 +1,32 @@
+🔗 Navigated to https://www.zs.com
+Waited for 5 seconds
+🔍 Scrolled down 10.0 pages
+Clicked a "Privacy Policy"
+Clicked a "California Privacy Notice"
+Clicked a "ZS Privacy Request Tool"
+Clicked a "ZS Privacy Request Tool"
+Switched to tab #93D4
+Clicked input type=text id=userCountry aria-label=- Select Country -
+Typed 'United States'
+Sent keys: Enter
+Clicked div "United States"
+Waited for 5 seconds
+Typed 'California'
+Clicked input type=text id=userCountryDivision aria-label=- Select State -
+Clicked input type=text id=userCountryDivision aria-label=- Select State -
+Clicked div "California"
+Clicked div
+Waited for 5 seconds
+Clicked div "California"
+Waited for 5 seconds
+Clicked input type=text id=userType aria-label=- Select Type -
+Clicked div "Consumer"
+Waited for 5 seconds
+Clicked button "Next"
+Waited for 5 seconds
+Clicked label id=BigidRadio-root aria-label=View your Data
+Clicked button "Next"
+Waited for 5 seconds
+Clicked button "Next"
+Waited for 5 seconds
+{"observed_submission_methods": [{"type": "webform", "location": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002", "details": "The California Privacy Notice visibly directs users to the ZS Privacy Request Tool. The tool supports selecting View your Data and collecting requestor contact details."}], "meets_two_method_requirement": false, "form_fields": [{"field_name": "Country of residence", "type": "select", "requirement_status": "required"}, {"field_name": "State", "type": "select", "requirement_status": "required"}, {"field_name": "I am a / relationship", "type": "select", "requirement_status": "required"}, {"field_name": "Submit a request for", "type": "radio", "requirement_status": "required"}, {"field_name": "Request type / action: View your Data", "type": "radio", "requirement_status": "required"}, {"field_name": "First name", "type": "text", "requirement_status": "required"}, {"field_name": "Last name", "type": "text", "requirement_status": "required"}, {"field_name": "Email", "type": "email", "requirement_status": "required"}], "dark_patterns_detected": [{"pattern_name": "Conflicting Information", "status": "not found", "evidence": [{"page_url": "https://www.zs.com/compliance/california-privacy-notice", "evidence_type": "policy_text", "raw_snippet": "To exercise your privacy rights or make inquiries about your personal data, please visit the ZS Privacy Request Tool.", "observed_ui_text": "The policy instruction to use the ZS Privacy Request Tool was consistent with the destination interface, which offered the View your Data access option.", "action_taken": "Reviewed the California Privacy Notice and followed its visible ZS Privacy Request Tool link; selected United States, California, Consumer, Myself, and View your Data.", "dynamic_outcome": "The destination form provided an access-request path and did not present contradictory opt-out-only framing or conflicting submission instructions.", "timing_notes": "The tool was allowed to load after navigation and staged selections.", "example_name": null}], "short_rationale": "No direct contradiction was observed between the California Privacy Notice and the request tool. The policy directed users to a general privacy request tool, and the tool visibly supported View your Data.", "matching_confidence": 0.86}, {"pattern_name": "Information Without Context", "status": "not found", "evidence": [{"page_url": "https://www.zs.com/compliance/california-privacy-notice", "evidence_type": "policy_text", "raw_snippet": "To exercise your privacy rights or make inquiries about your personal data, please visit the ZS Privacy Request Tool.", "observed_ui_text": "The California-specific notice provided a direct, visible link to the privacy request tool rather than placing the access mechanism only in an unrelated section.", "action_taken": "Reviewed the California Privacy Notice and opened the visible ZS Privacy Request Tool link.", "dynamic_outcome": "The linked tool clearly displayed the staged request flow, including “Select an action” and the selected “View your Data” option.", "timing_notes": "The link opened the request tool in a separate tab.", "example_name": null}], "short_rationale": "The access pathway was discoverable from the California Privacy Notice and the form used a clear semantic label, View your Data, for the access request. No opt-out-only title, vague access label, or misplaced mechanism was observed.", "matching_confidence": 0.84}, {"pattern_name": "Forced Registration", "status": "not found", "evidence": [{"page_url": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002", "evidence_type": "ui_behavior", "raw_snippet": "Tell us who you are\nRequestor contact details\nFirst name\nLast name\nEmail\nYour email is used for identification and to track your request.", "observed_ui_text": "The final visible stage requested ordinary identity/contact details and did not display an account-creation step, username, password, or registration requirement.", "action_taken": "Advanced through the Start request and Select an action stages to the Tell us who you are stage and inspected the complete visible form without submitting.", "dynamic_outcome": "The form displayed First name, Last name, Email, and a Submit button; no account registration control or account-creation instruction appeared.", "timing_notes": "The form was inspected after the staged selections had updated.", "example_name": null}], "short_rationale": "No forced registration pattern was observed. The flow requested contact details for identification and tracking but did not require creating an account or provide an account-registration step.", "matching_confidence": 0.9}], "verification_issue": {"blocked": false, "block_category": "no_blocking", "blocker_message": null, "blocked_stage": null, "static_html_checked": true, "static_html_findings": "The visible input elements for First name, Last name, and Email exposed required=true attributes; all three were also visibly marked with asterisks. The staged location, relationship, target, and action selections were visibly committed before reaching the final stage.", "details": "Earlier dropdown commitment attempts required retries, but the selections were ultimately completed and the access-request identity stage was reached. The request was not submitted."}}

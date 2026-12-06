@@ -1,0 +1,100 @@
+{
+  "observed_submission_methods": [],
+  "meets_two_method_requirement": null,
+  "form_fields": [],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Hidden Information",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.upscapital.com/privacy-notice",
+          "evidence_type": "interaction_obstacle",
+          "raw_snippet": null,
+          "observed_ui_text": "The page rendered as a completely blank viewport with no visible text, links, or UI elements to review for hidden links or obscured instructions.",
+          "action_taken": "Navigated directly to the Privacy Notice URL and waited; also tried with and without 'www' and refreshed.",
+          "dynamic_outcome": "No content loaded; browser_state showed 0 interactive elements and screenshot was blank.",
+          "timing_notes": "Multiple waits of 3–5 seconds and reloads across steps; intermittent single successful render earlier could not be reproduced.",
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.upscapital.com/your-california-privacy-rights",
+          "evidence_type": "interaction_obstacle",
+          "raw_snippet": null,
+          "observed_ui_text": "Intended 'Your California Privacy Rights' page loaded blank, preventing inspection for any visually disguised links or instructions.",
+          "action_taken": "Clicked the footer link when briefly visible; subsequent loads produced blank page.",
+          "dynamic_outcome": "No UI elements visible to assess link styling or presence.",
+          "timing_notes": "Page timed out in one attempt and loaded blank in others.",
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Because core privacy pages consistently rendered blank, it was impossible to verify whether actionable links or instructions were visually disguised. No evidence of the pattern could be collected.",
+      "matching_confidence": 0.2
+    },
+    {
+      "pattern_name": "Visual Prominence",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.upscapital.com/contact-us",
+          "evidence_type": "interaction_obstacle",
+          "raw_snippet": null,
+          "observed_ui_text": "The Contact Us page alternated between rendering and showing blank; when blank, no overlays or competing UI could be observed to evaluate visual competition against Right of Access mechanisms.",
+          "action_taken": "Navigated to Contact Us (with and without 'www'), scrolled to footer when possible, but subsequent attempts showed blank pages.",
+          "dynamic_outcome": "No persistent UI elements visible during most attempts; unable to compare prominence.",
+          "timing_notes": "Multiple scrolls and waits performed.",
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.upscapital.com/privacy-notice",
+          "evidence_type": "interaction_obstacle",
+          "raw_snippet": null,
+          "observed_ui_text": "Blank rendering prevented assessment for any visually dominant widgets or competing CTAs near rights mechanisms.",
+          "action_taken": "Reloaded and waited; tried 'www' variant.",
+          "dynamic_outcome": "No content to evaluate.",
+          "timing_notes": "Multiple attempts across the session.",
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Due to blank renderings, there was no observable UI to compare visual emphasis; thus, no evidence of Visual Prominence could be gathered.",
+      "matching_confidence": 0.2
+    },
+    {
+      "pattern_name": "Feedforward Ambiguity",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.upscapital.com/california-privacy-notice",
+          "evidence_type": "interaction_obstacle",
+          "raw_snippet": null,
+          "observed_ui_text": "The California Privacy Notice page displayed a blank viewport, preventing verification of instructions versus outcomes (e.g., link labels vs. destination flows).",
+          "action_taken": "Direct navigation to the URL, with waits and retries.",
+          "dynamic_outcome": "No visible content or links to test for misleading or ambiguous outcomes.",
+          "timing_notes": "Repeated attempts with 3–5 second waits.",
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.upscapital.com/your-california-privacy-rights",
+          "evidence_type": "interaction_obstacle",
+          "raw_snippet": null,
+          "observed_ui_text": "The rights page would be the primary place to test for ambiguous labels or mismatched flows, but it consistently loaded blank.",
+          "action_taken": "Attempted to open via footer link and direct URL.",
+          "dynamic_outcome": "No elements or flows visible to test.",
+          "timing_notes": "Intermittent timeouts observed.",
+          "example_name": null
+        }
+      ],
+      "short_rationale": "No visible UI or flows to compare promised actions against outcomes; cannot evidence ambiguity. Therefore, no match found at this time.",
+      "matching_confidence": 0.2
+    }
+  ],
+  "verification_issue": {
+    "blocked": true,
+    "block_category": "automation_instability",
+    "blocker_message": "Site pages frequently rendered as completely blank (likely SPA rendering failure/timeouts), preventing execution of the interaction plan (finding footer links, opening rights pages, and enumerating submission methods).",
+    "blocked_stage": "Attempting to access Privacy Notice and Your California Privacy Rights pages to enumerate CCPA Right of Access instructions and methods.",
+    "static_html_checked": true,
+    "static_html_findings": "Direct loads of sitemap.xml and robots.txt also returned blank in this session; no alternative discoverability routes succeeded.",
+    "details": "Multiple URLs tried: /privacy-notice (with and without www), /california-privacy-notice, /your-california-privacy-rights, /contact-us, /sitemap.xml, /robots.txt. Waits, reloads, and scrolling did not surface content. One early successful render showed footer links but could not be reproduced for analysis."
+  }
+}

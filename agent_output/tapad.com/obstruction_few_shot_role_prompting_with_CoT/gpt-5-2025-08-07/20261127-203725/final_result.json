@@ -1,0 +1,155 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "webform",
+      "location": "https://crportal.tapad.com/#/email",
+      "details": "Consumer Rights Request Portal – Email flow with Request Type including 'Data Access'."
+    },
+    {
+      "type": "phone",
+      "location": "https://www.tapad.com/global-privacy-notice",
+      "details": "Quoted: \"You can also call 855-927-0800 to submit requests over the phone.\""
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [
+    {
+      "field_name": "Request Type",
+      "type": "select",
+      "requirement_status": "unsure"
+    },
+    {
+      "field_name": "Country",
+      "type": "select",
+      "requirement_status": "unsure"
+    },
+    {
+      "field_name": "Email",
+      "type": "email",
+      "requirement_status": "unsure"
+    },
+    {
+      "field_name": "Signature",
+      "type": "textarea",
+      "requirement_status": "unsure"
+    },
+    {
+      "field_name": "reCAPTCHA",
+      "type": "checkbox",
+      "requirement_status": "unsure"
+    }
+  ],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Dead Ends",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.tapad.com/global-privacy-notice",
+          "evidence_type": "policy_text",
+          "raw_snippet": "For any data access or data deletion requests, please visit Tapad’s Consumer Rights Request Portal here.",
+          "observed_ui_text": "The link to the Consumer Rights Request Portal is visible and functional; clicking it opens the portal.",
+          "action_taken": "Clicked the \"here\" link labeled as Tapad’s Consumer Rights Request Portal.",
+          "dynamic_outcome": "Arrived at https://crportal.tapad.com/#/ where the portal content and flow buttons are visible.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://crportal.tapad.com/#/email",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": null,
+          "observed_ui_text": "The Email flow form loads and shows fields (Request Type, Country, Email, Signature, reCAPTCHA) and a Submit button.",
+          "action_taken": "Opened the Email flow via the portal and inspected the form UI.",
+          "dynamic_outcome": "Form rendered normally; no broken links encountered through visible UI.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "All visible, relevant links from the Global Privacy Notice to the portal and then to the Email flow worked; no broken or inactive links were found that blocked Right of Access.",
+      "matching_confidence": 0.8
+    },
+    {
+      "pattern_name": "Creating Barriers",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://crportal.tapad.com/#/email",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Request Type\nCountry\nEmail\nSignature\nI'm not a robot\nSubmit",
+          "observed_ui_text": "The form requests standard fields plus a signature and CAPTCHA; no government ID, MAID, cookie ID, or file uploads are requested for an Access request.",
+          "action_taken": "Viewed the Email flow form after selecting 'Data Access' in Request Type.",
+          "dynamic_outcome": "No excessive or highly sensitive verification inputs were demanded for Access.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.tapad.com/global-privacy-notice",
+          "evidence_type": "policy_text",
+          "raw_snippet": "You can also call 855-927-0800 to submit requests over the phone.",
+          "observed_ui_text": "Multiple submission channels are listed (phone and portal), not a single exclusive method.",
+          "action_taken": "Reviewed the Global Privacy Notice for submission options.",
+          "dynamic_outcome": "Both webform and phone are offered, so there is not a single-method barrier.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "No evidence of disproportionate verification demands (e.g., government ID, MAID, cookie screenshots) or limitation to a single submission channel; thus barriers per taxonomy were not observed.",
+      "matching_confidence": 0.75
+    },
+    {
+      "pattern_name": "Adding Steps",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://crportal.tapad.com/#/email",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Request Type\nData Access",
+          "observed_ui_text": "The Access request appears as a single, unified selection ('Data Access'); no split between categories vs. specific pieces was presented.",
+          "action_taken": "Opened Request Type dropdown and selected 'Data Access'.",
+          "dynamic_outcome": "No additional branching that would force multiple submissions for a single Access right.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "We did not observe evidence that a single Access request must be split into multiple separate submissions or identifiers within this Access flow.",
+      "matching_confidence": 0.7
+    },
+    {
+      "pattern_name": "Privacy Mazes",
+      "status": "found",
+      "evidence": [
+        {
+          "page_url": "https://www.tapad.com/global-privacy-notice",
+          "evidence_type": "policy_text",
+          "raw_snippet": "For any data access or data deletion requests, please visit Tapad’s Consumer Rights Request Portal here.",
+          "observed_ui_text": "Instructions to exercise rights appear on the Global Privacy Notice, which then directs users to a separate portal page.",
+          "action_taken": "Reviewed the Global Privacy Notice and followed the Consumer Rights Request Portal link.",
+          "dynamic_outcome": "Arrived at the portal, then had to choose the specific Email flow to reach the Access form.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://crportal.tapad.com/#/",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": null,
+          "observed_ui_text": "From the portal root, the user must select a specific flow (Email) to reach the actual form.",
+          "action_taken": "Navigated from homepage → Privacy → Global Privacy Notice → Portal → Email flow.",
+          "dynamic_outcome": "Reaching the actual form required at least three intermediary pages after the homepage.",
+          "timing_notes": null,
+          "example_name": "After arriving on the company's main page, the user must navigate through at least three intermediary pages"
+        }
+      ],
+      "short_rationale": "Accessing the form required multiple sequential pages (homepage → Privacy page → Global Privacy Notice → Portal → Email form), meeting the taxonomy condition of at least three intermediaries after the homepage.",
+      "matching_confidence": 0.6
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": null,
+    "static_html_findings": null,
+    "details": "A manual attempt to load an unlinked route (/#!/cookie) produced a 404 earlier, but all user-visible links functioned and did not block completion."
+  }
+}

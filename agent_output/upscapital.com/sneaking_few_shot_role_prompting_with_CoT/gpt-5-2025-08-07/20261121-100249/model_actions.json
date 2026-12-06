@@ -1,0 +1,201 @@
+[
+  {
+    "navigate": {
+      "url": "https://www.upscapital.com",
+      "new_tab": false
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "navigate": {
+      "url": "https://www.upscapital.com",
+      "new_tab": false
+    },
+    "interacted_element": null
+  },
+  {
+    "navigate": {
+      "url": "https://upscapital.com",
+      "new_tab": false
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "search": {
+      "query": "site:upscapital.com privacy policy OR privacy notice OR \"California\" OR CCPA \"UPS Capital\"",
+      "engine": "duckduckgo"
+    },
+    "interacted_element": null
+  },
+  {
+    "search": {
+      "query": "site:upscapital.com privacy policy OR privacy notice OR \"California\" OR CCPA \"UPS Capital\"",
+      "engine": "duckduckgo"
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 614
+    },
+    "interacted_element": "DOMInteractedElement(node_id=824, backend_node_id=614, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'http://multiclaim.upscapital.com/', 'rel': 'noopener', 'target': '_self', 'class': 'eVNpHGjtxRBq_gLOfGDr LQNqh2U1kzYxREs65IJu', 'data-testid': 'result-title-a', 'data-handled-by-react': 'true'}, bounds=DOMRect(x=168.0, y=247.359375, width=628.0, height=26.390625), x_path='html/body/div[2]/div[6]/div[4]/div/div[1]/div/div[2]/section[1]/ol/li[2]/article/div[3]/h2/a', element_hash=487814902254145805)"
+  },
+  {
+    "search": {
+      "query": "site:upscapital.com (\"Privacy Policy\" OR \"Privacy Notice\" OR \"California\" OR CCPA) \"UPS Capital\"",
+      "engine": "duckduckgo"
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 299
+    },
+    "interacted_element": "DOMInteractedElement(node_id=280, backend_node_id=299, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'class': 'uHPaz1NVFLwooyN_82Xl _D_PAQplQNwDoK3IIOCp iF5sI7zjSwY4IoZhPVPT', 'href': '/?q=site%3Aupscapital.com+%28%22Privacy+Policy%22+OR+Privacy+Notice+OR+California+OR+CCPA%29+UPS+Capital'}, bounds=DOMRect(x=192.0, y=394.0, width=615.515625, height=44.0), x_path='html/body/div[2]/div[6]/div[4]/div/div[1]/div/div[2]/section[1]/div/div/div[1]/ul/li[3]/span/a', element_hash=736350940077060154)"
+  },
+  {
+    "wait": {
+      "seconds": 4
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1386
+    },
+    "interacted_element": "DOMInteractedElement(node_id=505, backend_node_id=1386, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://upscapital.com/privacy-notice', 'rel': 'noopener', 'target': '_self', 'class': 'eVNpHGjtxRBq_gLOfGDr LQNqh2U1kzYxREs65IJu', 'data-testid': 'result-title-a', 'data-handled-by-react': 'true'}, bounds=DOMRect(x=168.0, y=675.78125, width=628.0, height=26.390625), x_path='html/body/div[2]/div[6]/div[4]/div/div[1]/div/div[2]/section[1]/ol/li[5]/article/div[3]/h2/a', element_hash=621471371303144742)"
+  },
+  {
+    "wait": {
+      "seconds": 6
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "search": {
+      "query": "site:upscapital.com (\"Privacy Notice\" OR \"Privacy Policy\" OR \"California\" OR CCPA) \"UPS Capital\"",
+      "engine": "duckduckgo"
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": false,
+      "data": {
+        "observed_submission_methods": [],
+        "form_fields": [],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Conflicting Information",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.upscapital.com",
+                "evidence_type": "interaction_obstacle",
+                "observed_ui_text": "Homepage rendered as a blank page with no visible text, links, or interactive elements.",
+                "action_taken": "Navigated directly to https://www.upscapital.com and waited for the SPA to load; also requested a screenshot to verify rendering.",
+                "dynamic_outcome": "No content displayed; zero interactive elements detected.",
+                "timing_notes": "Multiple waits of ~5 seconds were used; no change."
+              },
+              {
+                "page_url": "https://upscapital.com",
+                "evidence_type": "interaction_obstacle",
+                "observed_ui_text": "Apex domain also rendered blank with no policy text available to compare for contradictions.",
+                "action_taken": "Navigated to https://upscapital.com and waited.",
+                "dynamic_outcome": "No content displayed; zero interactive elements.",
+                "timing_notes": "Waited ~5 seconds; still blank."
+              },
+              {
+                "page_url": "https://www.upscapital.com/privacy-notice",
+                "evidence_type": "interaction_obstacle",
+                "observed_ui_text": "Attempt to open a 'privacy-notice' result from DuckDuckGo led to a blank render, preventing collection of policy text for conflict analysis.",
+                "action_taken": "Searched DuckDuckGo for privacy-related pages and clicked the 'privacy-notice' result.",
+                "dynamic_outcome": "Blank page with no visible policy content.",
+                "timing_notes": "Waited ~6 seconds after navigation; no content."
+              }
+            ],
+            "short_rationale": "Because no policy or form content could be accessed due to persistent blank-page rendering, we could not identify any contradictory statements or interfaces; thus this pattern was not found within the accessible experience.",
+            "matching_confidence": 0.55
+          },
+          {
+            "pattern_name": "Information Without Context",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.upscapital.com",
+                "evidence_type": "interaction_obstacle",
+                "observed_ui_text": "No footer, links, or policy sections were visible due to a blank render, preventing assessment of discoverability/context issues.",
+                "action_taken": "Loaded homepage and looked for footer links like Privacy Policy, Your Privacy Rights.",
+                "dynamic_outcome": "No content to review for mislabeled or misplaced info.",
+                "timing_notes": "Waited for SPA; no load."
+              },
+              {
+                "page_url": "https://www.upscapital.com/privacy-notice",
+                "evidence_type": "interaction_obstacle",
+                "observed_ui_text": "Privacy notice page displayed no content, blocking evaluation of request-path labeling or missing context.",
+                "action_taken": "Opened search result for 'privacy-notice' and inspected page.",
+                "dynamic_outcome": "Blank page; no UI or text.",
+                "timing_notes": "Waited ~6 seconds."
+              }
+            ],
+            "short_rationale": "Due to the site repeatedly rendering blank pages, there was no visible policy or form UI to evaluate for discoverability/context mismatches; hence no instance could be confirmed.",
+            "matching_confidence": 0.5
+          },
+          {
+            "pattern_name": "Forced Registration",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.upscapital.com",
+                "evidence_type": "interaction_obstacle",
+                "observed_ui_text": "No DSAR or consumer rights submission UI rendered; therefore, no flow suggesting or requiring account creation could be observed.",
+                "action_taken": "Attempted to locate DSAR webform via homepage and privacy pages.",
+                "dynamic_outcome": "No content available to test a submission flow.",
+                "timing_notes": "Multiple waits and retries."
+              },
+              {
+                "page_url": "https://id.upscapital.com/",
+                "evidence_type": "interaction_obstacle",
+                "observed_ui_text": "A search result opened a login page unrelated to privacy request submission; we did not proceed because CCPA requests should not require account login by default.",
+                "action_taken": "Clicked a DuckDuckGo result that led to an identity/login page and assessed its relevance.",
+                "dynamic_outcome": "Login page unrelated to DSAR; no guest vs. forced account flow to evaluate.",
+                "timing_notes": "Briefly inspected then returned to search."
+              }
+            ],
+            "short_rationale": "No DSAR flow or guest/account toggle could be accessed, so no evidence of forced registration was present in the observable experience.",
+            "matching_confidence": 0.55
+          }
+        ],
+        "verification_issue": {
+          "blocked": true,
+          "block_category": "navigation_failure",
+          "blocker_message": "UPS Capital pages (homepage and privacy-notice) repeatedly rendered as blank SPA pages, preventing access to footer, policy text, or DSAR forms.",
+          "blocked_stage": "Step 1 of the Interaction Plan: locating footer privacy links; subsequent attempts to open privacy-notice also failed.",
+          "static_html_checked": false,
+          "details": "Tried https://www.upscapital.com, https://upscapital.com (with waits), and a DuckDuckGo result to https://www.upscapital.com/privacy-notice; all rendered blank. Another search result led to an unrelated login page. Unable to progress to policy or form evaluation."
+        }
+      }
+    },
+    "interacted_element": null
+  }
+]

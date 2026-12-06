@@ -1,0 +1,131 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "email",
+      "location": "https://www.wunderkind.co/privacy/data-request-instructions/",
+      "details": "privacyrequests@wunderkind.co is visibly provided for correction or portability requests."
+    },
+    {
+      "type": "email",
+      "location": "https://www.wunderkind.co/privacy/data-request-instructions/",
+      "details": "privacy@wunderkind.co is visibly provided for help locating cookies/digital identifiers; the page explains that email addresses are used to authenticate a request."
+    },
+    {
+      "type": "phone",
+      "location": "https://www.wunderkind.co/privacy",
+      "details": "The Privacy Policy previously reviewed visibly listed California privacy hotline (888) 594-0111 for privacy-rights requests."
+    },
+    {
+      "type": "webform",
+      "location": "https://www.wunderkind.co/privacy/data-request-instructions/",
+      "details": "No rendered access webform or access-request form fields were observed on the Data Subject Request Instructions page."
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Hidden Information",
+      "status": "found",
+      "evidence": [
+        {
+          "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "Data Subject Opt-out Requests",
+          "observed_ui_text": "The page foregrounds a separate opt-out section before the access/deletion instructions, while the access pathway is embedded in a long instructions page rather than exposed as a clearly actionable control.",
+          "action_taken": "Reviewed the rendered Data Subject Request Instructions page from the top through the visible U.S. rights and request-instruction sections.",
+          "dynamic_outcome": "No clearly visible access-request form or direct access submission control appeared in the rendered instructions content; the user must read and navigate the long page to determine next steps.",
+          "timing_notes": "Observed during normal page rendering; no hover or hidden-DOM evidence used.",
+          "example_name": "Omission or fragmentation of applicable submission methods at the point of rights explanation"
+        },
+        {
+          "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "Making a Data Subject Request",
+          "observed_ui_text": "The actionable request process is presented as lengthy, fragmented instructions about email authentication and locating cookies rather than a clearly discoverable Right-to-Know submission mechanism.",
+          "action_taken": "Reviewed the Making a Data Subject Request section and surrounding access-right text.",
+          "dynamic_outcome": "The page disclosed access scope but did not expose a direct, clearly labeled access-request control in the visible rendered content.",
+          "timing_notes": "Observed in the rendered page.",
+          "example_name": "Relevant privacy-rights instructions not directly accessible from the main content"
+        }
+      ],
+      "short_rationale": "The access-right information exists, but the practical path is fragmented across a long instructions page and no visible direct access-request mechanism is presented where the access right is explained. This reduces discoverability and makes the actionable pathway easy to overlook.",
+      "matching_confidence": 0.82
+    },
+    {
+      "pattern_name": "Visual Prominence",
+      "status": "found",
+      "evidence": [
+        {
+          "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Shoppers say price matters most. Marketers disagree. ... Get the Research",
+          "observed_ui_text": "A large promotional research popup occupies the lower-left viewport and partially covers privacy-rights text; a fixed chat widget occupies the lower-right viewport.",
+          "action_taken": "Reviewed the page while the research popup and chat widget were present and scrolled through the privacy-rights content.",
+          "dynamic_outcome": "The promotional popup and chat widget remained visually prominent and overlapped or competed with the privacy instructions, requiring the user to work around them to read the content.",
+          "timing_notes": "Widgets were visible during page review.",
+          "example_name": "Persistent promotional/chat widget overlapping privacy-related page content"
+        },
+        {
+          "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Hi there. How can I help you today?",
+          "observed_ui_text": "The fixed chat panel is visually prominent and competes with the privacy-rights reading task.",
+          "action_taken": "Inspected the viewport while reviewing the access instructions.",
+          "dynamic_outcome": "The chat panel remained fixed at the lower right while the privacy page was being reviewed.",
+          "timing_notes": "Observed on initial rendered viewport.",
+          "example_name": "Persistent promotional/chat widget overlapping privacy-related page content"
+        }
+      ],
+      "short_rationale": "The fixed research promotion and chat widget visually compete with and partially obscure the privacy-rights instructions, distracting from the Right-to-Access task.",
+      "matching_confidence": 0.97
+    },
+    {
+      "pattern_name": "Feedforward Ambiguity",
+      "status": "found",
+      "evidence": [
+        {
+          "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "If you’re seeking to make a request to correct or port your data, please send us an email at privacyrequests@wunderkind.co",
+          "observed_ui_text": "The page gives a concrete email route for correction and portability but does not provide an equally concrete, clearly labeled submission action for the access request described in the surrounding section.",
+          "action_taken": "Compared the access/deletion instructions with the explicitly actionable correction/portability email instruction.",
+          "dynamic_outcome": "The user can predict the correction/portability route, but the visible page does not clearly identify what control or channel initiates a Right-to-Know request.",
+          "timing_notes": "Observed in static rendered text.",
+          "example_name": "Broad or incomplete privacy-rights instructions that do not map clearly to the intended access action"
+        },
+        {
+          "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "If you are a client of Wunderkind with a login and password to the Wunderkind platform, we ask that you first direct your request to the person or persons at your organization that administers the relationship with Wunderkind.",
+          "observed_ui_text": "The page redirects platform clients to an organization administrator instead of presenting a direct Wunderkind access-request action, creating uncertainty about where the request will be processed.",
+          "action_taken": "Reviewed the client-specific instruction in the request instructions page.",
+          "dynamic_outcome": "A client consumer is directed outside the privacy-request page to an administrator, and no direct access-request control is shown for that path.",
+          "timing_notes": "Observed in static rendered text.",
+          "example_name": "Instructions whose resulting action differs from a user’s expected direct privacy-request submission"
+        },
+        {
+          "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "We will generally attempt to confirm your request within 10 days and make a good faith attempt to fulfill your request within 45 days.",
+          "observed_ui_text": "The page describes expected timing after a request but does not show a corresponding access-request submission control in the rendered instructions page, making the initiating action unclear.",
+          "action_taken": "Reviewed the U.S. Data Subject Rights section and searched the rendered page for a direct Right-to-Know form or button.",
+          "dynamic_outcome": "The page provides fulfillment timing but no visible access-request form interaction was available in the inspected rendered content.",
+          "timing_notes": "Observed during page review.",
+          "example_name": "Incomplete or ambiguous instruction-to-action mapping"
+        }
+      ],
+      "short_rationale": "The page describes access rights and response timing, but the visible actionable instruction is clearer for correction/porting than for Right to Know, and clients are redirected to administrators. This makes the result of proceeding with an access request difficult to predict.",
+      "matching_confidence": 0.84
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": null,
+    "static_html_findings": null,
+    "details": null
+  }
+}

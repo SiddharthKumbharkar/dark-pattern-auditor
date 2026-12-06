@@ -1,0 +1,159 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "email",
+      "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+      "details": "Contact VRTCAL by e-mail at info@vrtcal.com (Contact Us section)."
+    },
+    {
+      "type": "mail",
+      "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+      "details": "VRTCAL Markets Inc., Attn: Privacy Officer, 10 E Figueroa Street, Santa Barbara, CA 93101."
+    },
+    {
+      "type": "email",
+      "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+      "details": "Contact VRTCAL team at: info@vrtcal.com."
+    },
+    {
+      "type": "mail",
+      "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+      "details": "VRTCAL Markets, Inc., Attn: Privacy Team, 10 E Figueroa Street, Santa Barbara, CA 93101, USA."
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Dead Ends",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.vrtcal.com/compliance.php",
+          "evidence_type": "interaction_obstacle",
+          "raw_snippet": null,
+          "observed_ui_text": "Privacy & Compliance page displayed functional links: Advertising Platform Privacy Policy (PDF), Corporate Privacy Policy (PDF), Data Privacy Framework (PDF), Consumer Opt-Out Portal, and Contact Privacy & Compliance Team. All selected links loaded successfully.",
+          "action_taken": "Clicked Privacy & Compliance from footer; opened both policy PDFs; verified they loaded; navigated back and forth.",
+          "dynamic_outcome": "No 404s or inactive links; PDFs accessible.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+          "evidence_type": "policy_text",
+          "raw_snippet": "This privacy policy does not govern (i) the collection and use of data on our website (www.vrtcal.com) – that information can be found at https://vrtcal.com/docs/PrivacyPolicy-Corporate.pdf;",
+          "observed_ui_text": "Cross-reference link is functional and loads the Corporate Privacy Policy.",
+          "action_taken": "Opened Advertising PDF and followed the referenced Corporate PDF link.",
+          "dynamic_outcome": "Corporate PDF loaded normally.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "All inspected privacy links and referenced PDFs were functional, with no broken or misleading redirections that prevented access to rights information.",
+      "matching_confidence": 0.85
+    },
+    {
+      "pattern_name": "Creating Barriers",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+          "evidence_type": "policy_text",
+          "raw_snippet": "G. Contact Us For more information about our privacy practices, if you have questions, or if you would like to make a complaint, please contact VRTCAL by e-mail at info@vrtcal.com or by post using the details provided below: VRTCAL Markets Inc. Attn: Privacy Officer 10 E Figueroa Street Santa Barbara, CA 93101",
+          "observed_ui_text": "At least two distinct channels (email and postal mail) are provided; no excessive identity verification or device-ID requirements for CCPA requests are stated.",
+          "action_taken": "Reviewed Advertising PDF Contact section and California section.",
+          "dynamic_outcome": "Channels available without disproportionate verification steps.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+          "evidence_type": "policy_text",
+          "raw_snippet": "Alternatively, you can contact the VRTCAL team at: info@vrtcal.com.",
+          "observed_ui_text": "Email channel available. No statement restricting requests to a single webform.",
+          "action_taken": "Reviewed Corporate PDF contact and California disclosures.",
+          "dynamic_outcome": "Multiple channels observed; no single-method limitation.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "VRTCAL lists at least two submission methods (email and mail). We did not observe requirements to provide technical identifiers or sensitive documents for CCPA verification, nor gating fields typical of the barriers taxonomy.",
+      "matching_confidence": 0.75
+    },
+    {
+      "pattern_name": "Adding Steps",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.vrtcal.com/compliance.php",
+          "evidence_type": "interaction_obstacle",
+          "raw_snippet": null,
+          "observed_ui_text": "No Right of Access webform was presented; thus no evidence of request scoping to single identifiers or forced multiple separate submissions via UI.",
+          "action_taken": "Visited Compliance page and looked for any access request forms or multiple segmented request types.",
+          "dynamic_outcome": "No form fields splitting request types or identifiers were present.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "We did not encounter a webform or instructions requiring multiple separate submissions per identifier or splitting the Right of Access into multiple request types.",
+      "matching_confidence": 0.7
+    },
+    {
+      "pattern_name": "Privacy Mazes",
+      "status": "found",
+      "evidence": [
+        {
+          "page_url": "https://www.vrtcal.com/compliance.php",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": null,
+          "observed_ui_text": "The page primarily lists links: 'Advertising Platform Privacy Policy (PDF)', 'Corporate Privacy Policy (PDF)', 'Data Privacy Framework (PDF)', 'Consumer Opt-Out Portal', and 'Contact Privacy & Compliance Team'—but does not present consolidated, explicit instructions for submitting a CCPA Right of Access request.",
+          "action_taken": "Opened Privacy & Compliance; inspected visible links and surrounding text for CCPA Right of Access submission instructions.",
+          "dynamic_outcome": "User must navigate into multiple documents/pages to piece together how to exercise Right of Access.",
+          "timing_notes": null,
+          "example_name": "When attempting to access CCPA right to access information, the user finds that CCPA submission methods are scattered across multiple policy pages."
+        },
+        {
+          "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+          "evidence_type": "policy_text",
+          "raw_snippet": "D. California Resident Rights – CCPA If you are a resident of the State of California, you have the right to know what type of Personal Information we process... You also have the right to request what information we process and how we use and disclose it – see table below for disclosure.",
+          "observed_ui_text": "The CCPA section describes rights but omits clear instructions or direct submission methods for exercising the Right of Access (no email/phone/form instructions in this section).",
+          "action_taken": "Reviewed the Advertising PDF’s CCPA section for 'how to exercise' instructions.",
+          "dynamic_outcome": "No actionable submission path is provided within the CCPA section itself.",
+          "timing_notes": null,
+          "example_name": "When reviewing the privacy policy to understand how to submit a CCPA right-to-access request, the relevant instructions are spread across sections."
+        },
+        {
+          "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+          "evidence_type": "policy_text",
+          "raw_snippet": "G. Contact Us ... contact VRTCAL by e-mail at info@vrtcal.com or by post using the details provided below: VRTCAL Markets Inc. Attn: Privacy Officer 10 E Figueroa Street Santa Barbara, CA 93101",
+          "observed_ui_text": "Submission methods (email and mail) appear in a generic Contact section, not in the CCPA section that describes rights, requiring users to cross-navigate and infer the correct channel.",
+          "action_taken": "Cross-checked CCPA section vs. Contact section within the Advertising PDF.",
+          "dynamic_outcome": "User must piece together method from a different section/page, contributing to fragmentation.",
+          "timing_notes": null,
+          "example_name": "When attempting to access CCPA right to access information, the user finds that CCPA submission methods are scattered and inconsistent across multiple policy pages."
+        },
+        {
+          "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+          "evidence_type": "policy_text",
+          "raw_snippet": "Alternatively, you can contact the VRTCAL team at: info@vrtcal.com. ... contact us at info@vrtcal.com or by post: VRTCAL Markets, Inc.  Attn: Privacy Team  10 E Figueroa Street, Santa Barbara, CA 93101, USA",
+          "observed_ui_text": "Corporate PDF provides contact methods but without clearly tying them to CCPA Right of Access for advertising data, further scattering the path across pages and policies.",
+          "action_taken": "Opened Corporate PDF and compared against Advertising PDF and Compliance page.",
+          "dynamic_outcome": "No single consolidated page lists and ties all CCPA access submission options together.",
+          "timing_notes": null,
+          "example_name": "When attempting to access CCPA right to access information, the user finds that CCPA submission methods are scattered across multiple policy pages."
+        }
+      ],
+      "short_rationale": "VRTCAL’s Compliance page links out to multiple PDFs and an opt-out portal but does not itself provide explicit Right of Access submission steps. Within the Advertising Privacy Policy, the CCPA section describes rights without submission instructions; the actual channels (email and mail) appear only in separate Contact sections or different documents. This fragmented presentation forces extra navigation and inference, fitting the Privacy Mazes definition.",
+      "matching_confidence": 0.82
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": null,
+    "static_html_findings": null,
+    "details": "Encountered a transient timeout and PDF viewer rendering limitations; resolved by switching tabs and using read_file on downloaded PDFs. No lasting blocks."
+  }
+}

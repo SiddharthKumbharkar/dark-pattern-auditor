@@ -1,0 +1,127 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "webform",
+      "location": "https://crportal.tapad.com/#/email",
+      "details": "Tapad Consumer Rights Request Portal (Email flow visible with Request Type, Country, Email, Signature, reCAPTCHA)."
+    },
+    {
+      "type": "phone",
+      "location": "https://www.tapad.com/global-privacy-notice",
+      "details": "Policy page lists toll-free privacy request phone number 855-927-0800 (observed on Global Privacy Notice)."
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [
+    {
+      "field_name": "Request Type",
+      "type": "select",
+      "requirement_status": "unsure"
+    },
+    {
+      "field_name": "Country",
+      "type": "select",
+      "requirement_status": "unsure"
+    },
+    {
+      "field_name": "Email",
+      "type": "email",
+      "requirement_status": "unsure"
+    },
+    {
+      "field_name": "Signature",
+      "type": "other",
+      "requirement_status": "unsure"
+    },
+    {
+      "field_name": "reCAPTCHA",
+      "type": "checkbox",
+      "requirement_status": "unsure"
+    }
+  ],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Hidden Information",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.tapad.com/global-privacy-notice",
+          "evidence_type": "policy_text",
+          "raw_snippet": null,
+          "observed_ui_text": "A clearly labeled link to 'Tapad’s Consumer Rights Request Portal' was visible and clickable, leading to the portal.",
+          "action_taken": "Scrolled the Global Privacy Notice to the section describing consumer rights and clicked the visible portal link.",
+          "dynamic_outcome": "The link navigated directly to the Consumer Rights Request Portal.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://crportal.tapad.com/#/email",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": null,
+          "observed_ui_text": "The portal presents the request form prominently with labeled fields (Request Type, Country, Email, Signature) and a visible Submit button.",
+          "action_taken": "Opened the Email flow of the portal and reviewed the form layout.",
+          "dynamic_outcome": "Form elements were immediately visible without being hidden behind read-more or disguised as non-links.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "The actionable pathway to submit a Right of Access request (portal link) and the form controls were visible and conventionally styled; nothing indicated that key steps were hidden or visually disguised.",
+      "matching_confidence": 0.72
+    },
+    {
+      "pattern_name": "Visual Prominence",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://crportal.tapad.com/#/email",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": null,
+          "observed_ui_text": "Minimal, distraction-free layout; no floating widgets, popups, or oversized CTAs competing with the form.",
+          "action_taken": "Reviewed the full visible viewport of the form page.",
+          "dynamic_outcome": "No overlapping or persistent promotional UI interfered with the privacy request process.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "No elements competed for attention with the Right of Access form; the page focuses on the task without distracting overlays or dominant alternative CTAs.",
+      "matching_confidence": 0.85
+    },
+    {
+      "pattern_name": "Feedforward Ambiguity",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://crportal.tapad.com/#/email",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": null,
+          "observed_ui_text": "The Request Type dropdown contained a clearly labeled 'Data Access' option aligned with the Right to Know/Access.",
+          "action_taken": "Opened the Request Type dropdown and selected 'Data Access'.",
+          "dynamic_outcome": "Selection behaved as expected, without contradictory page titles or redirects to narrower workflows.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.tapad.com/global-privacy-notice",
+          "evidence_type": "policy_text",
+          "raw_snippet": null,
+          "observed_ui_text": "The policy referenced a portal for exercising privacy rights; following it led to a general rights portal rather than an unrelated opt-out-only page.",
+          "action_taken": "Followed the policy’s portal link.",
+          "dynamic_outcome": "Arrived at a form supporting multiple request types including Data Access.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Labels and link targets matched their implied outcomes (portal link to general rights portal; 'Data Access' leads to access request workflow) without contradictory framing or bundled actions.",
+      "matching_confidence": 0.78
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": null,
+    "static_html_findings": null,
+    "details": "Minor interaction hiccup selecting 'United States' in the Country dropdown (remained on 'Austria'), but this did not block the audit."
+  }
+}

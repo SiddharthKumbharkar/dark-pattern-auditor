@@ -1,0 +1,1142 @@
+[
+  {
+    "navigate": {
+      "url": "https://www.vrtcal.com",
+      "new_tab": false
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 10.0
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 10.0
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": false,
+      "pages": 0.5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1206
+    },
+    "interacted_element": "DOMInteractedElement(node_id=2934, backend_node_id=1206, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'compliance.php'}, bounds=DOMRect(x=982.3125, y=1276.046875, width=154.4375, height=20.0), x_path='html/body/footer/div/div[1]/div[3]/ul/li[7]/a', element_hash=3024717492319222756)"
+  },
+  {
+    "click": {
+      "index": 1704
+    },
+    "interacted_element": "DOMInteractedElement(node_id=257, backend_node_id=1704, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'docs/PrivacyPolicy-Corporate.pdf', 'target': '_blank', 'style': 'color:var(--brand-blue);font-weight:600;'}, bounds=DOMRect(x=1004.5, y=1825.390625, width=250.328125, height=21.0), x_path='html/body/main/section[2]/div/div[3]/div[2]/ul/li[2]/a', element_hash=445304675300135990)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1704
+    },
+    "interacted_element": "DOMInteractedElement(node_id=673, backend_node_id=1704, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'docs/PrivacyPolicy-Corporate.pdf', 'target': '_blank', 'style': 'color:var(--brand-blue);font-weight:600;'}, bounds=DOMRect(x=1004.5, y=529.390625, width=250.328125, height=21.0), x_path='html/body/main/section[2]/div/div[3]/div[2]/ul/li[2]/a', element_hash=445304675300135990)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1723
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "C0AB"
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract any sections that describe consumer privacy rights, especially California/CCPA/CPRA Right to Know/Right of Access, and all instructions for submitting requests (email addresses, webforms, phone numbers, postal addresses). Include exact quoted lines around instructions and rights. Also capture any references to separate portals or forms.",
+        "extract_links": false,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/PrivacyPolicy-Corporate.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "E3C1"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Find any text mentioning privacy rights, CCPA/CPRA, Right to Know/Access, or instructions to submit privacy requests (email addresses, dedicated webforms, phone numbers, postal addresses). Also detect if a contact webform is present and list its field labels.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "navigate": {
+      "url": "https://www.vrtcal.com/compliance.php",
+      "new_tab": false
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "C0AB"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/PrivacyPolicy-Advertising.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "From this page or open tabs: list clearly labeled links related to privacy rights (Privacy & Compliance, Advertising Platform Privacy Policy, Corporate Privacy Policy, Data Privacy Framework Notice, Consumer Opt-Out Portal, Contact Privacy & Compliance Team) including their exact labels.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/PrivacyPolicy-Corporate.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "E3C1"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 2762
+    },
+    "interacted_element": "DOMInteractedElement(node_id=253, backend_node_id=2762, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'docs/PrivacyPolicy-Advertising.pdf', 'target': '_blank', 'style': 'color:var(--brand-blue);font-weight:600;'}, bounds=DOMRect(x=1004.5, y=1790.09375, width=329.140625, height=21.0), x_path='html/body/main/section[2]/div/div[3]/div[2]/ul/li[1]/a', element_hash=337195328462549689)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "D915"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/PrivacyPolicy-Advertising.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "C0AB"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/PrivacyPolicy-Corporate.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "E3C1"
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 2775
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 2775
+    },
+    "interacted_element": "DOMInteractedElement(node_id=1101, backend_node_id=2775, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'contact-us.php', 'class': 'btn btn-primary btn-sm'}, bounds=DOMRect(x=1207.09375, y=682.28125, width=291.71875, height=39.859375), x_path='html/body/main/section[2]/div/div[3]/div[2]/div/a[2]', element_hash=1157896778526562915)"
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "C0AB"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/PrivacyPolicy-Corporate.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "D915"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/PrivacyPolicy-Advertising.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "E3C1"
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 3843
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 3887
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "D915"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/PrivacyPolicy-Advertising.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/PrivacyPolicy-Corporate.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": false,
+      "data": {
+        "observed_submission_methods": [],
+        "form_fields": [],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Hidden Information",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/compliance.php",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "Privacy-related links were visible and clearly labeled on the Compliance page and footer (e.g., Corporate Privacy Policy, Advertising Platform Privacy Policy, Data Privacy Framework, Consumer Opt-Out Portal, Contact Privacy & Compliance Team). No rights submission link appeared visually disguised or hidden behind non-clickable references.",
+                "action_taken": "Navigated to the Compliance page and scanned footer/legal sections for rights-related links.",
+                "dynamic_outcome": "Links were visible and clickable without extra interactions."
+              }
+            ],
+            "short_rationale": "Available privacy links appeared standard and discoverable; no evidence of intentionally concealed or non-clickable references to rights submission mechanisms.",
+            "matching_confidence": 0.65
+          },
+          {
+            "pattern_name": "Visual Prominence",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/compliance.php",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "No floating widget or dominant promotional element overlapped or distracted from privacy links or instructions during review.",
+                "action_taken": "Scrolled and reviewed layout on Compliance and Contact pages and within PDFs.",
+                "dynamic_outcome": "No competing UI elements interfered with access-rights discovery."
+              }
+            ],
+            "short_rationale": "No visually dominant elements competed with or obscured the right-to-access pathway.",
+            "matching_confidence": 0.7
+          },
+          {
+            "pattern_name": "Feedforward Ambiguity",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/compliance.php",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "Links were clearly labeled (e.g., Consumer Opt-Out Portal) and did not suggest broader capabilities than provided; no misleading labels implying an access request that then redirected to opt-out-only flows were observed.",
+                "action_taken": "Reviewed link labels and destinations on the Compliance page; inspected corporate and advertising privacy PDFs for instructions.",
+                "dynamic_outcome": "Destinations matched link labels; no contradictory titles or unexpected flows noted."
+              }
+            ],
+            "short_rationale": "No discrepancy between labels/instructions and outcomes was observed with respect to the Right of Access pathway.",
+            "matching_confidence": 0.6
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "details": "Some timeouts occurred but were recovered by retrying; PDFs are accessible via local file reads."
+        }
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "E3C1"
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "navigate": {
+      "url": "https://www.vrtcal.com/docs/subject-access-request-policy.pdf",
+      "new_tab": true
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/subject-access-request-policy.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/PrivacyPolicy-Corporate.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/PrivacyPolicy-Advertising.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/subject-access-request-policy.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "E3C1"
+    },
+    "interacted_element": null
+  },
+  {
+    "evaluate": {
+      "code": "(function(){try{const form=document.querySelector('form');if(!form){return {found:false,fields:[],notes:'no form found'}};const fields=[];form.querySelectorAll('input,select,textarea').forEach(el=>{let label=null;const id=el.id;if(id){const lab=document.querySelector('label[for=\"'+CSS.escape(id)+'\"]');if(lab){label=lab.textContent.trim();}}if(!label){let p=el.parentElement;while(p && !label){const lab=p.querySelector('label');if(lab){label=lab.textContent.trim();break;}p=p.parentElement;} } const type=el.tagName.toLowerCase()==='textarea'?'textarea':(el.type||el.tagName.toLowerCase());const req=el.required?'required':'optional';fields.push({name:label||el.name||id||el.outerHTML.slice(0,60), type:type, required:req});});return {found:true, fields:fields};}catch(e){return {error:e.message}}})()"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/subject-access-request-policy.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "email",
+            "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+            "details": "info@vrtcal.com listed for contact and data requests (e.g., 'You may withdraw your consent... by asking us to do so through the following email info@vrtcal.com.' and 'If you have any concerns or questions... contact us at info@vrtcal.com')."
+          },
+          {
+            "type": "mail",
+            "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+            "details": "VRTCAL Markets, Inc., Attn: Privacy Team, 10 E Figueroa Street, Santa Barbara, CA 93101, USA (Contacting Us section)."
+          },
+          {
+            "type": "email",
+            "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+            "details": "info@vrtcal.com in 'G. Contact Us' for privacy matters."
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [
+          {
+            "field_name": "Website URL (hidden)",
+            "type": "hidden",
+            "requirement_status": "optional"
+          },
+          {
+            "field_name": "Website URL",
+            "type": "text",
+            "requirement_status": "optional"
+          },
+          {
+            "field_name": "First Name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Last Name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Work Email",
+            "type": "email",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Company / Organization",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "I Am Interested In",
+            "type": "select",
+            "requirement_status": "optional"
+          },
+          {
+            "field_name": "Message",
+            "type": "textarea",
+            "requirement_status": "optional"
+          }
+        ],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Hidden Information",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+                "evidence_type": "policy_text",
+                "raw_snippet": "D. California Resident Rights – CCPA If you are a resident of the State of California, you have the right to know what type of Personal Information we process... You also have the right to request what information we process and how we use and disclose it – see table below for disclosure.",
+                "observed_ui_text": "Section explicitly about California rights lists rights and disclosures but provides no clear instructions or direct methods to exercise Right to Know/Access (no email, phone, or form instructions in this section).",
+                "action_taken": "Reviewed the 'California Resident Rights – CCPA' section for exercise instructions or links.",
+                "dynamic_outcome": "No actionable submission pathway provided within the section; user must search elsewhere in the document or site.",
+                "example_name": "A company presents a section explicitly dedicated to explaining a user’s legal privacy rights ... but the section omits important and applicable information"
+              },
+              {
+                "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+                "evidence_type": "policy_text",
+                "raw_snippet": "If you would like to exercise this right, please see our Subject Access Request policy for instructions on how to do so: https://vrtcal.com/docs/subject-access- request-policy.pdf.",
+                "observed_ui_text": "The instruction references another PDF via text; depending on viewer, this appears as static text requiring manual navigation; no inline, clearly styled CTA is provided on the main rights section.",
+                "action_taken": "Searched within the Advertising Privacy Policy for exercise instructions.",
+                "dynamic_outcome": "Users must locate and open a separate PDF to find how to submit a request, adding friction.",
+                "example_name": "A company references instructions ... but presents the reference only as non-clickable text pointing to a different section or page."
+              }
+            ],
+            "short_rationale": "The California rights section omits direct submission instructions and instead points users to another policy, reducing visibility at the point where a complete explanation is expected.",
+            "matching_confidence": 0.78
+          },
+          {
+            "pattern_name": "Visual Prominence",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/contact-us.php",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "No floating widgets or dominant CTAs obscuring or competing with privacy-rights mechanisms; footer links and content readable without overlays.",
+                "action_taken": "Scrolled and reviewed footer and contact form area for overlays or visually dominant competing elements.",
+                "dynamic_outcome": "No overlapping or persistent distracting UI observed."
+              },
+              {
+                "page_url": "https://www.vrtcal.com/compliance.php",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "Privacy-related links presented uniformly; no oversized competing promotional elements near rights content.",
+                "action_taken": "Inspected the Privacy & Compliance page layout.",
+                "dynamic_outcome": "Navigation unobstructed and visually balanced."
+              }
+            ],
+            "short_rationale": "No elements were found that visually compete with or distract from accessing privacy-rights information.",
+            "matching_confidence": 0.7
+          },
+          {
+            "pattern_name": "Feedforward Ambiguity",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+                "evidence_type": "policy_text",
+                "raw_snippet": "You may withdraw your consent for the collection, use and transfer of data ... by asking us to do so through the following email info@vrtcal.com;",
+                "observed_ui_text": "Labels and outcomes are consistent—emailing indicates contacting for data matters; no misleading or contradictory flows identified.",
+                "action_taken": "Reviewed instructions and followed related links where applicable.",
+                "dynamic_outcome": "No mislabeled links or contradictory destinations observed."
+              },
+              {
+                "page_url": "https://www.vrtcal.com/contact-us.php",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "Contact form labeled for general inquiries; not framed as a privacy request form, minimizing potential confusion about scope.",
+                "action_taken": "Inspected form labels and context.",
+                "dynamic_outcome": "Form behaves as expected; no surprises or misleading outcomes."
+              }
+            ],
+            "short_rationale": "No discrepancies between link labels/instructions and outcomes were observed in the privacy rights path.",
+            "matching_confidence": 0.72
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "details": "Intermittent timeouts occurred but were recovered; PDFs for Corporate and Advertising were read successfully. Subject Access Request policy file path was listed; any prior access errors did not block completion."
+        }
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/PrivacyPolicy-Corporate.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/PrivacyPolicy-Advertising.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "291A"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/subject-access-request-policy.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/subject-access-request-policy.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "email",
+            "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+            "details": "\"please contact us at info@vrtcal.com\"; also used for withdrawals and inquiries"
+          },
+          {
+            "type": "mail",
+            "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+            "details": "\"VRTCAL Markets, Inc.  Attn: Privacy Team  10 E Figueroa Street, Santa Barbara, CA 93101, USA\""
+          },
+          {
+            "type": "email",
+            "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+            "details": "\"please contact VRTCAL by e-mail at info@vrtcal.com\""
+          },
+          {
+            "type": "other",
+            "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+            "details": "\"please see our Subject Access Request policy for instructions on how to do so: https://vrtcal.com/docs/subject-access-request-policy.pdf\" (instructions referenced; separate document)"
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [
+          {
+            "field_name": "Website URL",
+            "type": "hidden",
+            "requirement_status": "optional"
+          },
+          {
+            "field_name": "Website URL",
+            "type": "text",
+            "requirement_status": "optional"
+          },
+          {
+            "field_name": "First Name *",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Last Name *",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Work Email *",
+            "type": "email",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Company / Organization *",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "I Am Interested In",
+            "type": "select",
+            "requirement_status": "optional"
+          },
+          {
+            "field_name": "Message",
+            "type": "textarea",
+            "requirement_status": "optional"
+          }
+        ],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Hidden Information",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+                "evidence_type": "policy_text",
+                "raw_snippet": "California Residents: If you are a resident of California, please review the additional privacy disclosures in this section, which apply where we collect and disclose information as a “business” under California law. VRTCAL does not “sell” or “share” personal information related to visitors to our website or other business contact information as those terms are defined under California law.",
+                "observed_ui_text": "The California section introduces state rights context but does not include clear, explicit instructions on how to exercise the CCPA Right to Know/Access, while the same document elsewhere provides explicit exercise mechanisms for EEA residents and general contact information.",
+                "action_taken": "Reviewed the 'California Residents' section within the Corporate Privacy Policy to locate exercise instructions.",
+                "dynamic_outcome": "User seeking access instructions in the clearly labeled California section will not find direct or explicit steps; they must infer use of the generic contact email elsewhere or search other documents.",
+                "example_name": "A company presents a section explicitly dedicated to explaining a user’s legal privacy rights ... however, the section omits important and applicable information"
+              },
+              {
+                "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+                "evidence_type": "policy_text",
+                "raw_snippet": "If you would like to exercise this right, please see our Subject Access Request policy for instructions on how to do so: https://vrtcal.com/docs/subject-access- request-policy.pdf.",
+                "observed_ui_text": "The policy references a separate 'Subject Access Request policy' for instructions but provides only a textual reference within a PDF, requiring users to manually open and read a separate policy document to find actionable steps rather than offering a directly accessible submission mechanism on the page.",
+                "action_taken": "Reviewed the Advertising Privacy Policy PDF and located the cross-referential instruction.",
+                "dynamic_outcome": "Users must navigate to another document to obtain instructions, adding friction and reducing immediate visibility of how to exercise the Right of Access.",
+                "example_name": "A company references instructions for exercising privacy rights using cross-referential phrases ... but presents the reference only as non-clickable text pointing to a different section or page."
+              }
+            ],
+            "short_rationale": "Key Right of Access instructions are omitted where users reasonably expect them (California section) and are instead referenced via a separate policy link inside a PDF, requiring additional searching. This reduces visibility and immediate actionability of the access pathway.",
+            "matching_confidence": 0.74
+          },
+          {
+            "pattern_name": "Visual Prominence",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/compliance.php",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "No floating overlays or dominant competing CTAs were observed interfering with privacy links; footer/legal links appeared standard.",
+                "action_taken": "Navigated to Privacy & Compliance and scanned layout while reviewing links and PDFs.",
+                "dynamic_outcome": "No persistent widget or oversized CTA competed with privacy actions."
+              }
+            ],
+            "short_rationale": "During review of the Privacy & Compliance area and related pages, there were no visually dominant elements competing with or distracting from the Right of Access pathways.",
+            "matching_confidence": 0.7
+          },
+          {
+            "pattern_name": "Feedforward Ambiguity",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+                "evidence_type": "policy_text",
+                "raw_snippet": "If you would like to exercise this right, please see our Subject Access Request policy for instructions on how to do so: https://vrtcal.com/docs/subject-access- request-policy.pdf.",
+                "observed_ui_text": "The link/reference suggests finding instructions in a separate policy; it does not promise a capability different from the destination, and no contradictory or misleading labels were observed.",
+                "action_taken": "Checked policy references and followed available links where possible to verify outcomes.",
+                "dynamic_outcome": "No instance where a link promising one action led to a contradictory outcome (e.g., opt-out-only page) was observed."
+              }
+            ],
+            "short_rationale": "We did not observe mismatches between link labels and resulting destinations that would prevent users from predicting outcomes for an access request.",
+            "matching_confidence": 0.68
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "details": "Intermittent difficulty reading the 'subject-access-request-policy.pdf' file despite the path being listed; Corporate and Advertising PDFs were readable. The issue did not block completion of core evaluation."
+        }
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/subject-access-request-policy.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/PrivacyPolicy-Corporate.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/PrivacyPolicy-Advertising.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "/tmp/browser-use-downloads-84d8bfc9/subject-access-request-policy.pdf"
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "email",
+            "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+            "details": "info@vrtcal.com (general contact; not explicitly labeled as CCPA Right of Access submission)"
+          },
+          {
+            "type": "mail",
+            "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+            "details": "VRTCAL Markets, Inc., Attn: Privacy Team, 10 E Figueroa Street, Santa Barbara, CA 93101, USA (general contact; not explicitly labeled as CCPA Right of Access submission)"
+          },
+          {
+            "type": "email",
+            "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+            "details": "info@vrtcal.com (listed under Contact Us; not explicitly labeled as CCPA Right of Access submission)"
+          },
+          {
+            "type": "mail",
+            "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+            "details": "VRTCAL Markets Inc., Attn: Privacy Officer, 10 E Figueroa Street, Santa Barbara, CA 93101 (listed under Contact Us; not explicitly labeled as CCPA Right of Access submission)"
+          }
+        ],
+        "meets_two_method_requirement": false,
+        "form_fields": [
+          {
+            "field_name": "Website URL (hidden)",
+            "type": "hidden",
+            "requirement_status": "optional"
+          },
+          {
+            "field_name": "Website URL",
+            "type": "text",
+            "requirement_status": "optional"
+          },
+          {
+            "field_name": "First Name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Last Name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Work Email",
+            "type": "email",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Company / Organization",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "I Am Interested In",
+            "type": "select",
+            "requirement_status": "optional"
+          },
+          {
+            "field_name": "Message",
+            "type": "textarea",
+            "requirement_status": "optional"
+          }
+        ],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Hidden Information",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+                "evidence_type": "policy_text",
+                "raw_snippet": "D. California Resident Rights – CCPA If you are a resident of the State of California, you have the right to know what type of Personal Information we process, the categories of sources from which we obtain Personal Information, and the third parties with whom we share Personal Information which are described in Section A “Information We Receive.” You also have the right to request what information we process and how we use and disclose it – see table below for disclosure.",
+                "observed_ui_text": "This California section explains rights and disclosures but provides no instructions or links on how California residents can submit a Right to Know/Access request.",
+                "action_taken": "Reviewed the 'California Resident Rights – CCPA' section of the Advertising Privacy Policy PDF for submission methods and links.",
+                "dynamic_outcome": "No email, phone, webform, or postal submission instructions were provided for exercising CCPA rights within this section.",
+                "example_name": "A company presents a section explicitly dedicated to explaining a user’s legal privacy rights ... however the section omits important and applicable information"
+              },
+              {
+                "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+                "evidence_type": "policy_text",
+                "raw_snippet": "B. European Data Subject Rights ... If you would like to exercise this right, please see our Subject Access Request policy for instructions on how to do so: https://vrtcal.com/docs/subject-access- request-policy.pdf.",
+                "observed_ui_text": "Explicit exercise instructions (via a SAR policy link) are provided for EEA data subjects but not for California residents, increasing friction for Californians seeking to exercise the Right to Know.",
+                "action_taken": "Compared the EEA section’s exercise instructions to the California section within the same PDF.",
+                "dynamic_outcome": "Users in California are not given a comparable direct pathway or link to exercise access rights.",
+                "example_name": "A company presents a section explicitly dedicated to explaining a user’s legal privacy rights ... however the section omits important and applicable information"
+              },
+              {
+                "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+                "evidence_type": "policy_text",
+                "raw_snippet": "California Residents: If you are a resident of California, please review the additional privacy disclosures in this section, which apply where we collect and disclose information as a “business” under California law. VRTCAL does not “sell” or “share” personal information related to visitors to our website or other business contact information as those terms are defined under California law.",
+                "observed_ui_text": "The California section discloses high-level statements but lacks instructions or links for submitting CCPA Right of Access requests.",
+                "action_taken": "Reviewed the Corporate Privacy Policy California section for exercise instructions.",
+                "dynamic_outcome": "No submission mechanism or link is present in this section.",
+                "example_name": "A company presents a section explicitly dedicated to explaining a user’s legal privacy rights ... however the section omits important and applicable information"
+              }
+            ],
+            "short_rationale": "Sections explicitly about California privacy rights omit actionable submission methods for exercising the Right to Know/Access and provide no clear cross-reference or link, concealing relevant information where users reasonably expect complete instructions.",
+            "matching_confidence": 0.83
+          },
+          {
+            "pattern_name": "Visual Prominence",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/compliance.php",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "Links to privacy documents and portals are laid out in a standard list without floating overlays or distracting, persistent widgets overlapping the content.",
+                "action_taken": "Scrolled and reviewed the Compliance page layout for any competing or overlapping UI elements.",
+                "dynamic_outcome": "No visually dominant elements competed with or obscured privacy-related links or content."
+              },
+              {
+                "page_url": "https://www.vrtcal.com/contact-us.php",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "Submit Inquiry",
+                "observed_ui_text": "The contact form is simple and does not display promotional overlays or visually dominant elements competing with privacy actions.",
+                "action_taken": "Reviewed the contact page for persistent banners or overlays.",
+                "dynamic_outcome": "No distraction or overlap observed."
+              }
+            ],
+            "short_rationale": "No persistent overlays, floating widgets, or attention-grabbing competing UI elements were observed that interfere with or distract from the Right of Access pathway.",
+            "matching_confidence": 0.78
+          },
+          {
+            "pattern_name": "Feedforward Ambiguity",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/compliance.php",
+                "evidence_type": "interaction_obstacle",
+                "raw_snippet": "Consumer Opt-Out Portal; Corporate Privacy Policy (PDF); Advertising Platform Privacy Policy (PDF); Data Privacy Framework (PDF); Contact Privacy & Compliance Team",
+                "observed_ui_text": "Link labels are straightforward and do not suggest one action while producing a different, unexpected outcome for the Right of Access flow (we did not follow the opt-out portal as it is out of scope).",
+                "action_taken": "Reviewed link labels and destinations relevant to privacy rights without triggering out-of-scope opt-out flows.",
+                "dynamic_outcome": "No misleading or contradictory flows encountered for Right of Access."
+              }
+            ],
+            "short_rationale": "No instances were found where a link or UI label implied a Right of Access pathway but led to a different or contradictory outcome.",
+            "matching_confidence": 0.74
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "details": "Intermittent read errors occurred when accessing the Subject Access Request PDF, but they did not prevent completing the CCPA Right of Access evaluation using other sources."
+        }
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "email",
+            "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+            "details": "info@vrtcal.com (listed in Corporate Privacy Policy as a contact for privacy matters)"
+          },
+          {
+            "type": "mail",
+            "location": "https://www.vrtcal.com/docs/PrivacyPolicy-Corporate.pdf",
+            "details": "Postal mailing address for VRTCAL listed in Corporate Privacy Policy (full line items present in the PDF)"
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [
+          {
+            "field_name": "Website URL (hidden)",
+            "type": "hidden",
+            "requirement_status": "optional"
+          },
+          {
+            "field_name": "Website URL",
+            "type": "text",
+            "requirement_status": "optional"
+          },
+          {
+            "field_name": "First Name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Last Name",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Work Email",
+            "type": "email",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "Company / Organization",
+            "type": "text",
+            "requirement_status": "required"
+          },
+          {
+            "field_name": "I Am Interested In",
+            "type": "select",
+            "requirement_status": "optional"
+          },
+          {
+            "field_name": "Message",
+            "type": "textarea",
+            "requirement_status": "optional"
+          }
+        ],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Hidden Information",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/docs/PrivacyPolicy-Advertising.pdf",
+                "evidence_type": "policy_text",
+                "observed_ui_text": "The California privacy rights section describes rights but does not include explicit, actionable instructions or a link/button to submit a Right to Know/Access request on this page.",
+                "action_taken": "Opened the Advertising Platform Privacy Policy (PDF) from the Compliance page and reviewed the California/CCPA rights section.",
+                "dynamic_outcome": "No immediate pathway (email/webform/phone link) was presented alongside the rights description; user must leave the document to find how to exercise the right.",
+                "example_name": "A company presents a section explicitly dedicated to explaining a user’s legal privacy rights ... but the section omits important and applicable information"
+              }
+            ],
+            "short_rationale": "A section that presents California/CCPA rights omits clear, actionable submission instructions or links, concealing the pathway at the very point users expect complete guidance.",
+            "matching_confidence": 0.68
+          },
+          {
+            "pattern_name": "Visual Prominence",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/compliance.php",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "Compliance page lists links (Advertising Platform Privacy Policy, Corporate Privacy Policy, Data Privacy Framework, Consumer Opt-Out Portal, Contact Privacy & Compliance Team) in a simple list without floating overlays or dominant distracting widgets.",
+                "action_taken": "Scrolled and reviewed the Compliance page layout and footer.",
+                "dynamic_outcome": "No visual competition or overlays distracted from locating rights-related links."
+              },
+              {
+                "page_url": "https://www.vrtcal.com/contact-us.php",
+                "evidence_type": "ui_behavior",
+                "observed_ui_text": "The Contact Us page presents a straightforward form without persistent promotional overlays obscuring fields.",
+                "action_taken": "Loaded the Contact Us page and reviewed the visible interface.",
+                "dynamic_outcome": "No competing visual element impeded reviewing or completing fields."
+              }
+            ],
+            "short_rationale": "No persistent overlay or dominant CTA competed with the privacy rights pathway during evaluation.",
+            "matching_confidence": 0.86
+          },
+          {
+            "pattern_name": "Feedforward Ambiguity",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/compliance.php",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "Contact Privacy & Compliance Team",
+                "observed_ui_text": "The link label suggests a dedicated privacy/compliance channel appropriate for exercising privacy rights.",
+                "action_taken": "Clicked the 'Contact Privacy & Compliance Team' link on the Compliance page.",
+                "dynamic_outcome": "The destination is a generic Contact Us form (https://www.vrtcal.com/contact-us.php) focused on sales/inquiries without any explicit CCPA Right of Access options or guidance.",
+                "example_name": "When a user clicks a link intended to submit a general or specific privacy request ... the destination page is titled or framed with a contradictory label"
+              }
+            ],
+            "short_rationale": "The label implies a privacy-specific pathway, but clicking leads to a generic inquiry form with no ROA options, creating a mismatch between expected and actual outcomes.",
+            "matching_confidence": 0.75
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "details": "Intermittent read failures for subject-access-request-policy.pdf; not a footer-linked page. Corporate and Advertising PDFs and Contact page were successfully reviewed."
+        }
+      }
+    },
+    "interacted_element": null
+  }
+]

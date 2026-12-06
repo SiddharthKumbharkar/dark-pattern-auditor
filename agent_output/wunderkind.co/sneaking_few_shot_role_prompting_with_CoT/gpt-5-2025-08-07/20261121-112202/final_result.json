@@ -1,0 +1,121 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "email",
+      "location": "https://www.wunderkind.co/privacy/data-request-instructions/",
+      "details": "privacyrequests@wunderkind.co listed for submitting data requests"
+    },
+    {
+      "type": "email",
+      "location": "https://www.wunderkind.co/privacy",
+      "details": "privacy@wunderkind.co listed as a privacy contact"
+    },
+    {
+      "type": "email",
+      "location": "https://www.wunderkind.co/privacy",
+      "details": "dpo@wunderkind.co listed (DPO contact)"
+    },
+    {
+      "type": "phone",
+      "location": "https://www.wunderkind.co/privacy",
+      "details": "Toll-free: (888) 594-0111"
+    },
+    {
+      "type": "mail",
+      "location": "https://www.wunderkind.co/privacy",
+      "details": "Wunderkind Corporation, Attn: Privacy Officer, 1 World Trade Center, FL 74, New York, NY 10007"
+    },
+    {
+      "type": "mail",
+      "location": "https://www.wunderkind.co/privacy",
+      "details": "Wunderkind UK: 16 Dufour's Place, London, W1F 7SP"
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Conflicting Information",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "You may submit your data request by contacting us at privacyrequests@wunderkind.co or privacy@wunderkind.co. You may also make your request via mail at the addresses available in the Privacy Policy: https://www.wunderkind.co/privacy",
+          "observed_ui_text": "Clear instructions list email addresses and reference mailing addresses in the Privacy Policy; no contradictory submission guidance noted.",
+          "action_taken": "Opened the Data Request Instructions page from the footer and read the instruction block.",
+          "dynamic_outcome": "Submission paths presented consistently as email and mail; no conflicting webform or differing numbers found.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.wunderkind.co/privacy",
+          "evidence_type": "policy_text",
+          "raw_snippet": "Contact Wunderkind Regarding Our Privacy Practices.\n\"Wunderkind Corporation  \nAttn: Privacy Officer  \n1 World Trade Center, FL 74  \nNew York, NY 10007\"\n\"Wunderkind UK:  \n16 Dufour's Place  \nLondon  \nW1F 7SP\"\nprivacy@wunderkind.co\ndpo@wunderkind.co\nToll-free: (888) 594-0111",
+          "observed_ui_text": "Privacy Policy provides consistent contact channels (email, phone, mail) that align with the Data Request Instructions; no contradictions detected.",
+          "action_taken": "Reviewed the Privacy Policy and extracted the Contact section including addresses and phone number.",
+          "dynamic_outcome": "All listed methods align across pages.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "The Data Request Instructions and Privacy Policy consistently list email, phone, and mailing addresses without contradictions about accepted submission methods or request scope.",
+      "matching_confidence": 0.86
+    },
+    {
+      "pattern_name": "Information Without Context",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "You may submit your data request by contacting us at privacyrequests@wunderkind.co or privacy@wunderkind.co. You may also make your request via mail at the addresses available in the Privacy Policy: https://www.wunderkind.co/privacy",
+          "observed_ui_text": "Instructions plainly state submission methods and point to the Privacy Policy for mailing addresses; no misleading webform framing or hidden actions.",
+          "action_taken": "Read the instruction block on the Data Request Instructions page.",
+          "dynamic_outcome": "Pathways were discoverable from the footer and clear on the page.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.wunderkind.co/privacy",
+          "evidence_type": "policy_text",
+          "raw_snippet": "Contact Wunderkind Regarding Our Privacy Practices.\n\"Wunderkind Corporation  \nAttn: Privacy Officer  \n1 World Trade Center, FL 74  \nNew York, NY 10007\"\nprivacy@wunderkind.co\ndpo@wunderkind.co\nToll-free: (888) 594-0111",
+          "observed_ui_text": "Submission channels appear in a logically titled contact section; no indications that access mechanisms are hidden under unrelated labels.",
+          "action_taken": "Scrolled and extracted the Privacy Policy contact section.",
+          "dynamic_outcome": "Submission methods are presented in expected context.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Access request methods are clearly discoverable via the footer and relevant sections; there is no misleading webform label, vague request-type options, or placement that would obscure the access pathway.",
+      "matching_confidence": 0.8
+    },
+    {
+      "pattern_name": "Forced Registration",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": null,
+          "observed_ui_text": "Page provides email and mail options directly; no account creation prompts or login gates were presented.",
+          "action_taken": "Opened the Data Request Instructions page and checked for any submission UI requiring sign-in.",
+          "dynamic_outcome": "No registration flow encountered; submission relies on email/phone/mail.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "No webform or account flow was encountered and instructions direct users to email/phone/mail without requiring account creation.",
+      "matching_confidence": 0.9
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": null,
+    "static_html_findings": null,
+    "details": null
+  }
+}

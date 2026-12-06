@@ -1,0 +1,122 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "webform",
+      "location": "https://www.steppingblocks.com/personal-information-inquiry",
+      "details": "Links from the CCPA page labeled 'personal information request form' open this Data Privacy Request webform."
+    },
+    {
+      "type": "email",
+      "location": "https://www.steppingblocks.com/privacy-ccpa",
+      "details": "Email address displayed: privacy@steppingblocks.com"
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [
+    {
+      "field_name": "First name",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Last name",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Email",
+      "type": "email",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Certification: 'I hereby certify that the information provided on this form is correct to the best of my knowledge and that I am the person to whom it relates. I certify that this request is not being made through an agent or bot on behalf of the data subject.'",
+      "type": "checkbox",
+      "requirement_status": "unsure"
+    }
+  ],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Hidden Information",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.steppingblocks.com/privacy-ccpa",
+          "evidence_type": "policy_text",
+          "raw_snippet": "personal information request form",
+          "observed_ui_text": "Multiple inline links labeled 'personal information request form' are plainly visible within the CCPA page body and are clickable to open the webform.",
+          "action_taken": "Scrolled the CCPA page and clicked the visible 'personal information request form' link.",
+          "dynamic_outcome": "The link opened the webform in a new tab.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.steppingblocks.com/privacy-ccpa",
+          "evidence_type": "policy_text",
+          "raw_snippet": "privacy@steppingblocks.com",
+          "observed_ui_text": "The email address for privacy requests is displayed directly on the page body text.",
+          "action_taken": "Reviewed the CCPA page text around submission instructions.",
+          "dynamic_outcome": "Email method was clearly disclosed without requiring expansion or special interactions.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Submission methods (webform link and email) were directly visible and actionable; no evidence of hiding links behind non-clickable references, collapses, or low-visibility disguises.",
+      "matching_confidence": 0.84
+    },
+    {
+      "pattern_name": "Visual Prominence",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.steppingblocks.com/personal-information-inquiry",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Data Privacy Request ... First name ... Last name ... Email ... protected by reCAPTCHA",
+          "observed_ui_text": "The page presents a simple vertical form with no floating promotional overlays or visually dominant distractions competing with the request task.",
+          "action_taken": "Viewed the entire form and surrounding UI and scrolled within the page viewport.",
+          "dynamic_outcome": "No overlapping or persistent promotional widgets appeared; the reCAPTCHA remained in the form area and did not cover submission elements.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "No elements were observed that competed for attention or obscured the rights-request flow; the interface focuses on the form without distracting overlays.",
+      "matching_confidence": 0.82
+    },
+    {
+      "pattern_name": "Feedforward Ambiguity",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.steppingblocks.com/privacy-ccpa",
+          "evidence_type": "policy_text",
+          "raw_snippet": "personal information request form",
+          "observed_ui_text": "The CCPA page instructs users to use the 'personal information request form' and clicking it leads to a 'Data Privacy Request' form as expected.",
+          "action_taken": "Clicked the 'personal information request form' link.",
+          "dynamic_outcome": "Opened a general Data Privacy Request form without contradictory 'opt-out only' framing.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://www.steppingblocks.com/personal-information-inquiry",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "In order to complete this process, we are required to verify your request. Please provide your name and email for verification. Additional instructions will be emailed to you.",
+          "observed_ui_text": "The helper text sets the expectation that further steps will follow via email; no misleading labels or contradictory titles were observed.",
+          "action_taken": "Reviewed helper text and overall form framing and compared with source link context.",
+          "dynamic_outcome": "Form behavior matched the described process (collecting info for verification and sending further instructions).",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "The navigation and labels matched outcomes (CCPA page to a general data privacy request form), with no contradictory titling or misleading promises regarding request type.",
+      "matching_confidence": 0.78
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": true,
+    "static_html_findings": "Used page text extraction on /privacy-ccpa and /personal-information-inquiry to confirm submission methods and form fields.",
+    "details": "reCAPTCHA was visible on the form but did not block observation since submission was not attempted."
+  }
+}

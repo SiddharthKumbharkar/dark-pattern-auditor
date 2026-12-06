@@ -1,0 +1,8 @@
+navigate
+scroll
+click
+click
+switch
+click
+click
+done

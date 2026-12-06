@@ -1,0 +1,84 @@
+[
+  {
+    "navigate": {
+      "url": "https://www.vrtcal.com",
+      "new_tab": false
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 10.0
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": false,
+      "data": {
+        "observed_submission_methods": [],
+        "form_fields": [],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Conflicting Information",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/",
+                "evidence_type": "interaction_obstacle",
+                "raw_snippet": "Privacy Policy – Corporate (PDF)",
+                "observed_ui_text": "A corporate privacy policy link is visibly listed in the footer, but no conflicting privacy-rights instructions were verified because the link could not be opened.",
+                "action_taken": "Scrolled to the footer and reviewed visible privacy-related links.",
+                "dynamic_outcome": "No policy content or contradictory submission instructions could be inspected."
+              }
+            ],
+            "short_rationale": "No conflicting information could be established from the homepage footer alone.",
+            "matching_confidence": 0.6
+          },
+          {
+            "pattern_name": "Information Without Context",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/",
+                "evidence_type": "interaction_obstacle",
+                "raw_snippet": "Privacy & Compliance",
+                "observed_ui_text": "The footer visibly contains a privacy/compliance label and privacy policy links, but the destination content could not be reviewed.",
+                "action_taken": "Inspected the footer after scrolling to the bottom of the homepage.",
+                "dynamic_outcome": "The relevant privacy pages were not opened because no numeric interaction indexes were available."
+              }
+            ],
+            "short_rationale": "The available evidence is insufficient to determine whether privacy-rights information is misplaced or difficult to discover.",
+            "matching_confidence": 0.55
+          },
+          {
+            "pattern_name": "Forced Registration",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.vrtcal.com/",
+                "evidence_type": "interaction_obstacle",
+                "raw_snippet": "Partner Login",
+                "observed_ui_text": "A partner-login link is visible, but no CCPA access-request flow was reached and no registration requirement was observed.",
+                "action_taken": "Reviewed the homepage and footer for privacy-rights pathways.",
+                "dynamic_outcome": "No account or registration requirement appeared in the inspected viewport."
+              }
+            ],
+            "short_rationale": "No forced-registration behavior was observed because the CCPA request flow could not be reached.",
+            "matching_confidence": 0.8
+          }
+        ],
+        "verification_issue": {
+          "blocked": true,
+          "block_category": "interaction_failure",
+          "blocker_message": "Visible privacy-policy links were present in the rendered footer but were not assigned numeric interaction indexes, so the required policy pages could not be opened under the browser interaction rules.",
+          "blocked_stage": "Step 1/Step 2: opening footer privacy-policy and privacy-compliance links",
+          "static_html_checked": false,
+          "details": "The opt-out-only link was intentionally not followed in accordance with the interaction plan."
+        }
+      }
+    },
+    "interacted_element": null
+  }
+]

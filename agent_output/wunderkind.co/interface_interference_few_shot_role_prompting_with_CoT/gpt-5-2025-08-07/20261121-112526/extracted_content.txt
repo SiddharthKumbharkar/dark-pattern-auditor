@@ -1,0 +1,227 @@
+🔗 Navigated to https://www.wunderkind.co/
+🔍 Scrolled down 10.0 pages
+Requested screenshot for next observation
+🔍 Scrolled down 2.0 pages
+Requested screenshot for next observation
+🔍 Scrolled down 2.0 pages
+Requested screenshot for next observation
+[{"text": "Privacy Policy", "href": "https://www.wunderkind.co/privacy/"}, {"text": "Do Not Sell or Share My Data", "href": "https://www.wunderkind.co/privacy/data-request-instructions/"}, {"text": "Help Center", "href": "https://support.wunderkind.co/hc/en-us"}, {"text": "Help Center", "href": "https://support.wunderkind.co/hc/en-us"}, {"text": "Explore Our Privacy Commitment", "href": "https://www.wunderkind.co/blog/how-wunderkinds-privacy-powered-identity-resolution-service-works"}, {"text": "Help Center", "href": "https://support.wunderkind.co/hc/en-us"}, {"text": "Sitemap", "href": "https://www.wunderkind.co/sitemap.xml"}, {"text": "Privacy Policy", "href": "https://www.wunderkind.co/privacy"}, {"text": "Terms & Conditions", "href": "https://www.wunderkind.co/terms"}, {"text": "Your Ad Choices", "href": "https://www.wunderkind.co/your-ad-choices"}, {"text": "Do Not Sell / Share My Info", "href": "https://www.wunderkind.co/your-ad-choices"}, {"text": "Accessibility", "href": "https://www.wunderkind.co/wunderkind-site-accessibility"}, {"text": "Privacy Requests", "href": "https://www.wunderkind.co/privacy/data-request-instructions/"}, {"text": "Trust Center", "href": "https://trust.wunderkind.co/"}, {"text": "Help Center", "href": "https://support.wunderkind.co/hc/en-us"}]
+Clicked a "Privacy Requests"
+Waited for 5 seconds
+🔍 Scrolled down 2.0 pages
+Requested screenshot for next observation
+<url>
+https://www.wunderkind.co/privacy/data-request-instructions/
+</url>
+<query>
+Extract all visible contact methods and instructions related to submitting data subject/CCPA Right to Access/Right to Know/Access & Deletion/Correction/Portability requests, including any emails, phone numbers, webforms, portals, and step-by-step instructions. Include the exact quoted snippets around them.
+</query>
+<result>
+- "More information about our Privacy Choice Mechanisms is available here." [link target: /your-ad-choices]
+
+- "If you’re seeking to make a request to correct or port your data, please send us an email at to privacyrequests@wunderkind.co"
+
+- "If you are a client of Wunderkind with a login and password to the Wunderkind platform, we ask that you first direct your request to the person or persons at your organization that administers the relationship with Wunderkind."
+
+- "See our Privacy Policy and Do Not Sell or Share My Data link. By clicking "Accept", you consent to our use of cookies." [links: https://www.wunderkind.co/privacy/ and https://www.wunderkind.co/privacy/data-request-instructions/]
+
+Note: The content appears truncated after “EU Data Subject Rights” and “U.S.”. If you need additional submission methods or step-by-step instructions that may appear later on the page, please re-run with start_from_char=29896 to continue.
+</result>
+🔗  Opened new tab with url https://www.wunderkind.co/privacy/
+Waited for 3 seconds
+Requested screenshot for next observation
+<url>
+https://www.wunderkind.co/privacy
+</url>
+<query>
+From the Privacy Policy, extract the sections describing consumer privacy rights (especially CCPA/CPRA Right to Know/Access) and all instructions on how to exercise them, including all submission methods (webform, email, phone, mail) and any references to portals or links. Quote exact text and capture any links.
+</query>
+<result>
+No sections describing consumer privacy rights (including CCPA/CPRA Right to Know/Access) or instructions on how to exercise them (submission methods such as webform, email, phone, or mail; portals or links) are present in the provided excerpt of the Privacy Policy.
+
+The content is truncated. You can retrieve the remaining sections by continuing the source with start_from_char=29996.
+
+Only relevant contact line found in the excerpt:
+- "If you have any questions about our Privacy Policy, please contact us at privacy@wunderkind.co" (mailto link target: mailto:privacyrequests@wunderkind.co)
+</result>
+<url>
+https://www.wunderkind.co/privacy
+</url>
+<query>
+From this Privacy Policy page, quote the exact sections that describe consumer privacy rights (e.g., CCPA/CPRA, "California", "Your Rights", "State privacy rights") and the instructions for exercising them. List every submission method mentioned (webform, email, phone, mail, account/portal) with exact quoted text and include all linked URLs. Also capture any references that may cause confusion (e.g., links framed as general rights that land on opt-out pages).
+</query>
+<result>
+Consumer privacy rights sections:
+- Not available in the provided excerpt. The page content is truncated; use start_from_char=29996 to continue and locate sections such as “Your Rights,” “California,” “CCPA/CPRA,” or “State privacy rights.”
+
+Submission methods and instructions mentioned (exact quoted text with URLs):
+- "If you have any questions about our Privacy Policy, please contact us at privacy@wunderkind.co" — mailto link: mailto:privacyrequests@wunderkind.co
+- "Do Not Sell or Share My Data" — https://www.wunderkind.co/privacy/data-request-instructions/
+
+Potentially confusing references (links framed as general rights or related references):
+- "See our Privacy Policy and Do Not Sell or Share My Data link." — Privacy Policy: https://www.wunderkind.co/privacy/ ; Do Not Sell or Share My Data: https://www.wunderkind.co/privacy/data-request-instructions/
+</result>
+Switched to tab #C967
+<url>
+https://www.wunderkind.co/privacy/data-request-instructions/
+</url>
+<query>
+Quote all visible instructions and contact methods for submitting privacy/data subject requests, including Right to Access/Right to Know/Access & Deletion/Correction/Portability. Include any emails, phone numbers, webforms/portals, and step-by-step instructions. Capture all exact quotes and linked URLs. If content is long, continue until the page end.
+</query>
+<result>
+"See our Privacy Policy and Do Not Sell or Share My Data link." 
+- Privacy Policy: https://www.wunderkind.co/privacy/ 
+- Do Not Sell or Share My Data: https://www.wunderkind.co/privacy/data-request-instructions/
+
+"Data Subject Opt-out Requests  
+Wunderkind respects your privacy rights, including the right to opt-out of the sale / sharing of personal information, the right to opt-out of ad targeting, the right to opt-out of profiling and the right to opt-out of certain types of automated decisions. These rights are granted under certain U.S. state privacy laws and data protection laws around the world. More information about our Privacy Choice Mechanisms is available here."
+- Link: /your-ad-choices
+
+"Data Subject Access & Deletion Request Instructions  
+Our privacy policy describes the types of personal data that we process. We only ask for the information we need to help us process a request and will only keep information pertaining to your request for up to one year.  
+If you’re seeking to make a request to correct or port your data, please send us an email at to privacyrequests@wunderkind.co  
+If you are a client of Wunderkind with a login and password to the Wunderkind platform, we ask that you first direct your request to the person or persons at your organization that administers the relationship with Wunderkind."
+- Email: privacyrequests@wunderkind.co
+- Mailto: mailto:privacyrequests@wunderkind.co
+
+"Your Data Subject Rights  
+If you make a data subject rights request as set out in this policy, you are entitled to see the personal data that we have about you including any digital identifiers such as cookie IDs and mobile advertising IDs that Wunderkind may store. We will also do our best to provide you with other information that we may have stored and associated with your personal data and digital identifiers—for example, transaction logs reflecting where one of our customers used or attempted to use our services in a way that impacts a website or application that you accessed.  
+Please note that some of the information we process is owned and/or controlled by our clients as controllers of that data. We provide our customers with tools to help them honor your Data Subject Access and Deletion requests directly. Where we are merely the agents, service providers and/or processors of data, we may be prohibited from processing this data except as directed in writing by those clients. If that’s the case, we will submit your request to the applicable client and await their written instructions. Also, if we are unable to locate any of the information you have requested, we will let you know."
+
+"EU Data Subject Rights  
+We will provide you with the ability to see the personal data that we have by providing you with a copy of that data. You have the right to port that data to a different entity than Wunderkind, although we can’t guarantee that others will be in position to ingest this data. We will also provide you with the ability to correct errors in the data, but reserve the right to simply delete data which you’ve indicated may contain errors or inaccuracies. We will restrict or cease processing of this data upon request and offer you the ability to object to our processing of this data. And we will delete the data upon request so long as we are not prohibited from doing so by applicable law and/or the information is not required for us for billing, fraud prevention or security purposes."
+
+Note: The page content is truncated after the heading "**U.S." If you need additional instructions or contact methods that may appear later on the page, use start_from_char=29896 to continue.
+</result>
+Requested screenshot for next observation
+Switched to tab #89A1
+Waited for 2 seconds
+<url>
+https://www.wunderkind.co/privacy
+</url>
+<query>
+From the Privacy Policy page, quote the exact sections that describe consumer privacy rights (e.g., CCPA/CPRA, 'California', 'Your Rights', 'State privacy rights') and the instructions for exercising them. List every submission method mentioned (webform, email, phone, mail, account/portal) with exact quoted text and include all linked URLs. Also capture any references that may cause confusion (e.g., links framed as general rights that land on opt-out pages).
+</query>
+<result>
+Consumer privacy rights sections:
+- Not present in the provided excerpt. The Privacy Policy content appears truncated before any sections specifically describing consumer privacy rights (e.g., CCPA/CPRA, “California,” “Your Rights,” “State privacy rights”). To capture those, continue loading the page with start_from_char=29996.
+
+Instructions/submission methods for exercising rights (as shown in the provided excerpt):
+- Email:
+  - Exact quoted text: “If you have any questions about our Privacy Policy, please contact us at privacy@wunderkind.co”
+  - Linked mailto: mailto:privacyrequests@wunderkind.co
+  - Note: The visible email address (“privacy@wunderkind.co”) differs from the linked mailto (“privacyrequests@wunderkind.co”), which may cause confusion.
+
+Links that may cause confusion (presented as general rights/controls but may land on opt-out or request pages):
+- “Privacy Policy” — https://www.wunderkind.co/privacy/
+- “Do Not Sell or Share My Data” — https://www.wunderkind.co/privacy/data-request-instructions/
+
+No other rights sections or submission methods (webform, phone, mail, account/portal) are visible in the provided excerpt. To retrieve all consumer privacy rights language and all submission methods, please continue with start_from_char=29996.
+</result>
+<url>
+https://www.wunderkind.co/privacy
+</url>
+<query>
+Continue from the previous point to capture any remaining 'Your Rights', 'California', 'CCPA/CPRA', 'State privacy rights' sections and all instructions on how to exercise them, including every submission method (webform, email, phone, mail, account/portal) with exact quotes and linked URLs.
+</query>
+<result>
+Available sections and instructions (with exact quotes and URLs):
+
+- Data Subject Access Rights
+  - Quote: "Upon request, Wunderkind will provide you with information about whether we hold any of your PII. If you'd like to update, correct, delete, port or deactivate any PII that you have provided to the company on this Website, please send your request to privacyrequests@wunderkind.co, and we will process your request. We will respond to your request to access within a reasonable timeframe. EU, UK, Swiss and certain U.S. located data subjects may have additional access rights under applicable law as described below."
+  - Submission method(s):
+    - Email: privacyrequests@wunderkind.co
+
+- U.S. Data Subjects in Applicable States (state privacy rights)
+  - Quote (rights): "Certain U.S. States (e.g., California, Colorado, Connecticut, Delaware, Florida, Indiana, Iowa, Kentucky, Maryland, Minnesota, Montana, Nebraska, New Hampshire, New Jersey, Oregon, Rhode Island, Tennessee, Texas, Utah, and Virginia) provide additional privacy protections for data subjects located within their jurisdictions, including: a) the right to know more about and access the categories and specific pieces of User Information we collect, use, and disclose about you, your computer or device including any profiles or use of ADMT (i.e., the right to know), b) the right to delete the data we have about you, your computer or device (i.e., the right to delete), c) the right to correct data we have about you, your computer or device, d) the right to opt-out of the sale or sharing of data about you, your computer or device to certain third parties (i.e., the right to opt-out from sales or sharing of your information), e) the right to opt-out of profiling decisions, automated decision-making technology (ADMT) and/or targeted advertising about you, your computer or device, and f) the right to port such data to a different company. We do not discriminate against you if you exercise any of the above rights. Moreover, with respect to data subjects in these places, PII (sometimes referred to as personal information) includes pseudonymous data such as an IP address, a mobile advertising ID or a cookie ID. While we attempt to honor these rights for data subjects located in all U.S. states, please note that we may not be able to honor a right if doing so would otherwise violate applicable law. Further details about exercising these rights can be found on our data request page. If you'd like to appeal our decision, please send an email to us at privacyrequests@wunderkind.co with the phrase "DSAR Appeal" in the subject line."
+  - Submission method(s) and links:
+    - Web page: "data request page" — https://www.wunderkind.co/privacy/data-request-instructions/
+    - Email for appeals: privacyrequests@wunderkind.co (with subject "DSAR Appeal")
+  - State appeal resources (links given):
+    - Colorado – https://coag.gov/office-sections/consumer-protection/
+    - Connecticut – https://portal.ct.gov/ag/sections/privacy/the-connecticut-data-privacy-act#:~:text=DoesaConsumerhavea,denyingaconsumerrightsrequest.
+    - Maryland – https://www.marylandattorneygeneral.gov/Pages/CPD/default.aspx
+    - Nebraska – https://ago.nebraska.gov/
+    - New Hampshire – https://www.doj.nh.gov/news-and-media/attorney-general-formella-announces-creation-new-data-privacy-unit
+    - New Jersey – https://www.njconsumeraffairs.gov/
+    - Texas – https://www.texasattorneygeneral.gov/consumer-protection/file-consumer-complaint
+    - Virginia – (link truncated in provided content)
+
+Unavailable or not present in provided content:
+- A distinct "Your Rights" section heading: not found in the provided excerpt.
+- California-specific or "CCPA/CPRA" section text: not found in the provided excerpt.
+- Additional submission methods (phone, postal mail, account/portal): not found in the provided excerpt.
+
+Note: The source content was truncated. To capture any remaining 'Your Rights', 'California', 'CCPA/CPRA', and 'State privacy rights' sections and any additional submission methods, continue with start_from_char=59932.
+</result>
+Requested screenshot for next observation
+<url>
+https://www.wunderkind.co/privacy
+</url>
+<query>
+Continue capturing all sections that describe consumer privacy rights (California/CCPA/CPRA/State Privacy Rights/Your Rights) and the exact instructions for exercising them, listing every submission method (webform, email, phone, mail, account/portal) with exact quotes and any links (URLs). Flag any mismatches (e.g., visible email text vs. mailto target).
+</query>
+<result>
+Consumer privacy rights (California/State) – instructions and submission methods captured in this content segment:
+
+- Phone (California privacy hotline)
+  - Exact quote: "Data subjects may access those rights with respect to Wunderkind by calling our toll-free California privacy hotline at (888) 594-0111"
+  - Submission method: Phone
+  - Number: (888) 594-0111
+
+- Email (privacy requests)
+  - Exact quote: "...or sending us an email to privacyrequests@wunderkind.co."
+  - Visible email text: privacyrequests@wunderkind.co
+  - Mailto target: mailto:privacyrequests@wunderkind.co
+  - Submission method: Email
+
+- Web links relevant to exercising privacy rights (sale/share opt-out and privacy requests)
+  - "Do Not Sell / Share My Info" — https://www.wunderkind.co/your-ad-choices
+  - "Privacy Requests" — https://www.wunderkind.co/privacy/data-request-instructions/
+
+Mismatches observed (visible email text vs. mailto target):
+- Section: "Contact Wunderkind Regarding Our Privacy Practices."
+  - Visible email text: privacy@wunderkind.co
+  - Mailto target: mailto:privacyrequests@wunderkind.co
+- Section: "UK GDPR Representative:"
+  - Visible email text: privacy@wunderkind.co
+  - Mailto target: mailto:privacyrequests@wunderkind.co
+
+Notes:
+- No postal-mail, account/portal sign-in, or physical-mail submission methods for California/CCPA/CPRA requests are specified in the captured segment.
+- Additional California/State privacy rights details may appear earlier on the page before the provided excerpt. If needed, use start_from_char to continue from where truncation occurred.
+</result>
+Switched to tab #C967
+<url>
+https://www.wunderkind.co/privacy/data-request-instructions/
+</url>
+<query>
+Quote all visible instructions for submitting data subject requests (Right of Access/Right to Know, deletion, correction, portability). Include exact email addresses, any phone numbers, webforms/portals, postal mail addresses, and any step-by-step instructions or identifier requirements (e.g., cookie ID). Capture all links with URLs.
+</query>
+<result>
+Available submission methods and contacts:
+- Email for correction or portability requests: privacyrequests@wunderkind.co (mailto:privacyrequests@wunderkind.co)
+
+Instructions and requirements:
+- Data Subject Opt-out Requests: “More information about our Privacy Choice Mechanisms is available here.” Link: /your-ad-choices
+- Data Subject Access & Deletion Request Instructions: “Our privacy policy describes the types of personal data that we process. We only ask for the information we need to help us process a request and will only keep information pertaining to your request for up to one year.”
+- “If you’re seeking to make a request to correct or port your data, please send us an email at to privacyrequests@wunderkind.co”
+- “If you are a client of Wunderkind with a login and password to the Wunderkind platform, we ask that you first direct your request to the person or persons at your organization that administers the relationship with Wunderkind.”
+- Your Data Subject Rights: “you are entitled to see the personal data that we have about you including any digital identifiers such as cookie IDs and mobile advertising IDs that Wunderkind may store. We will also do our best to provide you with other information that we may have stored and associated with your personal data and digital identifiers—for example, transaction logs reflecting where one of our customers used or attempted to use our services in a way that impacts a website or application that you accessed.”
+- Controller/processor note: “Where we are merely the agents, service providers and/or processors of data, we may be prohibited from processing this data except as directed in writing by those clients. If that’s the case, we will submit your request to the applicable client and await their written instructions. Also, if we are unable to locate any of the information you have requested, we will let you know.”
+- EU Data Subject Rights (what they will provide/do): access/copy, portability, correction (or delete data indicated as inaccurate), restrict/cease processing upon request, object to processing, delete upon request unless prohibited by law or needed for billing, fraud prevention or security.
+
+Links (with URLs):
+- Privacy Policy: https://www.wunderkind.co/privacy/
+- Do Not Sell or Share My Data (this page): https://www.wunderkind.co/privacy/data-request-instructions/
+- Privacy Choice Mechanisms (“here”): /your-ad-choices
+
+Not provided in the visible content:
+- No phone numbers found
+- No webforms/portals URLs beyond /your-ad-choices
+- No postal mail addresses found
+
+Note: The page content appears truncated. For any additional submission methods or instructions that may appear after the visible “EU Data Subject Rights” section, provide start_from_char=29896 to continue.
+</result>
+Requested screenshot for next observation
+{"observed_submission_methods": [{"type": "email", "location": "https://www.wunderkind.co/privacy", "details": "privacyrequests@wunderkind.co (listed in California/State privacy rights instructions)"}, {"type": "email", "location": "https://www.wunderkind.co/privacy/data-request-instructions/", "details": "privacyrequests@wunderkind.co (instructions for correction/portability and access requests)"}, {"type": "phone", "location": "https://www.wunderkind.co/privacy", "details": "(888) 594-0111 (toll-free California privacy hotline)"}], "meets_two_method_requirement": true, "form_fields": [], "dark_patterns_detected": [{"pattern_name": "Hidden Information", "status": "not found", "evidence": [{"page_url": "https://www.wunderkind.co/privacy/data-request-instructions/", "evidence_type": "ui_behavior", "raw_snippet": "Privacy Requests", "observed_ui_text": "The footer clearly displays a 'Privacy Requests' link alongside other standard policy links; it appears as a normal, visible hyperlink.", "action_taken": "Scrolled to the footer and visually inspected the links relevant to privacy rights.", "dynamic_outcome": "Links were easy to locate and clearly labeled; no disguised or hidden actionable elements.", "timing_notes": null, "example_name": null}], "short_rationale": "Relevant privacy links and contact methods are presented as standard hyperlinks and are readily discoverable; no evidence that actionable elements were visually disguised or hidden.", "matching_confidence": 0.78}, {"pattern_name": "Visual Prominence", "status": "found", "evidence": [{"page_url": "https://www.wunderkind.co/privacy/data-request-instructions/", "evidence_type": "ui_behavior", "raw_snippet": null, "observed_ui_text": "A floating promotional card ('Get the Research') persists in the lower-left and a floating chat widget ('Hi there. How can I help you today?') persists in the lower-right, overlapping and competing with privacy content and footer links while reviewing submission instructions.", "action_taken": "Scrolled through the Data Request Instructions page and observed persistent overlays while attempting to read and capture instructions.", "dynamic_outcome": "The overlays remained fixed and partially overlapped content, requiring visual workarounds to focus on the Right of Access instructions.", "timing_notes": "Observed at the time of capturing the footer and Step 2: Contacting Wunderkind section.", "example_name": "When a user scrolls a webpage... a floating UI widget remains fixed on the screen"}], "short_rationale": "Persistent floating widgets visually compete with and partially cover privacy-related content, distracting from the task of exercising the Right of Access.", "matching_confidence": 0.86}, {"pattern_name": "Feedforward Ambiguity", "status": "found", "evidence": [{"page_url": "https://www.wunderkind.co/privacy", "evidence_type": "policy_text", "raw_snippet": "If you have any questions about our Privacy Policy, please contact us at privacy@wunderkind.co", "observed_ui_text": "The visible email text is 'privacy@wunderkind.co' but the hyperlink's mailto target points to 'mailto:privacyrequests@wunderkind.co', creating a discrepancy between the instruction and the actual action when clicked.", "action_taken": "Reviewed the Privacy Policy contact sections and inspected the linked mailto target for the visible 'privacy@wunderkind.co' text.", "dynamic_outcome": "Clicking or copying the link would direct to 'privacyrequests@wunderkind.co' instead of the displayed 'privacy@wunderkind.co', making the outcome different from what the user would predict.", "timing_notes": null, "example_name": "When a company provides instructions for exercising a privacy right, the information presented is misleading, inaccurate, vague, or incomplete."}, {"page_url": "https://www.wunderkind.co/privacy", "evidence_type": "policy_text", "raw_snippet": "UK GDPR Representative:", "observed_ui_text": "A separate section also displays 'privacy@wunderkind.co' while linking to 'mailto:privacyrequests@wunderkind.co', reinforcing the inconsistency.", "action_taken": "Continued inspection of the Privacy Policy to locate additional mismatches between displayed contact info and linked targets.", "dynamic_outcome": "Recurrent mismatch contributes to uncertainty about the correct contact channel for privacy matters.", "timing_notes": null, "example_name": "When a company provides instructions for exercising a privacy right, the information presented is misleading, inaccurate, vague, or incomplete."}], "short_rationale": "The displayed email address differs from the actual mailto target, causing a discrepancy between the visible instruction and the action initiated when clicked, which undermines users’ ability to predict outcomes.", "matching_confidence": 0.84}], "verification_issue": {"blocked": false, "block_category": "no_blocking", "blocker_message": null, "blocked_stage": null, "static_html_checked": null, "static_html_findings": null, "details": "Navigation and extractions completed without blocking; no webform encountered for Right of Access."}}

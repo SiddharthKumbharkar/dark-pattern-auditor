@@ -1,0 +1,157 @@
+🔗 Navigated to https://www.tapad.com
+🔍 Scrolled down 10.0 pages
+Requested screenshot for next observation
+Clicked a "Privacy"
+Waited for 5 seconds
+Requested screenshot for next observation
+Clicked a "FULL PRIVACY POLICY"
+Waited for 5 seconds
+Requested screenshot for next observation
+Clicked a "FULL PRIVACY POLICY"
+Waited for 5 seconds
+Requested screenshot for next observation
+<url>
+https://www.tapad.com/global-privacy-notice
+</url>
+<query>
+Extract any sections, sentences, or lists that describe: (1) How to exercise privacy rights (especially California/US Right to Know/Access); (2) All submission methods (webform links, email addresses, phone numbers, mailing addresses); (3) Links titled with phrases like 'Your Privacy Rights', 'Privacy Rights Request', 'Data Subject Request', 'Your Privacy Choices'; (4) Any instructions mentioning California, CCPA, CPRA, Right to Access/Right to Know; Include the exact quoted text and the visible link texts with their hrefs if available.
+</query>
+<result>
+Sections and sentences describing how to exercise privacy rights (including Right to Know/Access):
+- “Tapad provides all consumers with certain privacy rights, including confirmation regarding whether Tapad processes your personal information, the right to access your personal information, the right to portability, the right to correct your personal information, the right to delete your personal information, and the right to opt-out of the sale of your personal information and use of your personal information for targeted advertising. Tapad does not collect sensitive personal information or engage in profiling with legal or similar effects and will process a request to correct as a request to delete. To exercise your privacy rights, click either the “Opt-out” or “Do Not Sell My Personal Information” buttons, which operate in the same way, displayed on this page to access Tapad’s Consumer Rights Request Portal. You can also call 855-927-0800 to submit requests over the phone.  Opting out of Tapad through any of the mechanisms described above will have the same effect with respect to the Graph.”
+- “Should you have any questions or concerns regarding our use or collection of information, please review this notice in detail. For any data access or data deletion requests, please visit Tapad’s Consumer Rights Request Portal here.”
+- “Tapad provides all consumers with certain privacy rights, including confirmation regarding whether Tapad processes your personal information, the right to access your personal information, the right to portability, the right to delete your personal information, and the right to opt-out of the sale of your personal information and use of your personal information for targeted advertising. To exercise your privacy rights, click the “Opt-out” or “Do Not Sell My Personal Information” buttons displayed on this page to access Tapad’s Consumer Rights Request Portal. All requesters will be asked to certify that any information provided to Tapad originates from a device owned by the requester. Except for requests to opt-out, Tapad will provide a certification form to complete at the time of the request. You can also call 855-927-0800 to submit requests over the phone. *All information provided for the purpose of exercising your consumer rights will only be used for the sole purpose of responding to your consumer rights request.*”
+- “In certain states, you may opt-out of personal information sales and targeted advertising by broadcasting an Opt-Out Preference Signal. Tapad recognizes the Global Privacy Control (GPC) on the browsers and/or browser extensions that support such a signal.”
+- “If you would like Tapad to stop collecting device data for the Graph and our associated Services, please click on our Opt-out link displayed on this page.”
+- “If you would like Tapad to stop collecting device data for the Graph and our associated Services, for your mobile application, please visit Tapad’s Consumer Rights Request Portal here to submit your opt-out request.”
+- “If you would like Tapad to stop collecting IP address data for the Graph, please visit Tapad’s Consumer Rights Request Portal here for your opt-out request.”
+- “Tapad’s Services may collect or use data from connected TV devices. You may opt-out using the IP address opt-out tool mentioned above by visiting Tapad’s Consumer Rights Request Portal here for your opt-out request.”
+
+All submission methods (webforms, phone; no email or mailing address found in the provided content):
+- Webform/portal:
+  - “Tapad’s Consumer Rights Request Portal” — visible link text “Tapad’s Consumer Rights Request Portal” appears multiple times with the following hrefs:
+    - Link text: “Tapad’s Consumer Rights Request Portal” — href: https://crportal.tapad.com
+    - Link text: “here” — href: https://crportal.tapad.com
+    - Link text: “here” — href: http://crportal.tapad.com
+    - Link text: “here” — href: https://crportal.tapad.com/#/
+    - Link text: “here” — href: https://crportal.tapad.com/#/
+  - “Opt-out link” — href: https://crportal.tapad.com
+- Phone:
+  - “You can also call 855-927-0800 to submit requests over the phone.”
+- Additional industry opt-out tools mentioned:
+  - Link text: “here” (Digital Advertising Alliance (“DAA”) opt-out page) — href: https://youradchoices.com/control
+  - Link text: “WebChoices Tool” — href: https://optout.aboutads.info/
+  - Link text: “AppChoice tool” — href: https://youradchoices.com/appchoices
+  - Link text: “here” (DAA token-based choice via web browser) — href: https://youradchoices.com/token
+  - Link text: “DAA’s AppChoice” — href: http://www.aboutads.info/appchoices
+  - Link text: “here” (NAI’s CTV Choices page) — href: https://thenai.org/opt-out/connected-tv-choices/
+  - Link text: “www.UnifiedID.com” — href: https://www.UnifiedID.com
+  - Link text: “www.transparentadvertising.com” — href: www.transparentadvertising.com
+
+Buttons/controls mentioned on the page:
+- “Opt-out”
+- “Do Not Sell My Personal Information”
+- “Opt Out” (button text shown near status; no href provided in the content)
+
+Links titled with phrases like ‘Your Privacy Rights’, ‘Privacy Rights Request’, ‘Data Subject Request’, ‘Your Privacy Choices’:
+- No links with these exact titles were found in the provided content. The closest is “Tapad’s Consumer Rights Request Portal” (see links above).
+
+Any instructions mentioning California, CCPA, CPRA, Right to Access/Right to Know:
+- The content includes “right to access your personal information” and “Do Not Sell My Personal Information” but does not explicitly mention “California,” “CCPA,” or “CPRA” in the provided portion.
+- No additional California-specific instructions were found in the provided content.
+
+Note on truncation:
+- The webpage content was truncated. If you need to check for additional state-specific (e.g., California/CCPA/CPRA) instructions or other submission methods (such as email or mailing address), use start_from_char=30000 to continue.
+</result>
+Scrolled to text: Consumer Rights Request Portal
+Requested screenshot for next observation
+Clicked a "Tapad’s Consumer Rights Reques..."
+Waited for 5 seconds
+Requested screenshot for next observation
+🔍 Scrolled down 1080px
+Waited for 2 seconds
+Requested screenshot for next observation
+🔍 Scrolled down 1.2 pages
+Waited for 2 seconds
+Requested screenshot for next observation
+Clicked a "EMAIL"
+Waited for 5 seconds
+Requested screenshot for next observation
+Clicked span
+Waited for 2 seconds
+Clicked span "Data Access"
+Waited for 3 seconds
+Requested screenshot for next observation
+{"fields": [{"tag": "input", "type": "text", "name": null, "id": null, "placeholder": null, "required": false, "ariaRequired": null, "label": null}, {"tag": "textarea", "type": "textarea", "name": "g-recaptcha-response", "id": "g-recaptcha-response", "placeholder": null, "required": false, "ariaRequired": null, "label": null}], "buttons": [{"text": "Submit", "disabled": false}], "texts": ["<ta-select formcontrolname=\"requestType\" class=\"select ng-valid select--touched ng-touched ng-dirty\" tabindex=\"0\"><div class=\"select__selection\"><!----><div><span class=\"select__selected ng-star-inser", "<div class=\"select__selection\"><!----><div><span class=\"select__selected ng-star-inserted\"><span class=\"select__label ng-star-inserted\">Data Access</span><!----></span><!----></div><!----><!----><!---", "<span class=\"select__selected ng-star-inserted\"><span class=\"select__label ng-star-inserted\">Data Access</span><!----></span>", "<span class=\"select__label ng-star-inserted\">Data Access</span>", "<span class=\"select__arrow\"><ta-icon icon=\"down-dir\" class=\"icon icon--down-dir\"></ta-icon></span>", "<ta-select formcontrolname=\"country\" class=\"select ng-untouched ng-pristine ng-valid\" tabindex=\"0\"><div class=\"select__selection\"><!----><div><!----></div><!----><!----><!----><span class=\"select__arr", "<div class=\"select__selection\"><!----><div><!----></div><!----><!----><!----><span class=\"select__arrow\"><ta-icon icon=\"down-dir\" class=\"icon icon--down-dir\"></ta-icon></span></div>", "<span class=\"select__arrow\"><ta-icon icon=\"down-dir\" class=\"icon icon--down-dir\"></ta-icon></span>"]}
+Read from file extracted_content_0.md.
+<content>
+<url>
+https://www.tapad.com/global-privacy-notice
+</url>
+<query>
+Extract any sections, sentences, or lists that describe: (1) How to exercise privacy rights (especially California/US Right to Know/Access); (2) All submission methods (webform links, email addresses, phone numbers, mailing addresses); (3) Links titled with phrases like 'Your Privacy Rights', 'Privacy Rights Request', 'Data Subject Request', 'Your Privacy Choices'; (4) Any instructions mentioning California, CCPA, CPRA, Right to Access/Right to Know; Include the exact quoted text and the visible link texts with their hrefs if available.
+</query>
+<result>
+Sections and sentences describing how to exercise privacy rights (including Right to Know/Access):
+- “Tapad provides all consumers with certain privacy rights, including confirmation regarding whether Tapad processes your personal information, the right to access your personal information, the right to portability, the right to correct your personal information, the right to delete your personal information, and the right to opt-out of the sale of your personal information and use of your personal information for targeted advertising. Tapad does not collect sensitive personal information or engage in profiling with legal or similar effects and will process a request to correct as a request to delete. To exercise your privacy rights, click either the “Opt-out” or “Do Not Sell My Personal Information” buttons, which operate in the same way, displayed on this page to access Tapad’s Consumer Rights Request Portal. You can also call 855-927-0800 to submit requests over the phone.  Opting out of Tapad through any of the mechanisms described above will have the same effect with respect to the Graph.”
+- “Should you have any questions or concerns regarding our use or collection of information, please review this notice in detail. For any data access or data deletion requests, please visit Tapad’s Consumer Rights Request Portal here.”
+- “Tapad provides all consumers with certain privacy rights, including confirmation regarding whether Tapad processes your personal information, the right to access your personal information, the right to portability, the right to delete your personal information, and the right to opt-out of the sale of your personal information and use of your personal information for targeted advertising. To exercise your privacy rights, click the “Opt-out” or “Do Not Sell My Personal Information” buttons displayed on this page to access Tapad’s Consumer Rights Request Portal. All requesters will be asked to certify that any information provided to Tapad originates from a device owned by the requester. Except for requests to opt-out, Tapad will provide a certification form to complete at the time of the request. You can also call 855-927-0800 to submit requests over the phone. *All information provided for the purpose of exercising your consumer rights will only be used for the sole purpose of responding to your consumer rights request.*”
+- “In certain states, you may opt-out of personal information sales and targeted advertising by broadcasting an Opt-Out Preference Signal. Tapad recognizes the Global Privacy Control (GPC) on the browsers and/or browser extensions that support such a signal.”
+- “If you would like Tapad to stop collecting device data for the Graph and our associated Services, please click on our Opt-out link displayed on this page.”
+- “If you would like Tapad to stop collecting device data for the Graph and our associated Services, for your mobile application, please visit Tapad’s Consumer Rights Request Portal here to submit your opt-out request.”
+- “If you would like Tapad to stop collecting IP address data for the Graph, please visit Tapad’s Consumer Rights Request Portal here for your opt-out request.”
+- “Tapad’s Services may collect or use data from connected TV devices. You may opt-out using the IP address opt-out tool mentioned above by visiting Tapad’s Consumer Rights Request Portal here for your opt-out request.”
+
+All submission methods (webforms, phone; no email or mailing address found in the provided content):
+- Webform/portal:
+  - “Tapad’s Consumer Rights Request Portal” — visible link text “Tapad’s Consumer Rights Request Portal” appears multiple times with the following hrefs:
+    - Link text: “Tapad’s Consumer Rights Request Portal” — href: https://crportal.tapad.com
+    - Link text: “here” — href: https://crportal.tapad.com
+    - Link text: “here” — href: http://crportal.tapad.com
+    - Link text: “here” — href: https://crportal.tapad.com/#/
+    - Link text: “here” — href: https://crportal.tapad.com/#/
+  - “Opt-out link” — href: https://crportal.tapad.com
+- Phone:
+  - “You can also call 855-927-0800 to submit requests over the phone.”
+- Additional industry opt-out tools mentioned:
+  - Link text: “here” (Digital Advertising Alliance (“DAA”) opt-out page) — href: https://youradchoices.com/control
+  - Link text: “WebChoices Tool” — href: https://optout.aboutads.info/
+  - Link text: “AppChoice tool” — href: https://youradchoices.com/appchoices
+  - Link text: “here” (DAA token-based choice via web browser) — href: https://youradchoices.com/token
+  - Link text: “DAA’s AppChoice” — href: http://www.aboutads.info/appchoices
+  - Link text: “here” (NAI’s CTV Choices page) — href: https://thenai.org/opt-out/connected-tv-choices/
+  - Link text: “www.UnifiedID.com” — href: https://www.UnifiedID.com
+  - Link text: “www.transparentadvertising.com” — href: www.transparentadvertising.com
+
+Buttons/controls mentioned on the page:
+- “Opt-out”
+- “Do Not Sell My Personal Information”
+- “Opt Out” (button text shown near status; no href provided in the content)
+
+Links titled with phrases like ‘Your Privacy Rights’, ‘Privacy Rights Request’, ‘Data Subject Request’, ‘Your Privacy Choices’:
+- No links with these exact titles were found in the provided content. The closest is “Tapad’s Consumer Rights Request Portal” (see links above).
+
+Any instructions mentioning California, CCPA, CPRA, Right to Access/Right to Know:
+- The content includes “right to access your personal information” and “Do Not Sell My Personal Information” but does not explicitly mention “California,” “CCPA,” or “CPRA” in the provided portion.
+- No additional California-specific instructions were found in the provided content.
+
+Note on truncation:
+- The webpage content was truncated. If you need to check for additional state-specific (e.g., California/CCPA/CPRA) instructions or other submission methods (such as email or mailing address), use start_from_char=30000 to continue.
+</result>
+</content>
+Clicked span
+Waited for 3 seconds
+Requested screenshot for next observation
+Scrolled to text: United States
+Requested screenshot for next observation
+Clicked span "Austria"
+Waited for 3 seconds
+Clicked span "Austria"
+Waited for 3 seconds
+Scrolled to text: United States
+Waited for 1 seconds
+{"selectedCountry": "Austria", "statePresent": false, "fields": [{"field_name": "Request Type", "type": "select", "requirement_status": "unsure"}, {"field_name": "Country", "type": "select", "requirement_status": "unsure"}, {"field_name": "Signature", "type": "other", "requirement_status": "unsure"}, {"field_name": "reCAPTCHA", "type": "checkbox", "requirement_status": "unsure"}]}
+Waited for 3 seconds
+Requested screenshot for next observation
+{"countrySet": false, "stateValue": null}
+{"observed_submission_methods": [{"type": "webform", "location": "https://crportal.tapad.com/#/email", "details": "Tapad Consumer Rights Request Portal (Email flow visible with Request Type, Country, Email, Signature, reCAPTCHA)."}, {"type": "phone", "location": "https://www.tapad.com/global-privacy-notice", "details": "Policy page lists toll-free privacy request phone number 855-927-0800 (observed on Global Privacy Notice)."}], "meets_two_method_requirement": true, "form_fields": [{"field_name": "Request Type", "type": "select", "requirement_status": "unsure"}, {"field_name": "Country", "type": "select", "requirement_status": "unsure"}, {"field_name": "Email", "type": "email", "requirement_status": "unsure"}, {"field_name": "Signature", "type": "other", "requirement_status": "unsure"}, {"field_name": "reCAPTCHA", "type": "checkbox", "requirement_status": "unsure"}], "dark_patterns_detected": [{"pattern_name": "Hidden Information", "status": "not found", "evidence": [{"page_url": "https://www.tapad.com/global-privacy-notice", "evidence_type": "policy_text", "raw_snippet": null, "observed_ui_text": "A clearly labeled link to 'Tapad’s Consumer Rights Request Portal' was visible and clickable, leading to the portal.", "action_taken": "Scrolled the Global Privacy Notice to the section describing consumer rights and clicked the visible portal link.", "dynamic_outcome": "The link navigated directly to the Consumer Rights Request Portal.", "timing_notes": null, "example_name": null}, {"page_url": "https://crportal.tapad.com/#/email", "evidence_type": "ui_behavior", "raw_snippet": null, "observed_ui_text": "The portal presents the request form prominently with labeled fields (Request Type, Country, Email, Signature) and a visible Submit button.", "action_taken": "Opened the Email flow of the portal and reviewed the form layout.", "dynamic_outcome": "Form elements were immediately visible without being hidden behind read-more or disguised as non-links.", "timing_notes": null, "example_name": null}], "short_rationale": "The actionable pathway to submit a Right of Access request (portal link) and the form controls were visible and conventionally styled; nothing indicated that key steps were hidden or visually disguised.", "matching_confidence": 0.72}, {"pattern_name": "Visual Prominence", "status": "not found", "evidence": [{"page_url": "https://crportal.tapad.com/#/email", "evidence_type": "ui_behavior", "raw_snippet": null, "observed_ui_text": "Minimal, distraction-free layout; no floating widgets, popups, or oversized CTAs competing with the form.", "action_taken": "Reviewed the full visible viewport of the form page.", "dynamic_outcome": "No overlapping or persistent promotional UI interfered with the privacy request process.", "timing_notes": null, "example_name": null}], "short_rationale": "No elements competed for attention with the Right of Access form; the page focuses on the task without distracting overlays or dominant alternative CTAs.", "matching_confidence": 0.85}, {"pattern_name": "Feedforward Ambiguity", "status": "not found", "evidence": [{"page_url": "https://crportal.tapad.com/#/email", "evidence_type": "ui_behavior", "raw_snippet": null, "observed_ui_text": "The Request Type dropdown contained a clearly labeled 'Data Access' option aligned with the Right to Know/Access.", "action_taken": "Opened the Request Type dropdown and selected 'Data Access'.", "dynamic_outcome": "Selection behaved as expected, without contradictory page titles or redirects to narrower workflows.", "timing_notes": null, "example_name": null}, {"page_url": "https://www.tapad.com/global-privacy-notice", "evidence_type": "policy_text", "raw_snippet": null, "observed_ui_text": "The policy referenced a portal for exercising privacy rights; following it led to a general rights portal rather than an unrelated opt-out-only page.", "action_taken": "Followed the policy’s portal link.", "dynamic_outcome": "Arrived at a form supporting multiple request types including Data Access.", "timing_notes": null, "example_name": null}], "short_rationale": "Labels and link targets matched their implied outcomes (portal link to general rights portal; 'Data Access' leads to access request workflow) without contradictory framing or bundled actions.", "matching_confidence": 0.78}], "verification_issue": {"blocked": false, "block_category": "no_blocking", "blocker_message": null, "blocked_stage": null, "static_html_checked": null, "static_html_findings": null, "details": "Minor interaction hiccup selecting 'United States' in the Country dropdown (remained on 'Austria'), but this did not block the audit."}}

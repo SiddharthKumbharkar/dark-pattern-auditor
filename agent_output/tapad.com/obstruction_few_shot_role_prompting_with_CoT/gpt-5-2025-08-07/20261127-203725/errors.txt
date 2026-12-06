@@ -1,0 +1,47 @@
+None
+None
+None
+None
+1 validation error for AgentOutput
+  Invalid JSON: EOF while parsing a value at line 1 column 0 [type=json_invalid, input_value='', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid
+None
+None
+None
+1 validation error for AgentOutput
+  Invalid JSON: EOF while parsing a value at line 1 column 0 [type=json_invalid, input_value='', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid
+None
+None
+None
+None
+1 validation error for AgentOutput
+  Invalid JSON: EOF while parsing a value at line 1 column 0 [type=json_invalid, input_value='', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid
+JavaScript Execution Failed:
+JavaScript execution error: Uncaught
+
+Validated Code (after quote fixing):
+(function(){try{function getFieldInfo(){const res=[];const root=document.querySelector('body');if(!root)return res;function add(name,el,type){if(!el)return;const req=el.required||el.getAttribute&&el.getAttribute('required')!==null||el.getAttribute&&el.getAttribute('aria-required')==='true';res.push({name,type,required:Boolean(req),placeholder:el.placeholder||null,labelText:(function(){let l=null;const id=el.id;if(id){const lab=document.querySelector('label[for="'+CSS.escape(id)+'"]');if(lab) l=l...
+
+None
+None
+None
+None
+1 validation error for AgentOutput
+  Invalid JSON: EOF while parsing a value at line 1 column 0 [type=json_invalid, input_value='', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid
+None
+None
+None
+None
+None
+Failed to click element <a index=6>. The element may not be interactable or visible. If the page changed after navigation/interaction, the index [6] may be stale. Get fresh browser state before retrying.
+None
+None
+None
+None
+None
+None
+None
+None

@@ -1,0 +1,9 @@
+navigate
+wait
+scroll
+search
+click
+read_file
+click
+extract
+done

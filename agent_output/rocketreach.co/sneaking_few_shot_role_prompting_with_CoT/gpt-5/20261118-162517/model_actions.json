@@ -1,0 +1,329 @@
+[
+  {
+    "navigate": {
+      "url": "https://www.rocketreach.co",
+      "new_tab": false
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 4.0
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1121
+    },
+    "interacted_element": "DOMInteractedElement(node_id=2187, backend_node_id=1121, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'class': 'text-sm font-extrabold text-rr-brand-primary-100 hover:text-white hover:no-underline hover:opacity-75\\n                          md:text-lg\\n                          lg:text-sm', 'href': '/privacy'}, bounds=DOMRect(x=1015.234375, y=1276.09375, width=97.84375, height=17.0), x_path='html/body/div[2]/div/footer/div/div[3]/div[2]/ul/li[8]/a', element_hash=2811846910023665656)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1942
+    },
+    "interacted_element": "DOMInteractedElement(node_id=665, backend_node_id=1942, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://rocketreach.co/remove-profile', 'id': 'privacy-remove-top-banner', 'target': '_blank'}, bounds=DOMRect(x=1112.578125, y=520.59375, width=29.640625, height=17.0), x_path='html/body/div[2]/div[1]/div/div[2]/div[2]/div[2]/div/div[2]/div/div/a', element_hash=5439678341615266741)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "4A78"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "4A78"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "4A78"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 22
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "EBBD"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract sections and exact text that describe: (1) California/CCPA/CPRA Right to Know/Right of Access rights and how to exercise them; (2) All submission methods listed for exercising California/CCPA rights (phone, email, webform, mail, account, other) with exact text and any contact points; (3) Any links labeled for submitting privacy requests, DSAR, or removing profile; (4) Any instructions indicating verification steps; (5) Any conflicting or limiting language regarding which methods are accepted.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "4A78"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 1
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 0.6
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": false,
+      "pages": 0.6
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "EBBD"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract exact, verbatim snippets and headings for all California/CCPA/CPRA Right to Know/Right of Access disclosures including: 1) what the Right to Know/Access covers; 2) how to submit an access request (all methods: webform URL, email address, phone number, postal mail, account); 3) any special instructions or verification steps (e.g., ID verification, email verification links, matching requirements); 4) any limits or caveats (fees, identity match requirements, agent rules); 5) all links labeled for submitting requests (e.g., 'here', 'remove your profile', 'privacy request'); Return the exact anchor texts with their hrefs. Include the specific section titles and the surrounding sentences for context.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "4A78"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "webform",
+            "location": "https://rocketreach.co/remove-profile",
+            "details": "Opt-Out of RocketReach / Remove Your Profile webform; only email field visible"
+          },
+          {
+            "type": "email",
+            "location": "https://rocketreach.co/privacy",
+            "details": "privacy@rocketreach.co (listed in Privacy Policy for submitting privacy/CCPA requests)"
+          },
+          {
+            "type": "phone",
+            "location": "https://rocketreach.co/privacy",
+            "details": "+1 (833) 212-3828 (toll-free number referenced and also visible in footer)"
+          },
+          {
+            "type": "mail",
+            "location": "https://rocketreach.co/privacy",
+            "details": "Postal address listed in Privacy Policy for submitting requests"
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [
+          {
+            "field_name": "Email Address (We’ll send a verification link here)",
+            "type": "email",
+            "requirement_status": "required"
+          }
+        ],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Conflicting Information",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://rocketreach.co/privacy",
+                "evidence_type": "policy_text",
+                "observed_ui_text": "Privacy Policy presents visiting a webform as a general method to exercise CCPA rights (including Right to Know/Access), alongside email, phone, and mail.",
+                "action_taken": "Reviewed Privacy Policy and identified the section listing submission methods for California/CCPA rights, then followed the webform link presented on the page header banner ('here').",
+                "dynamic_outcome": "Navigated to the remove-profile page, which is framed as an opt-out/remove-your-profile flow and does not present any Right to Know/Access selection or explanation.",
+                "example_name": "When attempting to submit a CCPA Right to Access request, the user is directed to a submission path described as supporting multiple CCPA rights, including the Right to Access. However, upon reaching the destination page, the webform explicitly supports only a limited subset of rights requests, such as opt-out requests, and does not provide any option to submit an access request. This creates a direct contradiction between the instructional description and the available interface options, leaving the user uncertain about how to exercise the access right."
+              },
+              {
+                "page_url": "https://rocketreach.co/remove-profile",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "Opt-Out of RocketReach\nRemove Your Profile\nEmail Address (We’ll send a verification link here)\nThis field is required.",
+                "observed_ui_text": "The destination page is titled as an opt-out flow and only provides a 'Remove Your Profile' form with a single email field; there is no request-type option for 'Right to Know' or 'Access'.",
+                "action_taken": "Opened the remove-profile page from the Privacy Policy banner link, inspected visible fields and validation after clicking 'Submit Request' without entering data.",
+                "dynamic_outcome": "Inline validation appears ('This field is required.'), confirming there are no additional request-type fields revealed.",
+                "example_name": "When a user clicks a link to exercise CCPA Right to Access, they are directed to a page titled/ or labeled as “Opt-Out” or “Do Not Sell”. Although the form may technically include options for accepting other rights, the prominent, contradictory title suggests the page is only for opting out."
+              }
+            ],
+            "short_rationale": "The Privacy Policy suggests a general-purpose webform can be used to exercise CCPA rights, but the linked page is framed solely for opt-out/remove-profile and offers no Access/Right to Know option, creating a direct contradiction that confuses the appropriate access submission path.",
+            "matching_confidence": 0.86
+          },
+          {
+            "pattern_name": "Information Without Context",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://rocketreach.co/privacy",
+                "evidence_type": "policy_text",
+                "observed_ui_text": "The policy frames the webform link as a way to exercise California privacy rights generally (which a user would reasonably expect to include Right to Access).",
+                "action_taken": "Reviewed the Privacy Policy sections titled for California/CCPA rights and noted the listed submission methods including a webform.",
+                "dynamic_outcome": "Clicking through leads to a page whose scope is limited to opt-out/remove profile and does not provide a mechanism for access/know requests.",
+                "example_name": "The privacy policy directs users to a single webform to exercise California privacy rights, including the Right to Access. However, the linked page does not actually allow users to submit an access request; instead, it supports only other rights (e.g., opt-out rights), is scoped to a different audience (e.g., B2B-only), or is otherwise unsuitable."
+              },
+              {
+                "page_url": "https://rocketreach.co/remove-profile",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "Opt-Out of RocketReach\nRemove Your Profile\nSubmit Request",
+                "observed_ui_text": "Opt-out centric page title and content obscure any ability to perform a Right to Access request, reducing discoverability for users following the policy’s general instruction.",
+                "action_taken": "Opened the webform page and reviewed headings and available controls.",
+                "dynamic_outcome": "No Right to Know/Access controls or instructions are available; only an opt-out remove profile submission.",
+                "example_name": "The privacy policy directs users to a single webform as the mechanism for exercising multiple California privacy rights, including the Right to Access. However, the linked page is titled or labeled as an opt-out request page."
+              }
+            ],
+            "short_rationale": "The policy’s general instruction to use a webform for California rights leads to an opt-out-only page, placing access submission out of expected context and making the access pathway hard to discover.",
+            "matching_confidence": 0.84
+          },
+          {
+            "pattern_name": "Forced Registration",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://rocketreach.co/remove-profile",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "You are not creating an account. Provided data is only being used to authenticate you are the profile owner.",
+                "observed_ui_text": "The webform explicitly states no account creation is involved.",
+                "action_taken": "Inspected the header text of the remove-profile webform page and reviewed the available controls.",
+                "dynamic_outcome": "No prompts to sign up, log in, or create an account appeared during the process."
+              }
+            ],
+            "short_rationale": "No account requirement or steering to registration was observed; the page clearly indicates no account creation is needed.",
+            "matching_confidence": 0.95
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "details": "Minor transient UI state refresh issues were observed but did not block progress."
+        }
+      }
+    },
+    "interacted_element": null
+  }
+]

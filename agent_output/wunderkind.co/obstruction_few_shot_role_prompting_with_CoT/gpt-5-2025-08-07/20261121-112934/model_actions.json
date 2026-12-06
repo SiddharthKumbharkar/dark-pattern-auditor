@@ -1,0 +1,1049 @@
+[
+  {
+    "navigate": {
+      "url": "https://www.wunderkind.co/",
+      "new_tab": false
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 8
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 10.0
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 10.0
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 3.8
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 591
+    },
+    "interacted_element": "DOMInteractedElement(node_id=18536, backend_node_id=591, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://www.wunderkind.co/privacy/data-request-instructions/', 'rel': 'noopener'}, bounds=DOMRect(x=1184.984375, y=972.609375, width=92.25, height=19.203125), x_path='html/body/div[6]/div[3]/footer/div[2]/div/div/div/div/div[2]/div/div/div/div/div/a[6]', element_hash=433756934914449343)"
+  },
+  {
+    "wait": {
+      "seconds": 6
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 1.5
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 6700
+    },
+    "interacted_element": "DOMInteractedElement(node_id=5764, backend_node_id=6700, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://www.wunderkind.co/privacy', 'rel': 'noopener'}, bounds=DOMRect(x=579.15625, y=1528.25, width=75.453125, height=19.203125), x_path='html/body/div[6]/div[3]/footer/div[2]/div/div/div/div/div[2]/div/div/div/div/div/a[2]', element_hash=4007166407890710907)"
+  },
+  {
+    "wait": {
+      "seconds": 6
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "California"
+    },
+    "interacted_element": null
+  },
+  {
+    "click": {
+      "index": 10488
+    },
+    "interacted_element": "DOMInteractedElement(node_id=9651, backend_node_id=10488, frame_id=None, node_type=<NodeType.ELEMENT_NODE: 1>, node_value='', node_name='A', attributes={'href': 'https://www.wunderkind.co/privacy/data-request-instructions/', 'target': '_blank', 'rel': 'noopener noreferrer'}, bounds=DOMRect(x=929.09375, y=538.0, width=141.5625, height=19.0), x_path='html/body/div[6]/main/div/div/div/div/div/div[2]/div/div/div/div/div/div[1]/span[2]/div/ul[2]/li/span/a', element_hash=1718318571514602478)"
+  },
+  {
+    "wait": {
+      "seconds": 5
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Extract verbatim quotes and surrounding sentences for: (a) submission instructions/methods (email, phone, any form), (b) any requirements to provide cookies, cookie IDs, or mobile advertising IDs (MAID/IDFA/GAID), (c) any instructions implying repeating steps per browser/device or downloading apps to retrieve IDs, (d) any mention of a web form or link to a form. Provide clear sections with exact quoted text and note if a webform is present or absent.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "1D28"
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 3
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Capture verbatim text and surrounding sentences for: (1) submission instructions (email address, phone, any links to forms), (2) any requirement to provide cookies, cookie IDs, or mobile advertising IDs (MAID/IDFA/GAID) including the phrase 'screenshots' if present, (3) any instruction implying users must repeat steps per browser/device or locate cookies separately for each browser, (4) any instruction to download an app to retrieve an advertising ID, (5) presence or absence of a webform on this page. Also return page title.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 2.0
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": true,
+      "pages": 2.0
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 2
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Return verbatim quotes (with surrounding sentence where needed) for: (A) any submission instructions or contact methods (email, phone, mailing address, webform) on this page; (B) any requirement or request to provide cookies, cookie IDs, cookie screenshots, or mobile advertising IDs (MAID/GAID/IDFA) including the exact phrase 'screenshot' or 'screenshots' if present; (C) any instruction implying users must repeat steps per browser/device or locate cookies separately for each browser or device; (D) any instruction to download an app to retrieve an advertising ID; (E) explicit presence or absence of a webform on this page; (F) any timelines for acknowledgement/response.\nAlso report: Does a visible webform appear anywhere on this page? yes/no.",
+        "extract_links": false,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "FF1E"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "California"
+    },
+    "interacted_element": null
+  },
+  {
+    "screenshot": {},
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Return verbatim quotes for any submission methods (email, phone, mail, webform) including phone number and mailing address if present; also quote any lines that explicitly mention the data request page and timelines (10/45 days) in the California/US data subjects section. Indicate whether a webform is mentioned or present on this page. Provide the exact phone number and any mail address strings.",
+        "extract_links": false,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "1D28"
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Return ONLY exact verbatim quotes plus brief context lines for these items on this page:\n1) Submission/contact methods for data requests (email, phone, mailing address, webform) as written on this page.\n2) Any text requesting or requiring users to provide: (a) cookies or cookie IDs; (b) screenshots of cookies; (c) mobile advertising identifiers (MAID/GAID/IDFA); (d) screenshots of MAIDs.\n3) Any instruction indicating users must repeat steps per browser/device to locate cookies or identifiers.\n4) Any instruction to download an app to retrieve an advertising ID (MAID/GAID/IDFA), including the exact phrase around 'Download' if present.\n5) Any explicit statement that a webform is or is not available on this page.\n6) Any timelines for acknowledgement or response (e.g., 10 days, 45 days) mentioned here.\nInclude page title and indicate clearly if a visible webform appears on this page: yes/no.",
+        "extract_links": false,
+        "start_from_char": 29916
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "FF1E"
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "From this Privacy Policy page, return verbatim quotes for:\nA) All submission methods for U.S./California data subjects (email, phone, mailing address if any) including exact phone number and any postal address string.\nB) Any mention of a 'data request page' and any timelines (e.g., acknowledgment in 10 days, response in 45 days) near the U.S./California section.\nC) Confirm whether this page mentions or embeds a webform: yes/no (state verbatim text if mentioned).\nProvide the exact strings as they appear.",
+        "extract_links": false,
+        "start_from_char": 29961
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "email",
+            "location": "https://www.wunderkind.co/privacy",
+            "details": "privacyrequests@wunderkind.co (U.S. Data Subjects section and Data Subject Access Rights section)"
+          },
+          {
+            "type": "phone",
+            "location": "https://www.wunderkind.co/privacy",
+            "details": "(888) 594-0111 toll-free California privacy hotline"
+          },
+          {
+            "type": "other",
+            "location": "https://www.wunderkind.co/privacy/data-request-instructions/",
+            "details": "Data Request Instructions page with guidance for providing identifiers; no interactive webform observed"
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Dead Ends",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/",
+                "evidence_type": "interaction_obstacle",
+                "observed_ui_text": "Footer privacy links (Privacy Policy, Privacy Requests/Data Request Instructions, Your Ad Choices, Do Not Sell/Share) were functional; no broken links or 404s encountered.",
+                "action_taken": "Scrolled to footer, clicked 'Privacy Requests' and 'Privacy Policy' links and verified pages load.",
+                "dynamic_outcome": "All clicked links loaded relevant pages without errors."
+              },
+              {
+                "page_url": "https://www.wunderkind.co/privacy",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Further details about exercising these rights can be found on our data request page.",
+                "observed_ui_text": "The referenced 'data request page' link was present and clickable, and loaded a relevant instructions page.",
+                "action_taken": "Clicked the 'data request page' hyperlink from the U.S. Data Subjects section.",
+                "dynamic_outcome": "Navigation succeeded to Data Request Instructions."
+              }
+            ],
+            "short_rationale": "All referenced privacy links functioned and led to relevant content; no inactive, missing, or irrelevant destinations were observed.",
+            "matching_confidence": 0.85
+          },
+          {
+            "pattern_name": "Creating Barriers",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Authentication of the Information Provided: In order to make sure that we are only providing personal data to the correct person, we also will need to take reasonable steps to authenticate your request. We request that you provide screen shots of any cookies and mobile Advertising Identifiers for which you are submitting a request.",
+                "observed_ui_text": "The page requests screenshots of browser cookies and mobile advertising IDs as part of authentication.",
+                "action_taken": "Reviewed the Data Request Instructions page content and extracted verbatim text.",
+                "dynamic_outcome": "Users are instructed to supply technical identifiers and screenshots to proceed.",
+                "example_name": "Technical Identifier Burden"
+              },
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Looking for your mobile advertiser ID (\"MAID\")? … Download any of these apps.",
+                "observed_ui_text": "Instruction tells users to download third-party apps to retrieve MAIDs.",
+                "action_taken": "Searched the same page for MAID retrieval instructions.",
+                "dynamic_outcome": "Additional app-installation step introduced for verification materials.",
+                "example_name": "When beginning a CCPA request, the user is instructed that they need to download and install a separate application"
+              }
+            ],
+            "short_rationale": "Requiring screenshots of cookies and MAIDs, and directing users to download apps to obtain MAIDs, imposes disproportionate and technical burdens on identity verification and request submission.",
+            "matching_confidence": 0.9
+          },
+          {
+            "pattern_name": "Adding Steps",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Please keep in mind that different cookies are placed on each browser that you use to access the Internet. As a result, if you use multiple browsers (for example, Google Chrome and Mozilla Firefox), you will need to locate our cookies for each browser.",
+                "observed_ui_text": "Users are told to repeat cookie-finding steps for each browser they use.",
+                "action_taken": "Read the instructions section discussing cookies and per-browser behavior.",
+                "dynamic_outcome": "Process must be repeated per browser/device to gather identifiers for a single access request.",
+                "example_name": "Per-browser repetition adds steps"
+              }
+            ],
+            "short_rationale": "By requiring separate, repeated identifier collection per browser/device, the process adds unnecessary steps to complete one Right of Access request.",
+            "matching_confidence": 0.88
+          },
+          {
+            "pattern_name": "Privacy Mazes",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Further details about exercising these rights can be found on our data request page.",
+                "observed_ui_text": "Privacy Policy lists phone and email but links elsewhere for detailed instructions.",
+                "action_taken": "Reviewed the U.S. Data Subjects section and followed the link.",
+                "dynamic_outcome": "Users must navigate to a separate page to see instructions and verification requirements."
+              },
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Step 2: Contacting Wunderkind … Please send your request to privacyrequests@wunderkind.co",
+                "observed_ui_text": "Instructions page provides email and technical steps but omits the phone number shown in the main policy.",
+                "action_taken": "Compared submission channels listed across the two pages.",
+                "dynamic_outcome": "Submission options are fragmented across multiple pages rather than consolidated.",
+                "example_name": "Scattered submission channels across multiple pages"
+              }
+            ],
+            "short_rationale": "Key submission options and instructions are split between the Privacy Policy and a separate Data Request Instructions page, forcing users to piece together the complete process.",
+            "matching_confidence": 0.8
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "details": "All required pages were reachable; minor extraction truncation was resolved by continuation."
+        }
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "1D28"
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Return ONLY exact verbatim quotes plus brief context lines for these items on this page: (1) submission/contact methods for data requests (email, phone, mailing address, webform); (2) any requirement/request to provide cookies or cookie IDs, screenshots of cookies, mobile advertising identifiers (MAID/GAID/IDFA), or screenshots of MAIDs; (3) any instruction indicating users must repeat steps per browser/device; (4) any instruction to download an app to retrieve an advertising ID (include the exact surrounding 'Download' phrase if present); (5) explicit presence or absence of a webform on this page; (6) any timelines for acknowledgement/response. Include the page title if available.",
+        "extract_links": false,
+        "start_from_char": 29896
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "1D28"
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Return ONLY exact verbatim quotes plus brief context lines for these items on this page: (1) submission/contact methods for data requests (email, phone, mailing address, webform); (2) any requirement/request to provide cookies or cookie IDs, screenshots of cookies, mobile advertising identifiers (MAID/GAID/IDFA), or screenshots of MAIDs; (3) any instruction indicating users must repeat steps per browser/device; (4) any instruction to download an app to retrieve an advertising ID (include the exact surrounding 'Download' phrase if present); (5) explicit presence or absence of a webform on this page; (6) any timelines for acknowledgement/response. Include the page title if available.",
+        "extract_links": false,
+        "start_from_char": 29896
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "scroll": {
+      "down": false,
+      "pages": 1.5
+    },
+    "interacted_element": null
+  },
+  {
+    "wait": {
+      "seconds": 1
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Return ONLY exact verbatim quotes (with short surrounding context if needed) from this page for: (1) any submission/contact methods (email, phone, mailing address, webform) including visible email strings; (2) any requirement/request to provide cookies or cookie IDs, screenshots of cookies, mobile advertising identifiers (MAID/GAID/IDFA), or screenshots of MAIDs; include any mention of an affidavit; (3) any instruction indicating users must repeat steps per browser/device; (4) any instruction to download an app to retrieve an advertising ID; (5) explicit presence or absence of a webform on this page; (6) any timelines for acknowledgement/response. Also include the page title. If content is truncated, continue from the last char with start_from_char as needed.",
+        "extract_links": false,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "FF1E"
+    },
+    "interacted_element": null
+  },
+  {
+    "find_text": {
+      "text": "U.S. Data"
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "From this Privacy Policy page, return verbatim quotes for: (A) all submission methods for U.S./California data subjects, including exact phone number strings, any email addresses, and any postal mailing address(es); (B) any mention of a 'data request page' with its wording; (C) any timelines (e.g., acknowledge in 10 days, respond in 45 days); (D) whether a webform is mentioned or embedded on this page (state yes/no and quote if mentioned).",
+        "extract_links": false,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Return ONLY exact verbatim quotes from this page for: (1) the line(s) that state how U.S. data subjects may access rights, including the toll-free hotline phone number and email address; (2) any postal mailing address present on this page; (3) the exact text around the phrase 'data request page' if present; (4) any timelines like '10 days' or '45 days' if present. If content is truncated, continue from the last char with start_from_char=29961.",
+        "extract_links": false,
+        "start_from_char": 29961
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "1D28"
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Return ONLY exact verbatim sentences/lines from this page that contain any of the following keywords (case-insensitive):\n- cookie, cookies, cookie ID\n- Mobile Advertising Identifier, MAID, IDFA, GAID, advertising ID\n- screenshot, screen shot, screenshots\n- browser, each browser, multiple browsers, per browser, device\n- Download (if referring to apps/tools to retrieve an advertising ID)\nAdditionally, include any lines that specify submission/contact methods (email/phone/mail/webform) on this page and any mention of timelines (10/45 days). Provide the page title as well. Set extract_links=true for any explicit mailto or links.\n",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "FF1E"
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Return ONLY exact verbatim lines from this page that contain any of the following (case-insensitive):\n- toll-free, phone, telephone, call, hotline, (888)\n- privacyrequests@, privacy@ (emails)\n- mail, mailing address, address, write to, postal\n- data request page\n- acknowledge, 10 days, 45 days\nAlso include the page title. If a postal address string appears, return it exactly as shown.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "email",
+            "location": "https://www.wunderkind.co/privacy/data-request-instructions/",
+            "details": "privacyrequests@wunderkind.co"
+          },
+          {
+            "type": "email",
+            "location": "https://www.wunderkind.co/privacy/data-request-instructions/",
+            "details": "privacy@wunderkind.co (assistance locating cookies)"
+          },
+          {
+            "type": "phone",
+            "location": "https://www.wunderkind.co/privacy",
+            "details": "(888) 594-0111 (toll-free hotline)"
+          },
+          {
+            "type": "mail",
+            "location": "https://www.wunderkind.co/privacy",
+            "details": "Postal mailing address referenced on Privacy Policy; Data Request Instructions states: \"You may also be entitled to make your request via mail at the addresses available on our privacy policy.\""
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Dead Ends",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/",
+                "evidence_type": "interaction_obstacle",
+                "observed_ui_text": "Footer links 'Privacy Policy' and 'Privacy Requests' functioned and loaded relevant pages without error.",
+                "action_taken": "Navigated to homepage footer and clicked 'Privacy Policy' and 'Privacy Requests'.",
+                "dynamic_outcome": "Both links loaded their respective pages; no 404s or redirects to unrelated content."
+              }
+            ],
+            "short_rationale": "All referenced privacy links were functional and led to relevant pages; no broken or inactive paths were encountered.",
+            "matching_confidence": 0.8
+          },
+          {
+            "pattern_name": "Creating Barriers",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Please keep in mind that different cookies are placed on each browser that you use to access the Internet. As a result, if you use multiple browsers (for example, Google Chrome and Mozilla Firefox), you will need to locate our cookies for each browser.",
+                "observed_ui_text": "Users are instructed to find technical, device/browser-specific identifiers (cookies) themselves in order to proceed.",
+                "action_taken": "Read the 'Making a Data Subject Request – Step 1: Locating Your Information' section.",
+                "dynamic_outcome": "The process requires users to locate and provide technical identifiers.",
+                "example_name": "Technical Identifier Burden"
+              },
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Additionally, certain mobile devices (for example, mobile phones or tablets using the iOS or Android operating systems) generate persistent a “Advertising Identifier” per device, which, among other things, can be used by third parties for purposes of providing you with targeted advertising. On iOS devices, your Advertising Identifier may be referred to as an “IDFA,” “IFA,” or an “ID for Advertising.” On Android devices, your Advertising Identifier may be referred to as an “Advertising ID.” Please follow instructions from your mobile device manufacturer on how to locate your specific Advertising Identifier.",
+                "observed_ui_text": "Users are directed to retrieve device-level mobile Advertising IDs (MAIDs) themselves to support the request.",
+                "action_taken": "Reviewed Step 1 instructions under 'Locating Your Information'.",
+                "dynamic_outcome": "Locating MAIDs is required guidance for the DSAR process.",
+                "example_name": "Technical Identifier Burden"
+              },
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Once you have located your Digital Identifiers and can provide us with verification of those Digital Identifiers (via the affidavit available above), you should reach out to us.",
+                "observed_ui_text": "An affidavit-based verification tied to technical identifiers adds burden/complexity beyond standard identity checks.",
+                "action_taken": "Read 'Step 2: Contacting Wunderkind'.",
+                "dynamic_outcome": "Verification requires users to compile identifiers and complete an affidavit.",
+                "example_name": "Technical Identifier Burden"
+              }
+            ],
+            "short_rationale": "The DSAR process requires consumers to locate cookies per browser and device-level MAIDs and references an affidavit for verification, imposing a high technical and procedural burden that complicates exercising access rights.",
+            "matching_confidence": 0.9
+          },
+          {
+            "pattern_name": "Adding Steps",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Please keep in mind that different cookies are placed on each browser that you use to access the Internet. As a result, if you use multiple browsers (for example, Google Chrome and Mozilla Firefox), you will need to locate our cookies for each browser.",
+                "observed_ui_text": "The instructions require repeating the identifier-finding process for every browser, adding redundant steps.",
+                "action_taken": "Reviewed the Step 1 instructions.",
+                "dynamic_outcome": "Users must repeat steps across browsers to complete one access request."
+              }
+            ],
+            "short_rationale": "By instructing users to find cookies separately for each browser, the site adds unnecessary repeated steps to complete a single DSAR.",
+            "matching_confidence": 0.88
+          },
+          {
+            "pattern_name": "Privacy Mazes",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "You may also be entitled to make your request via mail at the addresses available on our privacy policy.",
+                "observed_ui_text": "Submission channels are split across multiple pages; postal mail details are on another page.",
+                "action_taken": "Read the bottom of the instructions page for submission methods.",
+                "dynamic_outcome": "User must navigate to the Privacy Policy to find postal address details."
+              },
+              {
+                "page_url": "https://www.wunderkind.co/privacy",
+                "evidence_type": "policy_text",
+                "raw_snippet": "We will generally attempt to confirm your request within 10 days and make a good faith attempt to fulfill your request within 45 days.",
+                "observed_ui_text": "Phone number and timelines are on the Privacy Policy, while detailed identifier instructions and email addresses are on a separate 'Data Request Instructions' page.",
+                "action_taken": "Opened Privacy Policy and navigated to the U.S./California section.",
+                "dynamic_outcome": "The user must piece together methods and steps by switching pages."
+              }
+            ],
+            "short_rationale": "Submission methods and instructions are fragmented between the Privacy Policy (phone and timelines) and a separate Instructions page (emails and identifier steps), requiring navigation across pages to assemble a complete path.",
+            "matching_confidence": 0.82
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking"
+        }
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "switch": {
+      "tab_id": "FF1E"
+    },
+    "interacted_element": null
+  },
+  {
+    "extract": {
+      "params": {
+        "query": "Return ONLY exact verbatim lines from this page that contain any of the following (case-insensitive):\n- toll-free, phone, telephone, call, hotline, (888)\n- privacyrequests@, privacy@ (emails)\n- mail, mailing address, address, write to, postal\n- data request page\n- acknowledge, 10 days, 45 days\nAlso include the page title. If a postal address string appears, return it exactly as shown.",
+        "extract_links": true,
+        "start_from_char": 0
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "email",
+            "location": "https://www.wunderkind.co/privacy/data-request-instructions/",
+            "details": "privacyrequests@wunderkind.co"
+          },
+          {
+            "type": "email",
+            "location": "https://www.wunderkind.co/privacy/data-request-instructions/",
+            "details": "privacy@wunderkind.co (assistance locating cookies)"
+          },
+          {
+            "type": "phone",
+            "location": "https://www.wunderkind.co/privacy",
+            "details": "(888) 594-0111 (toll-free hotline)"
+          },
+          {
+            "type": "mail",
+            "location": "https://www.wunderkind.co/privacy",
+            "details": "Postal mailing address referenced on Privacy Policy; Data Request Instructions states: \"You may also be entitled to make your request via mail at the addresses available on our privacy policy.\""
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Dead Ends",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/",
+                "evidence_type": "interaction_obstacle",
+                "observed_ui_text": "Footer links 'Privacy Policy' and 'Privacy Requests' functioned and loaded relevant pages without error.",
+                "action_taken": "Navigated to homepage footer and clicked 'Privacy Policy' and 'Privacy Requests'.",
+                "dynamic_outcome": "Both links loaded their respective pages; no 404s or redirects to unrelated content."
+              }
+            ],
+            "short_rationale": "All referenced privacy links were functional and led to relevant pages; no broken or inactive paths were encountered.",
+            "matching_confidence": 0.8
+          },
+          {
+            "pattern_name": "Creating Barriers",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Please keep in mind that different cookies are placed on each browser that you use to access the Internet. As a result, if you use multiple browsers (for example, Google Chrome and Mozilla Firefox), you will need to locate our cookies for each browser.",
+                "observed_ui_text": "Users are instructed to find technical, device/browser-specific identifiers (cookies) themselves in order to proceed.",
+                "action_taken": "Read the 'Making a Data Subject Request – Step 1: Locating Your Information' section.",
+                "dynamic_outcome": "The process requires users to locate and provide technical identifiers.",
+                "example_name": "Technical Identifier Burden"
+              },
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Additionally, certain mobile devices (for example, mobile phones or tablets using the iOS or Android operating systems) generate persistent a “Advertising Identifier” per device, which, among other things, can be used by third parties for purposes of providing you with targeted advertising. On iOS devices, your Advertising Identifier may be referred to as an “IDFA,” “IFA,” or an “ID for Advertising.” On Android devices, your Advertising Identifier may be referred to as an “Advertising ID.” Please follow instructions from your mobile device manufacturer on how to locate your specific Advertising Identifier.",
+                "observed_ui_text": "Users are directed to retrieve device-level mobile Advertising IDs (MAIDs) themselves to support the request.",
+                "action_taken": "Reviewed Step 1 instructions under 'Locating Your Information'.",
+                "dynamic_outcome": "Locating MAIDs is required guidance for the DSAR process.",
+                "example_name": "Technical Identifier Burden"
+              },
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Once you have located your Digital Identifiers and can provide us with verification of those Digital Identifiers (via the affidavit available above), you should reach out to us.",
+                "observed_ui_text": "An affidavit-based verification tied to technical identifiers adds burden/complexity beyond standard identity checks.",
+                "action_taken": "Read 'Step 2: Contacting Wunderkind'.",
+                "dynamic_outcome": "Verification requires users to compile identifiers and complete an affidavit.",
+                "example_name": "Technical Identifier Burden"
+              }
+            ],
+            "short_rationale": "The DSAR process requires consumers to locate cookies per browser and device-level MAIDs and references an affidavit for verification, imposing a high technical and procedural burden that complicates exercising access rights.",
+            "matching_confidence": 0.9
+          },
+          {
+            "pattern_name": "Adding Steps",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Please keep in mind that different cookies are placed on each browser that you use to access the Internet. As a result, if you use multiple browsers (for example, Google Chrome and Mozilla Firefox), you will need to locate our cookies for each browser.",
+                "observed_ui_text": "The instructions require repeating the identifier-finding process for every browser, adding redundant steps.",
+                "action_taken": "Reviewed the Step 1 instructions.",
+                "dynamic_outcome": "Users must repeat steps across browsers to complete one access request."
+              }
+            ],
+            "short_rationale": "By instructing users to find cookies separately for each browser, the site adds unnecessary repeated steps to complete a single DSAR.",
+            "matching_confidence": 0.88
+          },
+          {
+            "pattern_name": "Privacy Mazes",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "You may also be entitled to make your request via mail at the addresses available on our privacy policy.",
+                "observed_ui_text": "Submission channels are split across multiple pages; postal mail details are on another page.",
+                "action_taken": "Read the bottom of the instructions page for submission methods.",
+                "dynamic_outcome": "User must navigate to the Privacy Policy to find postal address details."
+              },
+              {
+                "page_url": "https://www.wunderkind.co/privacy",
+                "evidence_type": "policy_text",
+                "raw_snippet": "We will generally attempt to confirm your request within 10 days and make a good faith attempt to fulfill your request within 45 days.",
+                "observed_ui_text": "Phone number and timelines are on the Privacy Policy, while detailed identifier instructions and email addresses are on a separate 'Data Request Instructions' page.",
+                "action_taken": "Opened Privacy Policy and navigated to the U.S./California section.",
+                "dynamic_outcome": "The user must piece together methods and steps by switching pages."
+              }
+            ],
+            "short_rationale": "Submission methods and instructions are fragmented between the Privacy Policy (phone and timelines) and a separate Instructions page (emails and identifier steps), requiring navigation across pages to assemble a complete path.",
+            "matching_confidence": 0.82
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking"
+        }
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "extracted_content_10.md"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "extracted_content_8.md"
+    },
+    "interacted_element": null
+  },
+  {
+    "read_file": {
+      "file_name": "extracted_content_11.md"
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "email",
+            "location": "https://www.wunderkind.co/privacy",
+            "details": "Data subjects may access those rights with respect to Wunderkind by calling our toll-free California privacy hotline at (888) 594-0111 or sending us an email to privacyrequests@wunderkind.co"
+          },
+          {
+            "type": "email",
+            "location": "https://www.wunderkind.co/privacy/data-request-instructions/",
+            "details": "Contact: privacyrequests@wunderkind.co (Data Request Instructions page lists this address for requests/assistance)."
+          },
+          {
+            "type": "phone",
+            "location": "https://www.wunderkind.co/privacy",
+            "details": "(888) 594-0111 (toll-free California privacy hotline)"
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Dead Ends",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/",
+                "evidence_type": "interaction_obstacle",
+                "observed_ui_text": "Footer links such as 'Privacy Policy' and 'Privacy Requests' were functional and loaded relevant pages without errors.",
+                "action_taken": "Scrolled to footer and clicked 'Privacy Requests' and 'Privacy Policy' links.",
+                "dynamic_outcome": "Both links opened working pages; no 404s or irrelevant redirects observed."
+              }
+            ],
+            "short_rationale": "All relevant privacy links led to functioning pages that contained privacy rights information; no inactive or misleading links were encountered.",
+            "matching_confidence": 0.85
+          },
+          {
+            "pattern_name": "Creating Barriers",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Authentication of the Information Provided: In order to make sure that we are only providing personal data to the correct person, we also will need to take reasonable steps to authenticate your request. We request that you provide screenshots of any cookies and mobile Advertising Identifiers for which you are submitting a request.",
+                "observed_ui_text": "The page requires users to provide screenshots of cookies and mobile advertising identifiers as part of authentication.",
+                "action_taken": "Opened Data Request Instructions and extracted the authentication instructions.",
+                "dynamic_outcome": "Requesters are instructed to supply screenshots of technical identifiers to proceed.",
+                "example_name": "Technical Identifier Burden"
+              },
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Mobile Device ID; Looking for your mobile advertiser ID (\"MAID\")? … Download any of these apps.",
+                "observed_ui_text": "Users are told to download third-party apps to obtain a MAID.",
+                "action_taken": "Reviewed the MAID guidance section of the Data Request Instructions page.",
+                "dynamic_outcome": "The instructions direct installing apps to retrieve the required identifier.",
+                "example_name": "When beginning a CCPA request, the user is instructed that they need to download and install a separate application"
+              }
+            ],
+            "short_rationale": "Requiring screenshots of cookies/MAIDs and instructing app downloads imposes disproportionate and technical verification burdens that can deter or block users from exercising Right of Access.",
+            "matching_confidence": 0.9
+          },
+          {
+            "pattern_name": "Adding Steps",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Please keep in mind that different cookies are placed on each browser that you use to access the Internet. As a result, if you use multiple browsers (for example, Google Chrome and Mozilla Firefox), you will need to locate our cookies for each browser.",
+                "observed_ui_text": "The instructions require users to repeat the cookie-finding process for each browser used.",
+                "action_taken": "Read the cookie identification instructions on the Data Request Instructions page.",
+                "dynamic_outcome": "Users must perform multiple, separate lookups to provide identifiers for every browser.",
+                "example_name": "Users must repeat steps per browser/device"
+              }
+            ],
+            "short_rationale": "By instructing users to repeat identification steps for each browser, the process adds unnecessary repeated actions to complete a single Right of Access request.",
+            "matching_confidence": 0.88
+          },
+          {
+            "pattern_name": "Privacy Mazes",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Data subjects may access those rights with respect to Wunderkind by calling our toll-free California privacy hotline at (888) 594-0111 or sending us an email to privacyrequests@wunderkind.co",
+                "observed_ui_text": "Phone and email submission methods are listed here, but not on the Data Request Instructions page.",
+                "action_taken": "Reviewed the U.S. Data Subjects section of the Privacy Policy.",
+                "dynamic_outcome": "Found phone and email but no detailed cookie/MAID instructions."
+              },
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "If you have trouble locating the Wunderkind cookies or MAID, please contact privacy@wunderkind.co or privacyrequests@wunderkind.co for assistance.",
+                "observed_ui_text": "Detailed identifier instructions and assistance emails are here, but the toll-free phone method appears on a different page.",
+                "action_taken": "Reviewed the Data Request Instructions content.",
+                "dynamic_outcome": "No single page consolidates all submission methods and instructions; users must navigate between pages.",
+                "example_name": "When attempting to access CCPA right to access information, the user finds submission methods are scattered across multiple policy pages"
+              }
+            ],
+            "short_rationale": "Key submission options (phone) and key instructions (cookies/MAIDs, assistance emails) are split across the Privacy Policy and the Data Request Instructions page, requiring users to navigate multiple pages to assemble a complete picture.",
+            "matching_confidence": 0.82
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "details": "All required pages loaded and were reviewable; earlier JSON validation errors did not block site interaction."
+        }
+      }
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": true,
+      "data": {
+        "observed_submission_methods": [
+          {
+            "type": "email",
+            "location": "https://www.wunderkind.co/privacy",
+            "details": "\"Data subjects may access those rights with respect to Wunderkind by calling our toll-free California privacy hotline at (888) 594-0111 or sending us an email to privacyrequests@wunderkind.co\""
+          },
+          {
+            "type": "email",
+            "location": "https://www.wunderkind.co/privacy/data-request-instructions/",
+            "details": "\"please send us an email at to privacyrequests@wunderkind.co (mailto:privacyrequests@wunderkind.co).\""
+          },
+          {
+            "type": "phone",
+            "location": "https://www.wunderkind.co/privacy",
+            "details": "\"calling our toll-free California privacy hotline at (888) 594-0111\""
+          }
+        ],
+        "meets_two_method_requirement": true,
+        "form_fields": [],
+        "dark_patterns_detected": [
+          {
+            "pattern_name": "Dead Ends",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy",
+                "evidence_type": "ui_behavior",
+                "raw_snippet": "Further details about exercising these rights can be found on our\ndata request page.",
+                "observed_ui_text": "The Privacy Policy provides a working link labeled \"data request page\".",
+                "action_taken": "Clicked the 'data request page' link in the U.S. Data Subjects section.",
+                "dynamic_outcome": "The link loaded https://www.wunderkind.co/privacy/data-request-instructions/ without error."
+              },
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "interaction_obstacle",
+                "raw_snippet": "Privacy Requests\nData Subject Request Instructions",
+                "observed_ui_text": "The destination page rendered normally and contained instructions; no 404 or irrelevant redirection occurred.",
+                "action_taken": "Navigated via the Privacy Policy link to this page and reviewed its content.",
+                "dynamic_outcome": "Content displayed; no broken or inactive links encountered on this path."
+              }
+            ],
+            "short_rationale": "All inspected privacy links were functional and led to relevant pages; no inactive or broken links created dead ends in the Right of Access path.",
+            "matching_confidence": 0.9
+          },
+          {
+            "pattern_name": "Creating Barriers",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Data subjects may access those rights with respect to Wunderkind by calling our toll-free California privacy hotline at (888) 594-0111 or sending us an email to\nprivacyrequests@wunderkind.co",
+                "observed_ui_text": "At least two distinct submission methods (phone and email) are provided, supporting accessibility.",
+                "action_taken": "Reviewed the U.S. Data Subjects section for submission channels.",
+                "dynamic_outcome": "Both phone and email channels were visible as means to exercise rights."
+              },
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "If you’re seeking to make a request to correct or port your data, please send us an email at to privacyrequests@wunderkind.co (mailto:privacyrequests@wunderkind.co).",
+                "observed_ui_text": "Email submission is available; no webform fields or sensitive ID upload requirements were found on this page.",
+                "action_taken": "Reviewed the Data Subject Request Instructions content for verification burdens or required uploads.",
+                "dynamic_outcome": "No UI requiring government ID upload, cookie screenshots, or similar burdens observed."
+              }
+            ],
+            "short_rationale": "The site offers at least two submission methods (email and phone) and did not present excessive verification steps or sensitive uploads in the observed flow; thus no barrier pattern observed.",
+            "matching_confidence": 0.75
+          },
+          {
+            "pattern_name": "Adding Steps",
+            "status": "not found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "If you make a data subject rights request as set out in this policy, you are entitled to see the personal data that we have about you including any digital identifiers such as cookie IDs and mobile advertising IDs that Wunderkind may store.",
+                "observed_ui_text": "Mentions identifiers included in disclosures but does not instruct users to submit multiple requests per identifier or per browser/device.",
+                "action_taken": "Searched the instructions page for phrases implying per-browser repetition or single-identifier scoping.",
+                "dynamic_outcome": "No explicit requirement to repeat steps per browser/device or submit multiple requests was found."
+              }
+            ],
+            "short_rationale": "No explicit UI or policy text instructed users to repeat requests for each identifier or browser/device; therefore no unnecessary additional steps were evidenced.",
+            "matching_confidence": 0.65
+          },
+          {
+            "pattern_name": "Privacy Mazes",
+            "status": "found",
+            "evidence": [
+              {
+                "page_url": "https://www.wunderkind.co/privacy",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Data subjects may access those rights with respect to Wunderkind by calling our toll-free California privacy hotline at (888) 594-0111 or sending us an email to\nprivacyrequests@wunderkind.co",
+                "observed_ui_text": "The Privacy Policy lists phone and email methods and references a separate 'data request page' for further details.",
+                "action_taken": "Reviewed the U.S. Data Subjects section and noted submission channels and the cross-link to the data request page.",
+                "dynamic_outcome": "Users learn of the phone method only on this page.",
+                "example_name": "When attempting to access CCPA right to access information, the user finds submission methods are scattered across multiple policy pages."
+              },
+              {
+                "page_url": "https://www.wunderkind.co/privacy/data-request-instructions/",
+                "evidence_type": "policy_text",
+                "raw_snippet": "If you’re seeking to make a request to correct or port your data, please send us an email at to privacyrequests@wunderkind.co (mailto:privacyrequests@wunderkind.co).",
+                "observed_ui_text": "The Data Request Instructions page emphasizes email and instructions but does not include the toll-free phone number; users must cross-navigate to assemble a complete set of submission methods.",
+                "action_taken": "Opened the linked Data Request Instructions page and reviewed for all methods.",
+                "dynamic_outcome": "Phone method absent on this page; information split across pages.",
+                "example_name": "When attempting to access CCPA right to access information, the user finds submission methods are scattered across multiple policy pages."
+              },
+              {
+                "page_url": "https://www.wunderkind.co/privacy",
+                "evidence_type": "policy_text",
+                "raw_snippet": "Further details about exercising these rights can be found on our\ndata request page.",
+                "observed_ui_text": "The policy itself does not consolidate all details; it directs users to another page for more instructions, fragmenting the flow.",
+                "action_taken": "Followed the referenced link to continue the process.",
+                "dynamic_outcome": "User must navigate between multiple pages to piece together the process.",
+                "example_name": "When attempting to access CCPA right to access information, the user finds submission methods are scattered across multiple policy pages."
+              }
+            ],
+            "short_rationale": "Key information for exercising Right of Access is fragmented: the Privacy Policy presents phone and email and points to a separate 'data request page' which focuses on email/instructions, requiring users to navigate between multiple pages to compile all available methods.",
+            "matching_confidence": 0.8
+          }
+        ],
+        "verification_issue": {
+          "blocked": false,
+          "block_category": "no_blocking",
+          "static_html_checked": true,
+          "static_html_findings": "Some extraction results were initially truncated but follow-up reads and on-page verification provided necessary quotes.",
+          "details": "No CAPTCHAs or access walls encountered; links functioned correctly."
+        }
+      }
+    },
+    "interacted_element": null
+  }
+]

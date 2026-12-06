@@ -1,0 +1,109 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "webform",
+      "location": "https://privacy-center.sharethrough.com/en/user-rights/",
+      "details": "Access Your Personal Data tool ('View' button) to access/delete data scoped to current browser/device."
+    },
+    {
+      "type": "email",
+      "location": "https://privacy-center.sharethrough.com/en/consumer-privacy-notice/",
+      "details": "Email dataprotection@sharethrough.com explicitly provided under 'Exercising Your Rights' to exercise rights or for technical difficulties."
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Dead Ends",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://privacy-center.sharethrough.com/en/consumer-privacy-notice/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "11. Your Rights",
+          "observed_ui_text": "The 'Your Rights' section contained a working link to the User Rights Page; navigation succeeded without errors.",
+          "action_taken": "Clicked '11. Your Rights' and followed the link back to the User Rights tool.",
+          "dynamic_outcome": "Arrived on the User Rights page successfully; no 404s or redirects to unrelated content.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://privacy-center.sharethrough.com/en/user-rights/",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "View",
+          "observed_ui_text": "The 'View' button loads the access tool area; no broken interaction observed.",
+          "action_taken": "Clicked 'View' on the User Rights page.",
+          "dynamic_outcome": "Tool area loaded and displayed instructions; no inactivity or dead link behavior.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "All inspected privacy-rights links and buttons functioned and led to relevant destinations; no inactive or broken pathways observed.",
+      "matching_confidence": 0.82
+    },
+    {
+      "pattern_name": "Creating Barriers",
+      "status": "found",
+      "evidence": [
+        {
+          "page_url": "https://privacy-center.sharethrough.com/en/user-rights/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "“This tool allows us to facilitate your requests in real-time. Please note, the tool will not work if you have ad blocking technology enabled.”",
+          "observed_ui_text": "The access tool is non-functional unless users disable ad-blocking, creating a technical hurdle to using the primary submission tool.",
+          "action_taken": "Opened the User Rights page and clicked 'View' to reveal tool instructions.",
+          "dynamic_outcome": "The interface states ad blockers prevent the tool from working, potentially blocking users relying on such tools.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Requiring users to disable ad-blocking technology to use the real-time access tool imposes an avoidable technical hurdle that can deter or complicate exercising the Right of Access, fitting 'Creating Barriers'.",
+      "matching_confidence": 0.74
+    },
+    {
+      "pattern_name": "Adding Steps",
+      "status": "found",
+      "evidence": [
+        {
+          "page_url": "https://privacy-center.sharethrough.com/en/user-rights/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "“Please also note, this request only applies to the browser and/or device to which you are currently connected. To access or delete Personal Data on other browsers or devices, please follow the prescribed process for each browser/device.”",
+          "observed_ui_text": "The tool scopes the request to the current browser/device and instructs users to repeat the process per browser/device to cover all data.",
+          "action_taken": "Read the Access tool instructions after clicking 'View'.",
+          "dynamic_outcome": "Users must perform multiple separate requests to cover all their devices/browsers.",
+          "timing_notes": null,
+          "example_name": "The company structures the CCPA request process so that each submission is scoped to a single identifier"
+        }
+      ],
+      "short_rationale": "By limiting requests to the current browser/device and directing users to repeat the process for each, the interface adds unnecessary repeated steps to achieve a comprehensive Right of Access.",
+      "matching_confidence": 0.86
+    },
+    {
+      "pattern_name": "Privacy Mazes",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://privacy-center.sharethrough.com/en/consumer-privacy-notice/",
+          "evidence_type": "policy_text",
+          "raw_snippet": "“To exercise these rights, if you have any questions, or if you experience technical difficulties, please contact us at: dataprotection@sharethrough.com.”",
+          "observed_ui_text": "The Consumer Privacy Notice centralizes an email contact and links to the User Rights tool via 'Your Rights', providing a reasonably direct path.",
+          "action_taken": "Reviewed 'Your Rights' and 'Contact Information' sections and navigated to the User Rights page.",
+          "dynamic_outcome": "Reached the tool within one click from Privacy Center; not spread across many disconnected pages.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Submission paths were not fragmented across numerous disconnected pages; the path from Privacy Center to the User Rights tool and the email in the notice was straightforward.",
+      "matching_confidence": 0.72
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": null,
+    "static_html_findings": null,
+    "details": null
+  }
+}

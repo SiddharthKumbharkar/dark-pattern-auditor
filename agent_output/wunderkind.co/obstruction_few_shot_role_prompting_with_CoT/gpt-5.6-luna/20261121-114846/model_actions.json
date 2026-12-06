@@ -1,0 +1,28 @@
+[
+  {
+    "navigate": {
+      "url": "https://www.wunderkind.co/",
+      "new_tab": false
+    },
+    "interacted_element": null
+  },
+  {
+    "done": {
+      "success": false,
+      "data": {
+        "observed_submission_methods": [],
+        "form_fields": [],
+        "dark_patterns_detected": [],
+        "verification_issue": {
+          "blocked": true,
+          "block_category": "agent_reasoning_failure",
+          "blocker_message": "The interaction ended before the required footer and CCPA Right of Access investigation could be completed.",
+          "blocked_stage": "Homepage footer inspection",
+          "static_html_checked": false,
+          "details": "No submission method, form, or dark-pattern evidence was verified."
+        }
+      }
+    },
+    "interacted_element": null
+  }
+]

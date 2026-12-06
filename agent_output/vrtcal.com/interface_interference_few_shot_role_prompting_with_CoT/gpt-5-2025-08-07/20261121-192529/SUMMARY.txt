@@ -1,0 +1,8 @@
+URL: https://www.vrtcal.com
+URLs visited: 25
+Actions: 92
+Extracted items: 88
+Errors: 25
+Model actions: 92
+Screenshots copied: 24
+Videos moved: 0

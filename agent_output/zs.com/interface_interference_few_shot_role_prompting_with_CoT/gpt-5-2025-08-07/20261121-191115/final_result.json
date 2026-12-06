@@ -1,0 +1,97 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "webform",
+      "location": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002",
+      "details": "ZS Privacy Center (BigID) form supports 'View your Data' request."
+    },
+    {
+      "type": "email",
+      "location": "https://www.zs.com/compliance/california-privacy-notice",
+      "details": "dataprivacy@zs.com"
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [
+    {
+      "field_name": "First name",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Last name",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Email",
+      "type": "email",
+      "requirement_status": "required"
+    }
+  ],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Hidden Information",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.zs.com/compliance/california-privacy-notice",
+          "evidence_type": "policy_text",
+          "raw_snippet": "ZS Privacy Request Tool",
+          "observed_ui_text": "The California Privacy Notice includes a clearly styled, clickable hyperlink labeled 'ZS Privacy Request Tool' and a visible email address (dataprivacy@zs.com) in the instructions for submitting privacy rights requests.",
+          "action_taken": "Reviewed the California Privacy Notice page and inspected the rights submission instructions and links.",
+          "dynamic_outcome": "Links were clearly visible and clickable; opening the tool worked as expected.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Submission instructions and the privacy request tool link are plainly visible and follow standard hyperlink conventions; no concealment or camouflaging was observed.",
+      "matching_confidence": 0.8
+    },
+    {
+      "pattern_name": "Visual Prominence",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://zs.bigidprivacy.cloud/consumer/#/yP0Jyi4zet/10002",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "Welcome to the ZS Privacy Center ... Submit",
+          "observed_ui_text": "The page focuses on the request workflow without floating ads or dominant promotional CTAs; the only primary action in view is the form itself with a 'Submit' button (not used).",
+          "action_taken": "Scrolled and reviewed the entire visible form layout while preparing to enumerate fields.",
+          "dynamic_outcome": "No overlays or fixed promotional widgets competed with the Right of Access task.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "No visually dominant, distracting elements competed with the Right of Access process; privacy form remained central and unobstructed.",
+      "matching_confidence": 0.85
+    },
+    {
+      "pattern_name": "Feedforward Ambiguity",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.zs.com/compliance/california-privacy-notice",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": "ZS Privacy Request Tool",
+          "observed_ui_text": "The link suggests a dedicated privacy request portal; following it leads to the 'ZS Privacy Center' where 'View your Data' (Right to Access/Know) is available.",
+          "action_taken": "Clicked the 'ZS Privacy Request Tool' link and proceeded in the tool to select 'View your Data'.",
+          "dynamic_outcome": "Destination supported the expected Right of Access action; no mismatch between label and functionality.",
+          "timing_notes": null,
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Labels and resulting actions were consistent; the tool accurately supported the intended Right of Access request without contradictory framing.",
+      "matching_confidence": 0.85
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": null,
+    "static_html_findings": null,
+    "details": "Minor interaction friction: typing into the Country/State fields did not commit selection until clicking the explicit dropdown option; not blocking and resolved by selecting the listed option."
+  }
+}

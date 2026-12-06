@@ -1,0 +1,8 @@
+URL: https://www.tunnldata.com
+URLs visited: 17
+Actions: 68
+Extracted items: 67
+Errors: 17
+Model actions: 68
+Screenshots copied: 16
+Videos moved: 0

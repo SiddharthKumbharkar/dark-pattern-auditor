@@ -1,0 +1,8 @@
+URL: https://www.zs.com
+URLs visited: 27
+Actions: 117
+Extracted items: 110
+Errors: 27
+Model actions: 117
+Screenshots copied: 26
+Videos moved: 0

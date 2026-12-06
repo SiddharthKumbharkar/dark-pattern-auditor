@@ -1,0 +1,147 @@
+{
+  "observed_submission_methods": [
+    {
+      "type": "webform",
+      "location": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents (link text: here → opens https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k)",
+      "details": "Policy states: 'To exercise your rights, please submit a request through our interactive webform available here ...'"
+    },
+    {
+      "type": "phone",
+      "location": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+      "details": "Policy lists: '... or by calling us toll-free at 1-866-498-2784.'"
+    }
+  ],
+  "meets_two_method_requirement": true,
+  "form_fields": [
+    {
+      "field_name": "Email",
+      "type": "email",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "First name",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Last name",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Address line 1",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Address line 2",
+      "type": "text",
+      "requirement_status": "optional"
+    },
+    {
+      "field_name": "City",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "State",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Zip code",
+      "type": "text",
+      "requirement_status": "required"
+    },
+    {
+      "field_name": "Phone number (ex: +11234567890)",
+      "type": "text",
+      "requirement_status": "optional"
+    }
+  ],
+  "dark_patterns_detected": [
+    {
+      "pattern_name": "Conflicting Information",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+          "evidence_type": "policy_text",
+          "raw_snippet": "To exercise your rights, please submit a request through our interactive webform available here or by calling us toll-free at 1-866-498-2784. If legally required, we will comply with your request upon verification of your identity...",
+          "observed_ui_text": "The policy clearly lists a webform and a toll-free phone as valid methods to exercise rights, including access.",
+          "action_taken": "Scrolled to 'Your State Privacy Rights and Additional Disclosures' above the California section and read the submission instructions.",
+          "dynamic_outcome": "Clear, non-contradictory instructions visible with link and phone number.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": null,
+          "observed_ui_text": "Webform presents an 'Access your data' tile and an access request flow consistent with the policy’s method.",
+          "action_taken": "Clicked the 'here' link from the policy; opened the DSAR portal and selected 'Access your data'.",
+          "dynamic_outcome": "Access form loaded as expected with personal information fields; no contradictory scoping.",
+          "timing_notes": "Waited for page load after navigation.",
+          "example_name": null
+        }
+      ],
+      "short_rationale": "The policy’s listed methods (webform and phone) match the actual interface provided by the linked webform, with no conflicting instructions or mismatched pages.",
+      "matching_confidence": 0.9
+    },
+    {
+      "pattern_name": "Information Without Context",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://www.tunnldata.com/privacy-policy#Notice-To-California-Residents",
+          "evidence_type": "policy_text",
+          "raw_snippet": "To exercise your rights, please submit a request through our interactive webform available here or by calling us toll-free at 1-866-498-2784. ... If we refuse to take action regarding your request, you may appeal our decision through our interactive webform available here.",
+          "observed_ui_text": "Submission methods and appeal path are provided in-line, immediately above the California section; hyperlink is visible and functional.",
+          "action_taken": "Reviewed the Privacy Policy sections around 'Your State Privacy Rights' and verified that the link is clickable.",
+          "dynamic_outcome": "Link opened to the DSAR portal; methods were easy to discover via the footer Privacy Policy link.",
+          "timing_notes": null,
+          "example_name": null
+        },
+        {
+          "page_url": "https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": null,
+          "observed_ui_text": "The DSAR portal clearly exposes an 'Access your data' entry point; no opt-out-only framing or vague labels obscuring access.",
+          "action_taken": "Opened the DSAR portal and inspected the initial request tiles and step labels.",
+          "dynamic_outcome": "User path to access request type is straightforward and labeled.",
+          "timing_notes": "Waited 4–5 seconds after clicking to load.",
+          "example_name": null
+        }
+      ],
+      "short_rationale": "Access submission path is clearly presented and discoverable: the policy includes a working webform link and phone number; the linked page directly exposes an 'Access your data' option without misleading framing.",
+      "matching_confidence": 0.85
+    },
+    {
+      "pattern_name": "Forced Registration",
+      "status": "not found",
+      "evidence": [
+        {
+          "page_url": "https://privacy.tunnldata.com/privacy-request/MDpkZWZhdWx0X2FjY2Vzc19wb2xpY3k",
+          "evidence_type": "ui_behavior",
+          "raw_snippet": null,
+          "observed_ui_text": "Access flow proceeded from personal info to a verification code step without any requirement to create or log into an account.",
+          "action_taken": "Selected 'Access your data', filled placeholder info, clicked Continue to advance to the next step.",
+          "dynamic_outcome": "Verification step requested a code; no account creation prompts or login gating appeared.",
+          "timing_notes": "Waited after each continue to allow UI to update.",
+          "example_name": null
+        }
+      ],
+      "short_rationale": "The DSAR process did not require or steer into account creation; progression was possible as a guest up to verification.",
+      "matching_confidence": 0.85
+    }
+  ],
+  "verification_issue": {
+    "blocked": false,
+    "block_category": "no_blocking",
+    "blocker_message": null,
+    "blocked_stage": null,
+    "static_html_checked": true,
+    "static_html_findings": "Policy section visible with explicit submission methods; DSAR portal reachable and interactive. Some earlier extraction attempts returned truncated text but the visible UI contained the full instruction lines.",
+    "details": "No CAPTCHA or login walls encountered; form validation worked normally."
+  }
+}
